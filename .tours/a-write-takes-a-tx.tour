@@ -1,0 +1,249 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "A write takes a Tx",
+  "description": "One comment write, from the handler that opens the transaction to the scope predicate in the SQL, and the checks that keep the shape from eroding.",
+  "repos": {
+    "platform": {
+      "remote": "git@github.com:primandproper/platform-go.git",
+      "ref": "main",
+      "stamp": "3cbfa012f1e3865ab27991c52ba0c88a540f22f9"
+    }
+  },
+  "map": { "file": "a-write-takes-a-tx/map.mmd" },
+  "tags": ["database", "tenancy", "conventions"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-fable-5-2",
+    "at": "2026-11-19T00:59:16Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Two signatures, one write",
+      "description": "What the store convention claims, and the single write this tour follows to show how each half of it is held.",
+      "body": "a-write-takes-a-tx/01-overview.md"
+    },
+    {
+      "id": "the-shape",
+      "mapFocus": ["store", "tx", "scope"],
+      "title": "The shape, on an interface",
+      "repo": "platform",
+      "file": "comments/store.go",
+      "pattern": "CreateComment\\(ctx context\\.Context, tx database\\.Tx, scope tenancy\\.Scope",
+      "line": 158,
+      "selection": {
+        "start": { "line": 158, "character": 1 },
+        "end": { "line": 164, "character": 120 }
+      },
+      "description": "A write and a read side by side: the write takes a Tx, the read takes the wider executor, and both take the scope.",
+      "body": "a-write-takes-a-tx/02-the-shape.md",
+      "contentHash": "sha256:357cfdfc4a208e4e5ae920c2bf8ad952043c0ce0e1e18afdf7655e8de5c29cd2"
+    },
+    {
+      "id": "scope-from-principal",
+      "mapFocus": ["handler", "e3", "scope"],
+      "title": "The scope comes off the principal",
+      "repo": "platform",
+      "file": "comments/grpc/server.go",
+      "pattern": "scope := principal\\.Scope\\(\\)",
+      "line": 256,
+      "description": "Before any transaction opens, the handler has already decided whose data the call is about, and the client had no say in it.",
+      "body": "a-write-takes-a-tx/03-scope-from-principal.md",
+      "contentHash": "sha256:eaad938edf99da07e54c698557f77c370b88faa994fa4ebb3ab69fec7c2f9015"
+    },
+    {
+      "id": "handler-opens-tx",
+      "mapFocus": ["handler", "e1", "client", "e2", "tx"],
+      "title": "The caller with nothing to join opens it",
+      "repo": "platform",
+      "file": "comments/grpc/writes.go",
+      "pattern": "if err = s\\.client\\.WithTransaction\\(ctx, func\\(tx database\\.Tx\\) error \\{",
+      "line": 75,
+      "selection": {
+        "start": { "line": 75, "character": 1 },
+        "end": { "line": 84, "character": 20 }
+      },
+      "description": "The RPC handler is the outermost caller, so it is the one that calls Client.WithTransaction and hands the Tx down.",
+      "body": "a-write-takes-a-tx/04-handler-opens-tx.md",
+      "contentHash": "sha256:d15c32707f92964b37e74e16f18d0d0d22051f46c9cbdf0bfab062a27395c3a1"
+    },
+    {
+      "id": "tx-marker",
+      "mapFocus": ["client", "e2", "tx"],
+      "title": "Why a Tx cannot be made anywhere else",
+      "repo": "platform",
+      "file": "internal/txcount/txcount.go",
+      "pattern": "^type Tx struct \\{",
+      "line": 22,
+      "selection": {
+        "start": { "line": 22, "character": 1 },
+        "end": { "line": 28, "character": 40 }
+      },
+      "description": "Tx carries an unexported marker method, so the only way code in this module can hold its own Tx type is to embed a real one.",
+      "body": "a-write-takes-a-tx/05-tx-marker.md",
+      "contentHash": "sha256:f9e101359694a9fb046065eb6b75bfbf8eeaae5b3ba7c65115f75e816ca6b9d2"
+    },
+    {
+      "id": "escape-hatch",
+      "mapFocus": ["checks", "e9", "tx"],
+      "title": "The one hole, and the lint rule over it",
+      "repo": "platform",
+      "file": ".golangci.yml",
+      "pattern": "pattern: \\^database\\\\\\.NewTxForTesting\\$",
+      "line": 157,
+      "selection": {
+        "start": { "line": 151, "character": 1 },
+        "end": { "line": 160, "character": 80 }
+      },
+      "description": "database.NewTxForTesting turns any executor into a Tx. forbidigo forbids it outside test files.",
+      "body": "a-write-takes-a-tx/06-escape-hatch.md",
+      "contentHash": "sha256:23549428e4990b32cad23e077509acecdf6b502c43f499c8483751bc62fb81a0"
+    },
+    {
+      "id": "store-write",
+      "mapFocus": ["tx", "e4", "store", "e5", "scope"],
+      "title": "The store uses what it was handed",
+      "repo": "platform",
+      "file": "comments/writes.go",
+      "pattern": "^func \\(s \\*SQLStore\\) CreateComment\\(",
+      "line": 43,
+      "selection": {
+        "start": { "line": 43, "character": 1 },
+        "end": { "line": 62, "character": 3 }
+      },
+      "description": "CreateComment refuses the two values the types still let through, a nil tx and an unset scope, before it sends anything.",
+      "body": "a-write-takes-a-tx/07-store-write.md",
+      "contentHash": "sha256:5fc851504aa284e4ba04056e8a5e57d71efc72f1418b3c83799f474985b75712"
+    },
+    {
+      "id": "scope-type",
+      "mapFocus": ["scope"],
+      "title": "A Scope is not a string",
+      "repo": "platform",
+      "file": "comments/writes.go",
+      "pattern": "^func adoptScope\\(",
+      "line": 132,
+      "selection": {
+        "start": { "line": 132, "character": 1 },
+        "end": { "line": 141, "character": 2 }
+      },
+      "description": "adoptScope compares against the zero Scope, which only means something because unset and Global() are different values.",
+      "body": "a-write-takes-a-tx/08-scope-type.md",
+      "contentHash": "sha256:1476bb6392e49a186f77483559f595f48831bba3e9207fc6ec5a18b811f88426"
+    },
+    {
+      "id": "scope-bound",
+      "mapFocus": ["scope", "e5", "store", "e6", "sql"],
+      "title": "The Scope itself is the bound parameter",
+      "repo": "platform",
+      "file": "comments/rows.go",
+      "pattern": "^func createCommentParams\\(",
+      "line": 217,
+      "selection": {
+        "start": { "line": 217, "character": 1 },
+        "end": { "line": 227, "character": 2 }
+      },
+      "description": "The insert's parameters carry a tenancy.Scope, not scope.Owner(), so the driver is what refuses an unset one.",
+      "body": "a-write-takes-a-tx/09-scope-bound.md",
+      "contentHash": "sha256:2e16e5a58398f4fb6fd182e05f3e1a5355d3208dc1391394f3bd5f3ce5c422c2"
+    },
+    {
+      "id": "scope-predicate",
+      "mapFocus": ["store", "e6", "sql"],
+      "title": "The scope becomes a predicate",
+      "repo": "platform",
+      "file": "comments/internal/queries/queries.go",
+      "pattern": "^func writes\\(",
+      "line": 120,
+      "selection": {
+        "start": { "line": 120, "character": 1 },
+        "end": { "line": 135, "character": 90 }
+      },
+      "description": "Every statement but the insert is rendered with a match on the scope column, and a test reads the rendered text to prove it.",
+      "body": "a-write-takes-a-tx/10-scope-predicate.md",
+      "contentHash": "sha256:ee3ed39449294dea0b1d9980e73888a55033b969b972150f466de4f63d52077f"
+    },
+    {
+      "id": "scope-column",
+      "mapFocus": ["sql", "e7", "table"],
+      "title": "The column has no default",
+      "repo": "platform",
+      "file": "comments/migrations/postgres.sql",
+      "pattern": "^\\s+scope\\s+TEXT NOT NULL,",
+      "line": 19,
+      "selection": {
+        "start": { "line": 11, "character": 1 },
+        "end": { "line": 19, "character": 40 }
+      },
+      "description": "scope is TEXT NOT NULL with nothing to fall back on, because the empty string is a real scope.",
+      "body": "a-write-takes-a-tx/11-scope-column.md",
+      "contentHash": "sha256:134f5444a196bf4fa22502a2346adaf000869d7912881fe00691260a4d2c50f5"
+    },
+    {
+      "id": "companions",
+      "mapFocus": ["store", "e8", "recorder"],
+      "title": "What the Tx was for: the companions",
+      "repo": "platform",
+      "file": "recording/recording.go",
+      "pattern": "r\\.entries\\.Record\\(ctx, tx, filed, batches\\[filed\\]\\.\\.\\.\\)",
+      "line": 329,
+      "selection": {
+        "start": { "line": 328, "character": 1 },
+        "end": { "line": 338, "character": 3 }
+      },
+      "description": "The audit entry and the outbox event are written by two other stores on the same Tx the comment went through.",
+      "body": "a-write-takes-a-tx/12-companions.md",
+      "contentHash": "sha256:e172e880086905172cf0bb219f7f2eafea8f7b7fc0c2baf9e70f02f9886c155f"
+    },
+    {
+      "id": "read-in-tx",
+      "mapFocus": ["handler", "e1", "client", "tx", "e4", "store"],
+      "title": "Edge case: a read handed a Tx",
+      "repo": "platform",
+      "file": "comments/grpc/writes.go",
+      "pattern": "^func \\(s \\*Server\\) mutate\\(",
+      "line": 218,
+      "selection": {
+        "start": { "line": 218, "character": 1 },
+        "end": { "line": 245, "character": 20 }
+      },
+      "description": "An edit reads the row inside the transaction before writing it, which only works because the read takes the wider type.",
+      "body": "a-write-takes-a-tx/13-read-in-tx.md",
+      "contentHash": "sha256:2995fe472ff330666932275577e2ec54e3edfe36fab9888ab2edafe963d9b296"
+    },
+    {
+      "id": "scopeddl",
+      "mapFocus": ["checks", "e10", "table"],
+      "title": "A test that reads every schema",
+      "repo": "platform",
+      "file": "internal/scopeddl/scopeddl_test.go",
+      "pattern": "^func TestNoScopeColumnCarriesADefault\\(",
+      "line": 92,
+      "selection": {
+        "start": { "line": 92, "character": 1 },
+        "end": { "line": 108, "character": 2 }
+      },
+      "description": "internal/scopeddl finds every scope column in the module's DDL and fails one that carries a DEFAULT.",
+      "body": "a-write-takes-a-tx/14-scopeddl.md",
+      "contentHash": "sha256:0bdc089c6c4df926cc0585dc87ef6cd238e65d1ca8a0e029128a695f391ab574"
+    },
+    {
+      "id": "hookroster",
+      "mapFocus": ["checks", "e11", "store", "e8", "recorder"],
+      "title": "A test keyed on the Tx parameter",
+      "repo": "platform",
+      "file": "internal/hookroster/hookroster_test.go",
+      "pattern": "^func TestEveryStoreWriteHasItsHook\\(",
+      "line": 63,
+      "selection": {
+        "start": { "line": 63, "character": 1 },
+        "end": { "line": 88, "character": 4 }
+      },
+      "description": "internal/hookroster identifies a store's writes by their second parameter being a database.Tx, and requires a hook for each.",
+      "body": "a-write-takes-a-tx/15-hookroster.md",
+      "contentHash": "sha256:b55e04aeacaa78a018c767b648657c9884c22d79531a0c9f5a037a5c22fd2e5a"
+    }
+  ],
+  "nextTour": "From statement to querier"
+}

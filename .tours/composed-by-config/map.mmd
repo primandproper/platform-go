@@ -1,0 +1,9 @@
+flowchart LR
+    consumer([Consumer config]) e1@--> config[service.Config]
+    config e2@--> register[Register]
+    register e3@--> bridges[Config package bridges]
+    bridges e4@--> injector[(do.Injector)]
+    transports[RegisterTransports] e5@--> injector
+    injector e6@--> service[Service: New, Run, Shutdown]
+    rosters[Roster tests] e7@-.-> config
+    rosters e8@-.-> bridges

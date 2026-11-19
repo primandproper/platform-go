@@ -1,0 +1,252 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "Work that leaves a transaction",
+  "description": "One event, from the store write that owes it to the consumer that receives it at least once, and where workqueue and saga sit beside the outbox.",
+  "repos": {
+    "platform": {
+      "remote": "git@github.com:primandproper/platform-go.git",
+      "ref": "main",
+      "stamp": "3cbfa012f1e3865ab27991c52ba0c88a540f22f9"
+    }
+  },
+  "map": { "file": "work-that-leaves-a-transaction/map.mmd" },
+  "tags": ["outbox", "workqueue", "saga", "delivery"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-fable-5-2",
+    "at": "2026-11-19T01:00:06Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Two systems, no shared commit",
+      "description": "What the outbox, the work queue and the saga runner each do about an effect that cannot join a database transaction, and the one event this tour follows.",
+      "body": "work-that-leaves-a-transaction/01-overview.md"
+    },
+    {
+      "id": "write",
+      "mapFocus": ["write"],
+      "title": "The write that owes an event",
+      "repo": "platform",
+      "file": "comments/writes.go",
+      "pattern": "s\\.hooks\\.AfterCreateComment\\(ctx, tx, scope, created\\)",
+      "line": 115,
+      "selection": {
+        "start": { "line": 101, "character": 1 },
+        "end": { "line": 117, "character": 200 }
+      },
+      "description": "A comment insert hands its own Tx to the hook, so whatever the hook owes commits or rolls back with the row.",
+      "body": "work-that-leaves-a-transaction/02-write.md",
+      "contentHash": "sha256:de039054cdf65b9c82f4c8743d89fc93da5e9ec3b59ea75a07478b7d09ea2738"
+    },
+    {
+      "id": "emit",
+      "mapFocus": ["write", "e1", "outbox"],
+      "title": "The event becomes a message",
+      "repo": "platform",
+      "file": "webhooks/emitter.go",
+      "pattern": "e\\.enqueuer\\.Enqueue\\(ctx, tx, outbox\\.Message\\{",
+      "line": 324,
+      "selection": {
+        "start": { "line": 324, "character": 1 },
+        "end": { "line": 335, "character": 200 }
+      },
+      "description": "The emitter turns the event into one outbox message: a topic, an envelope with a stable ID, and an ordering key.",
+      "body": "work-that-leaves-a-transaction/03-emit.md",
+      "contentHash": "sha256:293e6f79709d3d13f18110d2f07a4d3c0a866051a818b771f48c836a397d89bb"
+    },
+    {
+      "id": "enqueue",
+      "mapFocus": ["write", "e1", "outbox"],
+      "title": "Enqueue is a statement in your transaction",
+      "repo": "platform",
+      "file": "outbox/outbox.go",
+      "pattern": "^func \\(w \\*Writer\\) Enqueue\\(",
+      "line": 261,
+      "selection": {
+        "start": { "line": 261, "character": 1 },
+        "end": { "line": 279, "character": 200 }
+      },
+      "description": "The Writer holds no database handle. It takes a database.Tx, so an enqueue outside a transaction does not compile.",
+      "body": "work-that-leaves-a-transaction/04-enqueue.md",
+      "contentHash": "sha256:91eb44f59ff2a8e6d2551f72cc9ce078f6debf99fd78632071303c1a180701ff"
+    },
+    {
+      "id": "relay-loop",
+      "mapFocus": ["outbox", "e2", "relay"],
+      "title": "The relay polls, and a wakeup is only a hint",
+      "repo": "platform",
+      "file": "outbox/relay.go",
+      "pattern": "case <-r\\.wakeup:",
+      "line": 330,
+      "selection": {
+        "start": { "line": 324, "character": 1 },
+        "end": { "line": 356, "character": 200 }
+      },
+      "description": "A separate loop moves committed rows to the broker. The poll ticker is the guarantee; NOTIFY only shortens the wait.",
+      "body": "work-that-leaves-a-transaction/05-relay-loop.md",
+      "contentHash": "sha256:3d5ed84d78f6ec98e52accde4776a352077c079aa2ff78392d614b35c5a9c377"
+    },
+    {
+      "id": "claim",
+      "mapFocus": ["outbox", "e2", "relay"],
+      "title": "A claim is a lease with a name",
+      "repo": "platform",
+      "file": "outbox/relay.go",
+      "pattern": "err := r\\.client\\.WithTransaction\\(ctx, func\\(q database\\.Tx\\) error \\{",
+      "line": 526,
+      "selection": {
+        "start": { "line": 526, "character": 1 },
+        "end": { "line": 577, "character": 200 }
+      },
+      "description": "Select, guarded update, read back by claim token: one transaction that commits the lease before anything is published.",
+      "body": "work-that-leaves-a-transaction/06-claim.md",
+      "contentHash": "sha256:a842fb3db6ca75fc79511ae77818508ee13c24e7182d7a851e84643f91c03d9a"
+    },
+    {
+      "id": "ordering",
+      "mapFocus": ["outbox"],
+      "title": "Ordering lives in the claim predicate",
+      "repo": "platform",
+      "file": "outbox/internal/queries/queries.go",
+      "pattern": "AND \\(%\\[1\\]s\\.%\\[10\\]s = '' OR NOT EXISTS \\(",
+      "line": 401,
+      "selection": {
+        "start": { "line": 396, "character": 1 },
+        "end": { "line": 411, "character": 200 }
+      },
+      "description": "A keyed row is claimable only when no earlier undelivered row shares its key, which holds per-key order across any number of relays.",
+      "body": "work-that-leaves-a-transaction/07-ordering.md",
+      "contentHash": "sha256:1f66dbdd53fc748c7036e82a159bd63cb28d9f819c77a7f55e00facf2fb2aca2"
+    },
+    {
+      "id": "publish",
+      "mapFocus": ["relay", "e3", "broker"],
+      "title": "Publish, then say so",
+      "repo": "platform",
+      "file": "outbox/relay.go",
+      "pattern": "^func \\(r \\*Relay\\) cycle\\(",
+      "line": 398,
+      "selection": {
+        "start": { "line": 418, "character": 1 },
+        "end": { "line": 445, "character": 200 }
+      },
+      "description": "The batch is published one message at a time, and the rows are marked published in a second, separate write.",
+      "body": "work-that-leaves-a-transaction/08-publish.md",
+      "contentHash": "sha256:1c096dbf896ff5a61d9dc162fd27805af95fdbdae445a653234a533ef60bedd7"
+    },
+    {
+      "id": "crash-window",
+      "mapFocus": ["relay", "e4", "outbox"],
+      "title": "Edge case: the relay dies between publish and mark",
+      "repo": "platform",
+      "file": "outbox/relay.go",
+      "pattern": "^func \\(r \\*Relay\\) markPublished\\(",
+      "line": 598,
+      "selection": {
+        "start": { "line": 598, "character": 1 },
+        "end": { "line": 620, "character": 200 }
+      },
+      "description": "The message is on the broker and the row still says unpublished. The lease lapses and it is published again: a duplicate, never a loss.",
+      "body": "work-that-leaves-a-transaction/09-crash-window.md",
+      "contentHash": "sha256:38067896aa17e3f8abae35eaeeb2c2bedbde605c32c4d3aa374917259878d8e9"
+    },
+    {
+      "id": "poison",
+      "mapFocus": ["relay", "e4", "outbox"],
+      "title": "Retries, and the row that never publishes",
+      "repo": "platform",
+      "file": "outbox/relay.go",
+      "pattern": "^func \\(r \\*Relay\\) recordFailure\\(",
+      "line": 626,
+      "selection": {
+        "start": { "line": 629, "character": 1 },
+        "end": { "line": 671, "character": 200 }
+      },
+      "description": "A failed publish is rescheduled with backoff. Past MaxAttempts the row is quarantined, which unblocks its key at the cost of a gap.",
+      "body": "work-that-leaves-a-transaction/10-poison.md",
+      "contentHash": "sha256:18004529f49ab25e190eabc790eacfb4cca32e29ac7380d84b62148e3c2a8e85"
+    },
+    {
+      "id": "consumer",
+      "mapFocus": ["broker", "e5", "consumer"],
+      "title": "What the consumer owes",
+      "repo": "platform",
+      "file": "searchsync/syncer.go",
+      "pattern": "^func \\(s \\*Syncer\\[T\\]\\) apply\\(",
+      "line": 210,
+      "selection": {
+        "start": { "line": 210, "character": 1 },
+        "end": { "line": 246, "character": 200 }
+      },
+      "description": "Duplicates and reordering are normal operation. searchsync survives both by carrying an ID and reading the row back.",
+      "body": "work-that-leaves-a-transaction/11-consumer.md",
+      "contentHash": "sha256:8628e28c91fa043389bed3fc050e286e14e188f64d084d8cf4a5e4c14e9280f5"
+    },
+    {
+      "id": "workqueue",
+      "mapFocus": ["consumer", "e6", "queue"],
+      "title": "workqueue: the queue that will not join your transaction",
+      "repo": "platform",
+      "file": "workqueue/enqueue.go",
+      "pattern": "^// What an Enqueue is not is transactional",
+      "line": 78,
+      "selection": {
+        "start": { "line": 78, "character": 1 },
+        "end": { "line": 105, "character": 200 }
+      },
+      "description": "A work queue holds keys, not payloads, and its enqueue commits on its own. Getting a key into it from a Tx takes a sweep or the outbox.",
+      "body": "work-that-leaves-a-transaction/12-workqueue.md",
+      "contentHash": "sha256:3f2a472768cdceb318931a3734cee3b49bf8dbc2ebb92f0e8698bf6305163137"
+    },
+    {
+      "id": "saga-start",
+      "mapFocus": ["write", "e7", "saga"],
+      "title": "saga: the effect is several steps, and the first write is a row",
+      "repo": "platform",
+      "file": "saga/runner.go",
+      "pattern": "^func \\(r \\*StoreRunner\\[T\\]\\) start\\(",
+      "line": 164,
+      "selection": {
+        "start": { "line": 183, "character": 1 },
+        "end": { "line": 210, "character": 200 }
+      },
+      "description": "Starting a saga is the same move as enqueueing: an instance row and its started event, written on the caller's Tx.",
+      "body": "work-that-leaves-a-transaction/13-saga-start.md",
+      "contentHash": "sha256:8d20f6dffb8b4cfb5515bc4b28c5e9c3f1cb7a7bedc11e384c7b8a61e7032697"
+    },
+    {
+      "id": "saga-compensation",
+      "mapFocus": ["saga", "e8", "worker"],
+      "title": "What a saga adds: taking steps back",
+      "repo": "platform",
+      "file": "saga/worker.go",
+      "pattern": "^func \\(w \\*Worker\\) failForward\\(",
+      "line": 658,
+      "selection": {
+        "start": { "line": 658, "character": 1 },
+        "end": { "line": 698, "character": 200 }
+      },
+      "description": "A Do that exhausts its attempts turns the cursor around. Compensation starts at the step that failed, and can itself give up.",
+      "body": "work-that-leaves-a-transaction/14-saga-compensation.md",
+      "contentHash": "sha256:bc06085969b4e61f0f816e7e8ea73ca522afe47eb233e235f61d2363ac4ceae4"
+    },
+    {
+      "id": "saga-persist",
+      "mapFocus": ["worker", "e9", "outbox"],
+      "title": "The saga's own progress leaves through the outbox",
+      "repo": "platform",
+      "file": "saga/worker.go",
+      "pattern": "^func \\(w \\*Worker\\) persist\\(",
+      "line": 852,
+      "selection": {
+        "start": { "line": 852, "character": 1 },
+        "end": { "line": 863, "character": 200 }
+      },
+      "description": "Every advance commits the cursor and its lifecycle events together, which puts the saga back at the start of this tour.",
+      "body": "work-that-leaves-a-transaction/15-saga-persist.md",
+      "contentHash": "sha256:85438ed50287858393822781f2fc242f18becf114b32fc2261718904730892a9"
+    }
+  ]
+}

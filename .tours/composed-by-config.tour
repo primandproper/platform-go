@@ -1,0 +1,255 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "Composed by config",
+  "description": "How the service package turns a config struct into a running platform, where a subsystem is on because its section is present and for no other reason.",
+  "repos": {
+    "platform": {
+      "remote": "git@github.com:primandproper/platform-go.git",
+      "ref": "main",
+      "stamp": "3cbfa012f1e3865ab27991c52ba0c88a540f22f9"
+    }
+  },
+  "map": { "file": "composed-by-config/map.mmd" },
+  "tags": ["service", "config", "composition"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-fable-5-2",
+    "at": "2026-11-19T00:58:46Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Presence is the only switch",
+      "description": "From a consumer's config struct to live subsystems, and what keeps the roster honest.",
+      "body": "composed-by-config/01-overview.md"
+    },
+    {
+      "id": "config-shape",
+      "mapFocus": ["consumer", "e1", "config"],
+      "title": "One pointer per subsystem",
+      "repo": "platform",
+      "file": "service/config.go",
+      "pattern": "^type Config struct",
+      "line": 106,
+      "selection": {
+        "start": { "line": 106, "character": 1 },
+        "end": { "line": 165, "character": 1 }
+      },
+      "description": "Every subsystem is a pointer sub-config tagged `env:\",init\"`, which is both what makes it configurable from the environment and what makes nil-ness meaningless until validation runs.",
+      "body": "composed-by-config/02-config-shape.md",
+      "contentHash": "sha256:c0bbdfeeaed8edef28dec3853ac7fc37923a1b3d5f320170948813c346f43cda"
+    },
+    {
+      "id": "normalize",
+      "mapFocus": ["config"],
+      "title": "Validation decides what is present",
+      "repo": "platform",
+      "file": "service/config.go",
+      "pattern": "^func \\(cfg \\*Config\\) ValidateWithContext",
+      "line": 254,
+      "selection": {
+        "start": { "line": 254, "character": 1 },
+        "end": { "line": 263, "character": 2 }
+      },
+      "description": "Defaults, then release what nobody filled in, then the survivors' defaults. The order is the method.",
+      "body": "composed-by-config/03-normalize.md",
+      "contentHash": "sha256:389d3ce28c01309aa09b0cab02b1c961be1194e9e0aad41dce08764a5ad23b00"
+    },
+    {
+      "id": "register",
+      "mapFocus": ["config", "e2", "register"],
+      "title": "Register walks the config",
+      "repo": "platform",
+      "file": "service/register.go",
+      "pattern": "^func Register\\(",
+      "line": 104,
+      "selection": {
+        "start": { "line": 104, "character": 1 },
+        "end": { "line": 118, "character": 2 }
+      },
+      "description": "One walk over the config, a record of exactly what it added, and the error mappers installed whatever the config says.",
+      "body": "composed-by-config/04-register.md",
+      "contentHash": "sha256:395f5f3e2d85db3ac14e7416a8e9a6525d308b36f378230730a08f23960e968c"
+    },
+    {
+      "id": "presence-block",
+      "mapFocus": ["register", "e3", "bridges"],
+      "title": "What one section costs",
+      "repo": "platform",
+      "file": "service/register.go",
+      "pattern": "^\\tif cfg\\.Billing != nil",
+      "line": 299,
+      "selection": {
+        "start": { "line": 299, "character": 1 },
+        "end": { "line": 302, "character": 3 }
+      },
+      "description": "A nil check, the sub-config as a value, and the package's own bridge. Every block in the walk has this shape.",
+      "body": "composed-by-config/05-presence-block.md",
+      "contentHash": "sha256:a6edd2df2f9458bdf17e81c1ef00f4cf8d7a9162ec60f5e8e6cb3d5567e3ba3c"
+    },
+    {
+      "id": "bridge",
+      "mapFocus": ["bridges", "e4", "injector"],
+      "transition": "call",
+      "title": "The bridge is a lazy provider",
+      "repo": "platform",
+      "file": "billing/config/do.go",
+      "pattern": "^func RegisterStore\\(",
+      "line": 25,
+      "selection": {
+        "start": { "line": 25, "character": 1 },
+        "end": { "line": 61, "character": 2 }
+      },
+      "description": "The config package owns its wiring: what it needs from the injector, and which of those needs are optional.",
+      "body": "composed-by-config/06-bridge.md",
+      "contentHash": "sha256:2118dfc18f0d13f174a3c3639c1530e3835d58cc57e4bdac304dbfb9c3b0aca0"
+    },
+    {
+      "id": "absent-means-noop",
+      "mapFocus": ["bridges", "e4", "injector"],
+      "transition": "call",
+      "title": "Absent means noop, concretely",
+      "repo": "platform",
+      "file": "recording/config/do.go",
+      "pattern": "^func InvokeHooks\\[",
+      "line": 98,
+      "selection": {
+        "start": { "line": 98, "character": 1 },
+        "end": { "line": 123, "character": 2 }
+      },
+      "description": "Three lookups in a fixed order, where absence falls through and a registered thing that fails to build never does.",
+      "body": "composed-by-config/07-absent-means-noop.md",
+      "contentHash": "sha256:e8e1f63ecf2970f3b1e39d26b2c517e0be4707743264959ed57a6c63aaf8e00c"
+    },
+    {
+      "id": "surfaces",
+      "mapFocus": ["transports", "e5", "injector"],
+      "title": "A surface mounts when its parts resolve",
+      "repo": "platform",
+      "file": "service/transports.go",
+      "pattern": "^func \\(m \\*mount\\) billing\\(\\)",
+      "line": 1041,
+      "selection": {
+        "start": { "line": 1041, "character": 1 },
+        "end": { "line": 1074, "character": 2 }
+      },
+      "description": "Transports read the injector, not the config: no store means no surface, and that is not a failure.",
+      "body": "composed-by-config/08-surfaces.md",
+      "contentHash": "sha256:688bd7b8afa82f8693f96982c4679af8be8245d176a8b652dd02833f69278e65"
+    },
+    {
+      "id": "new",
+      "mapFocus": ["injector", "e6", "service"],
+      "title": "New builds all of it",
+      "repo": "platform",
+      "file": "service/service.go",
+      "pattern": "^func New\\(",
+      "line": 118,
+      "selection": {
+        "start": { "line": 118, "character": 1 },
+        "end": { "line": 172, "character": 2 }
+      },
+      "description": "Lazy registration becomes eager construction here, so a misconfigured subsystem fails the boot instead of the first request.",
+      "body": "composed-by-config/09-new.md",
+      "contentHash": "sha256:4ff7ea65502b8f95de6fd147912b6c6fe6657237c5d7749a1c88d24cb9031f91"
+    },
+    {
+      "id": "absent-or-broken",
+      "mapFocus": ["injector", "e6", "service"],
+      "title": "Absent or broken",
+      "repo": "platform",
+      "file": "service/service.go",
+      "pattern": "^func resolve\\[T any\\]",
+      "line": 228,
+      "selection": {
+        "start": { "line": 228, "character": 1 },
+        "end": { "line": 256, "character": 2 }
+      },
+      "description": "The one distinction the whole package rests on: nobody registered it, or it was registered and cannot be built.",
+      "body": "composed-by-config/10-absent-or-broken.md",
+      "contentHash": "sha256:2441a76bccb7df8aa6024361c3ba3f7f310e0d0a9a9d1debe3b356886f654128"
+    },
+    {
+      "id": "shutdown",
+      "mapFocus": ["service"],
+      "title": "Up in slot order, down in reverse",
+      "repo": "platform",
+      "file": "service/run.go",
+      "pattern": "^func \\(s \\*Service\\) shutdown\\(",
+      "line": 139,
+      "selection": {
+        "start": { "line": 139, "character": 1 },
+        "end": { "line": 179, "character": 2 }
+      },
+      "description": "Ingress, loops backwards, final flushes, clients backwards, pillars last, all inside one budget.",
+      "body": "composed-by-config/11-shutdown.md",
+      "contentHash": "sha256:ff58d1dd1e638975db2495d6bef4ffc6ad801dd0e2627ed616a1a4d32813f0e6"
+    },
+    {
+      "id": "edge-dependency",
+      "mapFocus": ["config"],
+      "title": "Edge case: a section that needs another",
+      "repo": "platform",
+      "file": "service/config.go",
+      "pattern": "validation\\.Field\\(&cfg\\.DataPrivacy, validation\\.By",
+      "line": 299,
+      "selection": {
+        "start": { "line": 293, "character": 1 },
+        "end": { "line": 307, "character": 6 }
+      },
+      "description": "Data privacy without operations is refused at validation, one of only three cross-subsystem rules.",
+      "body": "composed-by-config/12-edge-dependency.md",
+      "contentHash": "sha256:0de9170fc58fa0f224ee80cc6b791e6ca79079f672cd1c02333177da174bdd03"
+    },
+    {
+      "id": "roster-fields",
+      "mapFocus": ["rosters", "e7", "config"],
+      "title": "The struct checked against the tree",
+      "repo": "platform",
+      "file": "service/config_packages_test.go",
+      "pattern": "^func TestEveryConfigPackageHasAField",
+      "line": 84,
+      "selection": {
+        "start": { "line": 84, "character": 1 },
+        "end": { "line": 100, "character": 2 }
+      },
+      "description": "Three tests hold the Config struct to the validation list, to Register, and to the directories on disk.",
+      "body": "composed-by-config/13-roster-fields.md",
+      "contentHash": "sha256:0c533858163e205bc78f292e6247d74bbf21c8237e91f41424040a9223e0f779"
+    },
+    {
+      "id": "roster-configs",
+      "mapFocus": ["rosters", "e8", "bridges"],
+      "title": "Every config package, at once",
+      "repo": "platform",
+      "file": "internal/configroster/packages_test.go",
+      "pattern": "^func TestEveryConfigPackageIsRostered",
+      "line": 59,
+      "selection": {
+        "start": { "line": 59, "character": 1 },
+        "end": { "line": 94, "character": 2 }
+      },
+      "description": "The whole-tree config rules have a roster of their own, and it is also read off the directories.",
+      "body": "composed-by-config/14-roster-configs.md",
+      "contentHash": "sha256:bcd0f331062f95e541b564dde2619db591e33a06d5a87fba0336fe8666f04ec8"
+    },
+    {
+      "id": "roster-hooks",
+      "mapFocus": ["rosters", "e8", "bridges"],
+      "title": "Every write owes a hook",
+      "repo": "platform",
+      "file": "internal/hookroster/hookroster_test.go",
+      "pattern": "^func TestEveryStoreWriteHasItsHook",
+      "line": 63,
+      "selection": {
+        "start": { "line": 63, "character": 1 },
+        "end": { "line": 100, "character": 2 }
+      },
+      "description": "Recording by presence only holds if every store write has a hook to record through; this reads that pairing off the interfaces.",
+      "body": "composed-by-config/15-roster-hooks.md",
+      "contentHash": "sha256:b8738aaa6c6f8bda61771b9150136fdabaaf40cb0094473ccf705524d45353f1"
+    }
+  ],
+  "nextTour": "Work that leaves a transaction"
+}

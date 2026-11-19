@@ -1,0 +1,9 @@
+flowchart LR
+    queries["internal/queries (Go)"] e1@--> corpus[("corpus: *_generated.sql")]
+    migrations[("migrations DDL")] e2@--> schema[("migrations/schema")]
+    corpus e3@--> unison["sqlc + unison"]
+    schema e4@--> unison
+    unison e5@--> db["shreddingdb (generated)"]
+    db e6@--> store["SQLStore"]
+    ci["CI gates"] e7@--> corpus
+    ci e8@--> db

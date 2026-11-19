@@ -1,0 +1,10 @@
+flowchart LR
+    write[Store write in a Tx] e1@--> outbox[(outbox_messages)]
+    outbox e2@--> relay[Relay]
+    relay e3@--> broker([Broker topic])
+    relay e4@--> outbox
+    broker e5@--> consumer[Consumer]
+    consumer e6@--> queue[(workqueue)]
+    write e7@--> saga[(saga instances)]
+    saga e8@--> worker[Saga worker]
+    worker e9@--> outbox

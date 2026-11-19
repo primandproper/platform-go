@@ -1,0 +1,253 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "From statement to querier",
+  "description": "One query in shredding, followed from a Go column list through the checked corpus, sqlc and sqlc-gen-unison to the generated querier the store calls, ending with what fails when a migration renames a column.",
+  "repos": {
+    "platform": {
+      "remote": "git@github.com:primandproper/platform-go.git",
+      "ref": "main",
+      "stamp": "3cbfa012f1e3865ab27991c52ba0c88a540f22f9"
+    }
+  },
+  "map": { "file": "statement-to-querier/map.mmd" },
+  "tags": ["codegen", "sql", "unison"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-fable-5-2",
+    "at": "2026-11-19T00:59:18Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "One statement, six stages",
+      "description": "What the README's \"checked corpus\" and \"generated querier\" sentence expands to, and the one query this tour follows through it.",
+      "body": "statement-to-querier/01-overview.md"
+    },
+    {
+      "id": "authored",
+      "title": "The statement is a function call",
+      "repo": "platform",
+      "file": "shredding/internal/queries/queries.go",
+      "pattern": "^func readQuery\\(",
+      "line": 155,
+      "selection": {
+        "start": { "line": 155, "character": 1 },
+        "end": { "line": 157, "character": 2 }
+      },
+      "description": "GetSubjectKey is authored as a querygen call over column lists, so the columns are spelled once.",
+      "body": "statement-to-querier/02-authored.md",
+      "mapFocus": ["queries"],
+      "contentHash": "sha256:8dc3555bfb3f0445f6f720701a9f85e927050fe9f6a21f4ba317227aba79d8ea"
+    },
+    {
+      "id": "render",
+      "title": "Rendered once per dialect",
+      "repo": "platform",
+      "file": "shredding/internal/queries/queries.go",
+      "pattern": "^func Render\\(",
+      "line": 136,
+      "selection": {
+        "start": { "line": 136, "character": 1 },
+        "end": { "line": 146, "character": 2 }
+      },
+      "description": "Render turns the builders into one dialect's sqlc input; it is both the generator and the definition of current.",
+      "body": "statement-to-querier/03-render.md",
+      "mapFocus": ["queries", "e1"],
+      "contentHash": "sha256:f8ee04011c39771f77a20fe45888d00f08d951a49a63586750d8c61c0e44911d"
+    },
+    {
+      "id": "corpus",
+      "title": "The corpus on disk",
+      "repo": "platform",
+      "file": "shredding/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: GetSubjectKey :one",
+      "line": 3,
+      "selection": {
+        "start": { "line": 3, "character": 1 },
+        "end": { "line": 12, "character": 63 }
+      },
+      "description": "The committed Postgres rendering of GetSubjectKey: sqlc's input, written by go generate.",
+      "body": "statement-to-querier/04-corpus.md",
+      "mapFocus": ["queries", "e1", "corpus"],
+      "contentHash": "sha256:518ff8e2fce15ed0b966e38e60b2ce167214d31602e1c2f580f9d213d4c00819"
+    },
+    {
+      "id": "staleness",
+      "title": "A stale corpus is a failing test",
+      "repo": "platform",
+      "file": "shredding/internal/queries/queries_test.go",
+      "pattern": "^func TestRender_MatchesTheCommittedFiles\\(",
+      "line": 29,
+      "selection": {
+        "start": { "line": 29, "character": 1 },
+        "end": { "line": 50, "character": 2 }
+      },
+      "description": "The committed .sql must equal Render's output byte for byte, checked in make test.",
+      "body": "statement-to-querier/05-staleness.md",
+      "mapFocus": ["queries", "e1", "corpus"],
+      "contentHash": "sha256:9d5f98cd6924d4805f171f9c47a542f23762c2f374a1d58512eb75327e39baa0"
+    },
+    {
+      "id": "migrations",
+      "title": "The DDL it is analyzed against",
+      "repo": "platform",
+      "file": "shredding/migrations/postgres.sql",
+      "pattern": "^CREATE TABLE IF NOT EXISTS \\{\\{PREFIX\\}\\}shredding_subject_keys",
+      "line": 12,
+      "selection": {
+        "start": { "line": 12, "character": 1 },
+        "end": { "line": 32, "character": 3 }
+      },
+      "description": "The hand-written, prefix-templated DDL: the single source of what columns exist.",
+      "body": "statement-to-querier/06-migrations.md",
+      "mapFocus": ["migrations"],
+      "contentHash": "sha256:c023622dd63c452f10dc0603b9356761d9e495c49feffbd19cc37a08e61bf2b3"
+    },
+    {
+      "id": "schema",
+      "title": "Schema files at the empty prefix",
+      "repo": "platform",
+      "file": "shredding/internal/queriesgen/main.go",
+      "pattern": "^func printSchema\\(",
+      "line": 54,
+      "selection": {
+        "start": { "line": 50, "character": 1 },
+        "end": { "line": 67, "character": 2 }
+      },
+      "description": "queriesgen -schema renders the migrations at the canonical table name, which is what sqlc reads.",
+      "body": "statement-to-querier/07-schema.md",
+      "mapFocus": ["migrations", "e2", "schema"],
+      "contentHash": "sha256:b37577ff4e31f124c66908c215ee8b2dd7eda51fb2034807b1786981e1f1220f"
+    },
+    {
+      "id": "unison-yaml",
+      "title": "unison.yaml joins the inputs",
+      "repo": "platform",
+      "file": "shredding/unison.yaml",
+      "pattern": "^schemas:",
+      "line": 9,
+      "selection": {
+        "start": { "line": 9, "character": 1 },
+        "end": { "line": 22, "character": 25 }
+      },
+      "description": "One schema file and one queries file per dialect; sqlc analyzes, unison emits.",
+      "body": "statement-to-querier/08-unison-yaml.md",
+      "mapFocus": ["corpus", "e3", "schema", "e4", "unison"],
+      "contentHash": "sha256:10af76a4c419590d9463c8e44101fe051fa1e16d70f479a8c9b2617fbc7d9489"
+    },
+    {
+      "id": "make-unison",
+      "title": "What make unison runs",
+      "repo": "platform",
+      "file": ".scripts/unison_generate.sh",
+      "pattern": "^for component in ",
+      "line": 91,
+      "selection": {
+        "start": { "line": 91, "character": 1 },
+        "end": { "line": 111, "character": 5 }
+      },
+      "description": "Per component: re-render the schema files from the migrations, then run unison generate per config.",
+      "body": "statement-to-querier/09-make-unison.md",
+      "mapFocus": ["schema", "e4", "unison", "e5"],
+      "contentHash": "sha256:4908a978510f6b1505b6d3aea4d0e35293db2cab979a9af59a1cff10dd7e1c60"
+    },
+    {
+      "id": "types",
+      "title": "Generated: one row type for three dialects",
+      "repo": "platform",
+      "file": "shredding/internal/shreddingdb/types_generated.go",
+      "pattern": "^type GetSubjectKeyRow struct",
+      "line": 19,
+      "selection": {
+        "start": { "line": 18, "character": 1 },
+        "end": { "line": 25, "character": 2 }
+      },
+      "description": "The shared result type: column names become field names, column nullability becomes Go types.",
+      "body": "statement-to-querier/10-types.md",
+      "mapFocus": ["unison", "e5", "db"],
+      "contentHash": "sha256:6192843e2ee1d1b2fc91d8756788096b5b6ef20788172aa74f7ea34a4c2105d9"
+    },
+    {
+      "id": "query-text",
+      "title": "Generated: the statement per dialect",
+      "repo": "platform",
+      "file": "shredding/internal/shreddingdb/queries_postgresql_generated.go",
+      "pattern": "^const getSubjectKeyPostgreSQL = ",
+      "line": 14,
+      "selection": {
+        "start": { "line": 14, "character": 1 },
+        "end": { "line": 23, "character": 55 }
+      },
+      "description": "The corpus text with Postgres placeholders and a prefix marker on every table identifier.",
+      "body": "statement-to-querier/11-query-text.md",
+      "mapFocus": ["db"],
+      "contentHash": "sha256:09a7e3353ece1c0a8e92c2f5dc4596b177f7ca7058f511c0179a0d37e827092a"
+    },
+    {
+      "id": "new",
+      "title": "Generated: New selects a dialect",
+      "repo": "platform",
+      "file": "shredding/internal/shreddingdb/db_generated.go",
+      "pattern": "^func New\\(",
+      "line": 62,
+      "selection": {
+        "start": { "line": 62, "character": 1 },
+        "end": { "line": 73, "character": 2 }
+      },
+      "description": "The constructor returns the Querier for one dialect with the table prefix substituted once.",
+      "body": "statement-to-querier/12-new.md",
+      "mapFocus": ["db"],
+      "contentHash": "sha256:0a650bc8f6ccda2f42f1f336ef7b047529222a207b184731a236783cc6bc1c29"
+    },
+    {
+      "id": "store",
+      "title": "The store calls the querier",
+      "repo": "platform",
+      "file": "shredding/sqlstore.go",
+      "pattern": "row, err := s\\.q\\.GetSubjectKey\\(",
+      "line": 188,
+      "selection": {
+        "start": { "line": 188, "character": 1 },
+        "end": { "line": 203, "character": 28 }
+      },
+      "description": "SQLStore.Load holds no SQL: typed params in, typed row out, and the hand-written part is everything sqlc has no opinion on.",
+      "body": "statement-to-querier/13-store.md",
+      "mapFocus": ["db", "e6", "store"],
+      "contentHash": "sha256:132db4ff9cb77f96122b8214d2ced165b095315bcb66b272bf705302a53f244b"
+    },
+    {
+      "id": "ci",
+      "title": "CI regenerates and diffs",
+      "repo": "platform",
+      "file": ".github/workflows/generated_files.yaml",
+      "pattern": "^  unison:$",
+      "line": 88,
+      "selection": {
+        "start": { "line": 88, "character": 1 },
+        "end": { "line": 125, "character": 13 }
+      },
+      "description": "The generated-files workflow reruns make unison format and fails on any change to the tree.",
+      "body": "statement-to-querier/14-ci.md",
+      "mapFocus": ["ci", "e7", "e8", "corpus", "db"],
+      "contentHash": "sha256:1b4215974842d4afb1784faf770c0ac67b27922b72db0fe9f824a6d1eb4c3c9b"
+    },
+    {
+      "id": "rename",
+      "title": "Edge case: a migration renames a column",
+      "repo": "platform",
+      "file": ".github/workflows/sqlc.yaml",
+      "pattern": "# The queries are checked against the schema, with no database running\\.",
+      "line": 34,
+      "selection": {
+        "start": { "line": 34, "character": 1 },
+        "end": { "line": 39, "character": 31 }
+      },
+      "description": "What fails, and where, when wrapped_key is renamed in the migrations and nothing else changes.",
+      "body": "statement-to-querier/15-rename.md",
+      "mapFocus": ["migrations", "e2", "schema", "e4", "unison", "ci"],
+      "contentHash": "sha256:5d5defa408049e438fa13cbbd71f6fd014a3d693cb86c922159ccbbf57c73205"
+    }
+  ],
+  "nextTour": "Composed by config"
+}
