@@ -12,6 +12,7 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/authserver"
 
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	oauth2memory "github.com/primandproper/primitives-go/v3/authentication/oauth2server/memory"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/sqlite"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
@@ -35,6 +36,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 func newDBClient(tb testing.TB) database.Client {
 	tb.Helper()
@@ -155,6 +157,81 @@ func TestStore(T *testing.T) {
 			oauth2server.ErrRegistrationNotServed)
 	})
 
+	// Over a real protocol store, because the check these are about is the wrapped
+	// store's own: it refuses a token whose client it does not hold, and a fake
+	// that did not would pass with no mirror behind it.
+	T.Run("a token issued to a registered client authenticates until the client is withdrawn", func(t *testing.T) {
+		t.Parallel()
+
+		ctx, now := t.Context(), time.Now().UTC()
+		registry := &fakeRegistry{client: registration(tenantA, userA)}
+		clientID := registry.client.ClientID
+
+		store, err := authserver.NewStore(oauth2memory.NewStore(), registry, newDBClient(t))
+		must.NoError(t, err)
+
+		// /token authenticates the client on every request, so twice is the
+		// ordinary case and the second has to find the mirror already there.
+		for range 2 {
+			_, err = store.GetClient(ctx, clientID)
+			must.NoError(t, err)
+		}
+
+		must.NoError(t, store.CreateAuthorizationCode(ctx, &oauth2server.AuthorizationCode{
+			Hash: "code", ClientID: clientID, FamilyID: "family", IssuedAt: now, ExpiresAt: now.Add(time.Minute),
+		}))
+
+		_, err = store.RedeemAuthorizationCode(ctx, "code",
+			func(*oauth2server.AuthorizationCode) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error) {
+				return &oauth2server.AccessToken{
+					Hash: "access", ClientID: clientID, FamilyID: "family", IssuedAt: now, ExpiresAt: now.Add(time.Hour),
+				}, &oauth2server.RefreshToken{
+					Hash: "refresh", ClientID: clientID, FamilyID: "family", IssuedAt: now, ExpiresAt: now.Add(time.Hour),
+				}, nil
+			})
+		must.NoError(t, err)
+
+		_, err = store.GetAccessToken(ctx, "access")
+		must.NoError(t, err)
+
+		withdrawn := registration(tenantA, userA)
+		withdrawn.ArchivedAt = &now
+		registry.client = withdrawn
+
+		_, err = store.GetAccessToken(ctx, "access")
+		test.ErrorIs(t, err, oauth2server.ErrExpired)
+
+		registry.client, registry.err = nil, oauth2clients.ErrClientNotFound
+
+		_, err = store.GetAccessToken(ctx, "access")
+		test.ErrorIs(t, err, oauth2server.ErrExpired)
+
+		broken := platformerrors.New("connection reset")
+		registry.err = broken
+
+		_, err = store.GetAccessToken(ctx, "access")
+		test.ErrorIs(t, err, broken)
+		test.False(t, platformerrors.Is(err, oauth2server.ErrExpired))
+	})
+
+	T.Run("sweeps and closes the store it wraps", func(t *testing.T) {
+		t.Parallel()
+
+		store, err := authserver.NewStore(oauth2memory.NewStore(), &fakeRegistry{}, newDBClient(t))
+		must.NoError(t, err)
+
+		_, err = store.Sweep(t.Context())
+		test.NoError(t, err)
+		test.NoError(t, store.Close())
+
+		store, err = authserver.NewStore(&fakeProtocolStore{}, &fakeRegistry{}, newDBClient(t))
+		must.NoError(t, err)
+
+		_, err = store.Sweep(t.Context())
+		test.ErrorIs(t, err, platformerrors.ErrUnrecognizedInputValue)
+		test.NoError(t, store.Close())
+	})
+
 	T.Run("refuses what it cannot be built from", func(t *testing.T) {
 		t.Parallel()
 
@@ -182,7 +259,7 @@ func TestGuardedResolver(T *testing.T) {
 		)
 		must.NoError(t, err)
 
-		subject, err := guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"))
+		subject, err := guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"), nil)
 		must.NoError(t, err)
 		must.NotNil(t, subject)
 		test.EqOp(t, userA, subject.ID)
@@ -201,7 +278,7 @@ func TestGuardedResolver(T *testing.T) {
 		)
 		must.NoError(t, err)
 
-		subject, err := guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"))
+		subject, err := guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"), nil)
 
 		// (nil, nil), and not an error. An error here becomes a server_error
 		// redirect with no form rendered; declining sends the person to the
@@ -233,7 +310,7 @@ func TestGuardedResolver(T *testing.T) {
 		req.Host = "tenant-a.example.test"
 		req.Header.Set("X-Tenant", tenantA.String())
 
-		subject, err := guard.ResolveSubject(t.Context(), req)
+		subject, err := guard.ResolveSubject(t.Context(), req, nil)
 		must.NoError(t, err)
 		test.Nil(t, subject)
 	})
@@ -248,7 +325,7 @@ func TestGuardedResolver(T *testing.T) {
 		)
 		must.NoError(t, err)
 
-		subject, err := guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"))
+		subject, err := guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"), nil)
 		must.NoError(t, err)
 		test.Nil(t, subject)
 	})
@@ -268,7 +345,7 @@ func TestGuardedResolver(T *testing.T) {
 		)
 		must.NoError(t, err)
 
-		_, err = guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"))
+		_, err = guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"), nil)
 		test.ErrorIs(t, err, authserver.ErrScopelessSubject)
 	})
 
@@ -284,7 +361,7 @@ func TestGuardedResolver(T *testing.T) {
 		)
 		must.NoError(t, err)
 
-		subject, err := guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"))
+		subject, err := guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"), nil)
 		must.NoError(t, err)
 		must.NotNil(t, subject)
 		test.EqOp(t, userA, subject.ID)
@@ -304,7 +381,7 @@ func TestGuardedResolver(T *testing.T) {
 		)
 		must.NoError(t, err)
 
-		_, err = guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"))
+		_, err = guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"), nil)
 		test.ErrorIs(t, err, authserver.ErrClientNotRegistered)
 	})
 
@@ -322,7 +399,7 @@ func TestGuardedResolver(T *testing.T) {
 		)
 		must.NoError(t, err)
 
-		subject, err := guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"))
+		subject, err := guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"), nil)
 		must.NoError(t, err)
 		test.Nil(t, subject)
 	})
@@ -341,7 +418,7 @@ func TestGuardedResolver(T *testing.T) {
 		)
 		must.NoError(t, err)
 
-		_, err = guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"))
+		_, err = guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"), nil)
 		test.ErrorIs(t, err, broken)
 	})
 
@@ -358,7 +435,7 @@ func TestGuardedResolver(T *testing.T) {
 		must.NoError(t, err)
 
 		// Not a refused credential, and there is no form that fixes it.
-		_, err = guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"))
+		_, err = guard.ResolveSubject(t.Context(), authorizeRequest(t, "cid-1"), nil)
 		test.ErrorIs(t, err, broken)
 	})
 

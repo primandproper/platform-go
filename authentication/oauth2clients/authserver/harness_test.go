@@ -110,12 +110,14 @@ func (*unreadRegistry) ResolveClientID(
 	panic("the registration was read before the sign-in that must precede it")
 }
 
-// fakeProtocolStore is an oauth2server.Store whose client half must never be
-// reached: the decorator overrides all three of those methods, and anything
-// arriving here is the embedding having stopped working.
+// fakeProtocolStore is an oauth2server.Store that takes the decorator's mirror of
+// a registration and must not be reached for anything else: the decorator
+// overrides the client half, and any other call arriving here panics.
 type fakeProtocolStore struct {
 	oauth2server.Store
 }
+
+func (*fakeProtocolStore) CreateClient(context.Context, *oauth2server.Client) error { return nil }
 
 // resolverFunc is the adapter the package already exports, under a shorter name
 // for the call sites below.
@@ -167,7 +169,7 @@ func newSignInHarness(t *testing.T, scope tenancy.Scope, opts ...signin.ServiceO
 	store, err := identity.NewSQLStore(db)
 	must.NoError(t, err)
 
-	authenticator := argon2.NewArgon2Authenticator()
+	authenticator := newArgon2(t)
 
 	issuer, hooks := &fakeIssuer{}, &recordingHooks{}
 
@@ -273,4 +275,14 @@ func registration(scope tenancy.Scope, owner string) *oauth2clients.Client {
 		RedirectURIs:  []string{"https://example.test/callback"},
 		Scopes:        []string{"articles:read"},
 	}
+}
+
+// newArgon2 is a password hasher at its default cost.
+func newArgon2(tb testing.TB) *argon2.Authenticator {
+	tb.Helper()
+
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	return hasher
 }

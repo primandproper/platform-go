@@ -193,6 +193,7 @@ func NewGuardedResolver(
 func (r *GuardedResolver) ResolveSubject(
 	ctx context.Context,
 	req *http.Request,
+	_ *oauth2server.AuthorizationRequest,
 ) (*oauth2server.Subject, error) {
 	ctx, op := r.o11y.Begin(ctx)
 	defer op.End()

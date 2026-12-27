@@ -2,6 +2,7 @@ package authserver
 
 import (
 	"context"
+	"io"
 
 	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
 
@@ -15,7 +16,11 @@ import (
 // storeName scopes the store decorator's spans, logger and instruments.
 const storeName = "oauth2clients_authserver_store"
 
-var _ oauth2server.Store = (*Store)(nil)
+var (
+	_ oauth2server.Store   = (*Store)(nil)
+	_ oauth2server.Sweeper = (*Store)(nil)
+	_ io.Closer            = (*Store)(nil)
+)
 
 // Store is an oauth2server.Store with its client half redirected at an
 // administered registry.
@@ -29,7 +34,13 @@ var _ oauth2server.Store = (*Store)(nil)
 //
 // The embedding is deliberate rather than a field: a method added to
 // oauth2server.Store later reaches this type without an edit here, and only the
-// three that are overridden below are this package's.
+// ones overridden below are this package's.
+//
+// A protocol store answers for a client's tokens only while it holds that
+// client's registration, and this one's registrations are elsewhere. So each
+// client the registry resolves is mirrored into the wrapped store as a bare
+// identifier, and [Store.GetAccessToken] asks the registry the question the
+// wrapped store thinks it has answered.
 type Store struct {
 	// Store is the wrapped protocol store, supplying the credential half.
 	oauth2server.Store
@@ -153,7 +164,78 @@ func (s *Store) GetClient(ctx context.Context, clientID string) (*oauth2server.C
 			"oauth2 client %q has been withdrawn", clientID), "resolving oauth2 client %q", clientID)
 	}
 
+	if err = s.mirror(ctx, registered); err != nil {
+		s.instruments.Failed(ctx)
+
+		return nil, op.Error(err, "mirroring oauth2 client %q", clientID)
+	}
+
 	return protocolClient(registered), nil
+}
+
+// mirror records that a registration exists in the wrapped store, which refuses
+// every access token issued to a client it does not hold.
+//
+// GetClient is where it happens because /token asks for the client before it
+// issues anything. The mirror is an identifier and nothing else: GetClient never
+// reads it, so there is nothing in it to go stale.
+//
+// WORKAROUND(primitives-go v3): oauth2server.Store has no way to say that
+// registrations live somewhere else. Remove this when it does.
+func (s *Store) mirror(ctx context.Context, registered *oauth2clients.Client) error {
+	err := s.Store.CreateClient(ctx, &oauth2server.Client{
+		CreatedAt: registered.CreatedAt,
+		ID:        registered.ClientID,
+	})
+	if platformerrors.Is(err, oauth2server.ErrClientExists) {
+		return nil
+	}
+
+	return err
+}
+
+// GetAccessToken reads an access token, and refuses one whose client has been
+// withdrawn. The wrapped store checks its mirror of the registration, which
+// outlives a withdrawal; the registry is what knows about one.
+func (s *Store) GetAccessToken(ctx context.Context, hash string) (*oauth2server.AccessToken, error) {
+	token, err := s.Store.GetAccessToken(ctx, hash)
+	if err != nil {
+		return nil, err
+	}
+
+	ctx, op := s.o11y.Begin(ctx, observability.WithValue(clientIDKey, token.ClientID))
+	defer op.End()
+
+	registered, err := s.registry.ResolveClientID(ctx, s.client.Reader(), token.ClientID)
+	if err != nil && !platformerrors.Is(err, oauth2clients.ErrClientNotFound) {
+		return nil, op.Error(err, "resolving the oauth2 client an access token was issued to")
+	}
+
+	if err != nil || registered.Archived() {
+		return nil, op.Error(platformerrors.Wrapf(oauth2server.ErrExpired,
+			"oauth2 client %q has been withdrawn", token.ClientID), "reading an access token")
+	}
+
+	return token, nil
+}
+
+// Sweep sweeps the wrapped store, which the embedded interface does not offer.
+func (s *Store) Sweep(ctx context.Context) (int64, error) {
+	sweeper, ok := s.Store.(oauth2server.Sweeper)
+	if !ok {
+		return 0, platformerrors.Wrapf(platformerrors.ErrUnrecognizedInputValue, "%T cannot be swept", s.Store)
+	}
+
+	return sweeper.Sweep(ctx)
+}
+
+// Close releases the wrapped store, when it holds something to release.
+func (s *Store) Close() error {
+	if closer, ok := s.Store.(io.Closer); ok {
+		return closer.Close()
+	}
+
+	return nil
 }
 
 // CreateClient refuses: registrations are administered through

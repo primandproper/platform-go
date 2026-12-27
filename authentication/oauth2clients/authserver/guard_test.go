@@ -66,7 +66,7 @@ func onBothPaths(
 	guarded, err := authserver.NewGuardedResolver(resolving(h.user.ID, scope), registry, h.db)
 	must.NoError(t, err)
 
-	subject, err = guarded.ResolveSubject(t.Context(), authorizeRequest(t, clientID))
+	subject, err = guarded.ResolveSubject(t.Context(), authorizeRequest(t, clientID), nil)
 	resolved = pathOutcome{subject: subject, err: err}
 
 	return authenticated, resolved
