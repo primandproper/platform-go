@@ -114,15 +114,32 @@ func runDialectSuite(t *testing.T, client database.Client, d dialect.Dialect) {
 			IssuedAt: now, ExpiresAt: now.Add(time.Hour),
 			Hash: oauth2server.Hash("dup_access_" + string(d)), ClientID: "x",
 		}
-		must.NoError(t, store.CreateAccessToken(ctx, access))
-		test.ErrorIs(t, store.CreateAccessToken(ctx, access), oauth2server.ErrRecordExists)
+		storeAccessToken(t, store, access)
 
 		refresh := &oauth2server.RefreshToken{
 			IssuedAt: now, ExpiresAt: now.Add(time.Hour),
 			Hash: oauth2server.Hash("dup_refresh_" + string(d)), ClientID: "x",
 		}
-		must.NoError(t, store.CreateRefreshToken(ctx, refresh))
-		test.ErrorIs(t, store.CreateRefreshToken(ctx, refresh), oauth2server.ErrRecordExists)
+		storeRefreshToken(t, store, refresh)
+
+		// The two token tables are written only by an exchange, so a taken hash
+		// is refused through one, and the code it presented is still good.
+		for _, taken := range []func(*oauth2server.AccessToken, *oauth2server.RefreshToken){
+			func(a *oauth2server.AccessToken, _ *oauth2server.RefreshToken) { a.Hash = access.Hash },
+			func(_ *oauth2server.AccessToken, r *oauth2server.RefreshToken) { r.Hash = refresh.Hash },
+		} {
+			_, redeemErr := store.RedeemAuthorizationCode(ctx, code.Hash,
+				func(*oauth2server.AuthorizationCode) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error) {
+					a, r, issueErr := issuePair("dup_pair_" + string(d))(nil)
+					taken(a, r)
+
+					return a, r, issueErr
+				})
+			test.ErrorIs(t, redeemErr, oauth2server.ErrRecordExists)
+		}
+
+		_, redeemErr := store.RedeemAuthorizationCode(ctx, code.Hash, issuePair("dup_pair_"+string(d)))
+		test.NoError(t, redeemErr)
 	})
 
 	// NULL is a real absence here rather than a magic date, and the predicate
@@ -164,18 +181,18 @@ func runDialectSuite(t *testing.T, client database.Client, d dialect.Dialect) {
 		// Two families, because the whole reason this is not a family
 		// revocation is that a person has as many as they have logged in.
 		for _, family := range []string{"family_a_" + string(d), "family_b_" + string(d)} {
-			must.NoError(t, store.CreateAccessToken(ctx, &oauth2server.AccessToken{
+			storeAccessToken(t, store, &oauth2server.AccessToken{
 				IssuedAt: now, ExpiresAt: now.Add(time.Hour),
 				Hash:     oauth2server.Hash("access_" + family),
 				ClientID: "x", FamilyID: family,
 				Subject: oauth2server.Subject{ID: subject},
-			}))
-			must.NoError(t, store.CreateRefreshToken(ctx, &oauth2server.RefreshToken{
+			})
+			storeRefreshToken(t, store, &oauth2server.RefreshToken{
 				IssuedAt: now, ExpiresAt: now.Add(24 * time.Hour),
 				Hash:     oauth2server.Hash("refresh_" + family),
 				ClientID: "x", FamilyID: family,
 				Subject: oauth2server.Subject{ID: subject},
-			}))
+			})
 		}
 
 		// The transaction is the caller's, which is what this method takes and
@@ -211,7 +228,7 @@ func runDialectSuite(t *testing.T, client database.Client, d dialect.Dialect) {
 		test.EqOp(t, int64(0), revoked)
 	})
 
-	// A prefix is not decoration: it renders four more tables, and both the DDL
+	// A prefix is not decoration: it renders five more tables, and both the DDL
 	// and every statement have to agree about which set they mean.
 	t.Run("serves a namespaced schema alongside the plain one", func(t *testing.T) {
 		createTables(t, client, d, "app")

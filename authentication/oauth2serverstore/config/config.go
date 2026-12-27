@@ -42,7 +42,7 @@ var providers = []string{ProviderMemory, ProviderDatabase}
 // their own; YAML does not, which is what the `yaml:",inline"` is for.
 type Config struct {
 	// Provider selects where the records live: memory or database.
-	Provider string `env:"PROVIDER" envDefault:"database" json:"provider,omitempty" yaml:"provider,omitempty"`
+	Provider string `env:"PROVIDER" json:"provider,omitempty" yaml:"provider,omitempty"`
 
 	// Database configures the store when Provider is database. The dialect
 	// comes from the database.Client rather than from here.
@@ -67,7 +67,7 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.Provider = ProviderDatabase
 	}
 
-	cfg.Config.EnsureDefaults()
+	cfg.Config = cfg.Config.WithDefaults()
 
 	scheduledjob.EnsureDefaults(&cfg.SweepJob, oauth2server.DefaultSweepInterval, DefaultSweepJobLeaseTTL)
 }
@@ -144,7 +144,7 @@ func NewStore(ctx context.Context, cfg *Config, db database.Client, opts ...Opti
 			oauth2serverstore.WithMetricsProvider(o.metricsProvider),
 			// Bound to the caller's context: the sweep stops when whatever
 			// scope owns this store does.
-			oauth2serverstore.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+			oauth2serverstore.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 		}, o.databaseStore...)...)
 		if err != nil {
 			return nil, err

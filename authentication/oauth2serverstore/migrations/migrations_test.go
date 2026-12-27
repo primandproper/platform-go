@@ -15,7 +15,7 @@ func allDialects() []dialect.Dialect {
 	return []dialect.Dialect{dialect.Postgres, dialect.MySQL, dialect.SQLite}
 }
 
-// tables is every table this schema creates. A deployment with three of the four
+// tables is every table this schema creates. A deployment with four of the five
 // has an authorization server that fails at whichever step the missing one
 // serves, so they are asserted together.
 var tables = []string{
@@ -23,6 +23,7 @@ var tables = []string{
 	"oauth2_authorization_codes",
 	"oauth2_access_tokens",
 	"oauth2_refresh_tokens",
+	"oauth2_revoked_families",
 }
 
 func TestStatements(T *testing.T) {
@@ -45,7 +46,7 @@ func TestStatements(T *testing.T) {
 		test.ErrorIs(t, err, dialect.ErrUnsupported)
 	})
 
-	T.Run("creates all four tables in every dialect", func(t *testing.T) {
+	T.Run("creates all five tables in every dialect", func(t *testing.T) {
 		t.Parallel()
 
 		for _, d := range allDialects() {
@@ -118,13 +119,15 @@ func TestStatements(T *testing.T) {
 	})
 
 	// MySQL has no CREATE INDEX IF NOT EXISTS, so its indexes are declared
-	// inline and there are exactly four statements to run.
+	// inline: one statement a table, and one ALTER for each of the four tables
+	// version 2 changed.
 	T.Run("mysql declares its indexes inline", func(t *testing.T) {
 		t.Parallel()
 
 		stmts, err := Statements(dialect.MySQL, "")
 		must.NoError(t, err)
-		test.SliceLen(t, len(tables), stmts)
+		test.SliceLen(t, len(tables)+4, stmts)
+		test.StrNotContains(t, strings.Join(stmts, "\n"), "CREATE INDEX")
 
 		joined := strings.Join(stmts, "\n")
 		test.StrContains(t, joined, "KEY oauth2_access_tokens_family_id_idx")
@@ -190,6 +193,7 @@ func TestStatements(T *testing.T) {
 				"secret_hash", "redirect_uris", "token_endpoint_auth_method",
 				"code_challenge", "subject_id", "subject_claims", "audience",
 				"family_id", "issued_at", "expires_at", "redeemed_at", "revoked_at",
+				"dynamically_registered", "family_issued_at",
 			} {
 				test.StrContains(t, joined, column, test.Sprintf("dialect %q is missing %q", d, column))
 			}
@@ -242,6 +246,33 @@ func TestSQL(T *testing.T) {
 			// migration on semicolons, and a '--' comment containing one would
 			// be torn in half.
 			test.StrNotContains(t, body, "--", test.Sprintf("dialect %q", d))
+		}
+	})
+}
+
+func TestSQLSince(T *testing.T) {
+	T.Parallel()
+
+	T.Run("a deployment on version 1 is handed only what came after it", func(t *testing.T) {
+		t.Parallel()
+
+		for _, d := range allDialects() {
+			body, err := SQLSince(d, "", 1)
+			must.NoError(t, err)
+
+			test.StrContains(t, body, "dynamically_registered", test.Sprintf("dialect %q", d))
+			test.StrContains(t, body, "oauth2_revoked_families", test.Sprintf("dialect %q", d))
+			test.StrNotContains(t, body, "CREATE TABLE IF NOT EXISTS oauth2_clients", test.Sprintf("dialect %q", d))
+		}
+	})
+
+	T.Run("a deployment on the latest version has nothing left to run", func(t *testing.T) {
+		t.Parallel()
+
+		for _, d := range allDialects() {
+			stmts, err := StatementsSince(d, "", Latest())
+			must.NoError(t, err)
+			test.SliceEmpty(t, stmts, test.Sprintf("dialect %q", d))
 		}
 	})
 }

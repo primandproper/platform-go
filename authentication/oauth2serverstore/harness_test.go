@@ -1,12 +1,14 @@
 package oauth2serverstore
 
 import (
+	stderrors "errors"
 	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/migrations"
 
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	"github.com/primandproper/primitives-go/v3/clock"
 	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"
 	"github.com/primandproper/primitives-go/v3/database"
@@ -46,8 +48,9 @@ func (c *testClientConfig) GetMaxOpenConns() int {
 }
 
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
-// newTestClient builds a SQLite-backed client with this package's four tables
+// newTestClient builds a SQLite-backed client with this package's five tables
 // created.
 //
 // SQLite exercises the real SQL — the placeholder rendering, the insert-ignore
@@ -101,4 +104,57 @@ func newTestStore(t *testing.T, opts ...Option) *Store {
 // method a store without a sweeper reaches.
 func stoppedAt(at time.Time) clock.Clock {
 	return &clockmock.ClockMock{NowFunc: func() time.Time { return at }}
+}
+
+// storeAccessToken and storeRefreshToken write one token's row directly. The
+// store writes tokens only as the pair an exchange issued, and what these tests
+// are about is what it does with a row once it is there.
+func storeAccessToken(t *testing.T, store *Store, token *oauth2server.AccessToken) {
+	t.Helper()
+
+	stored, err := store.q.CreateAccessToken(t.Context(), store.db.Writer(), createAccessTokenParams(token))
+	must.NoError(t, err)
+	must.EqOp(t, int64(1), stored)
+}
+
+func storeRefreshToken(t *testing.T, store *Store, token *oauth2server.RefreshToken) {
+	t.Helper()
+
+	stored, err := store.q.CreateRefreshToken(t.Context(), store.db.Writer(), createRefreshTokenParams(token))
+	must.NoError(t, err)
+	must.EqOp(t, int64(1), stored)
+}
+
+// registerClient records a registration if it is not there, because an access
+// token reads as expired once its client is gone.
+func registerClient(t *testing.T, store *Store, clientID string) {
+	t.Helper()
+
+	err := store.CreateClient(t.Context(), &oauth2server.Client{CreatedAt: time.Now().UTC(), ID: clientID})
+	if !stderrors.Is(err, oauth2server.ErrClientExists) {
+		must.NoError(t, err)
+	}
+}
+
+// issuePair is an issue function minting one live pair whose hashes and family are
+// derived from name.
+func issuePair(
+	name string,
+) func(*oauth2server.AuthorizationCode) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error) {
+	return func(*oauth2server.AuthorizationCode) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error) {
+		now := time.Now().UTC().Truncate(time.Microsecond)
+
+		return &oauth2server.AccessToken{
+			IssuedAt: now, ExpiresAt: now.Add(time.Hour),
+			Hash: oauth2server.Hash("issued_access_" + name), ClientID: "x", FamilyID: "issued_" + name,
+		}, &oauth2server.RefreshToken{
+			IssuedAt: now, ExpiresAt: now.Add(time.Hour),
+			Hash: oauth2server.Hash("issued_refresh_" + name), ClientID: "x", FamilyID: "issued_" + name,
+		}, nil
+	}
+}
+
+// issueNothing is an issue function a test expects never to be reached.
+func issueNothing[T any](*T) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error) {
+	return nil, nil, stderrors.New("the issue function was called")
 }

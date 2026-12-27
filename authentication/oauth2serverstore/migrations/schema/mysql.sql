@@ -63,3 +63,22 @@ CREATE TABLE IF NOT EXISTS oauth2_refresh_tokens (
     KEY oauth2_refresh_tokens_subject_id_idx (subject_id)
 );
 
+ALTER TABLE oauth2_clients
+    ADD COLUMN dynamically_registered BOOLEAN NOT NULL DEFAULT TRUE;
+
+ALTER TABLE oauth2_authorization_codes
+    ADD KEY oauth2_authorization_codes_client_id_idx (client_id);
+
+ALTER TABLE oauth2_access_tokens
+    ADD KEY oauth2_access_tokens_client_id_idx (client_id);
+
+ALTER TABLE oauth2_refresh_tokens
+    ADD COLUMN family_issued_at DATETIME(6) NULL,
+    ADD KEY oauth2_refresh_tokens_client_id_idx (client_id);
+
+CREATE TABLE IF NOT EXISTS oauth2_revoked_families (
+    family_id   VARCHAR(255) NOT NULL PRIMARY KEY,
+    expires_at  DATETIME(6)  NOT NULL,
+    KEY oauth2_revoked_families_expires_at_idx (expires_at)
+);
+

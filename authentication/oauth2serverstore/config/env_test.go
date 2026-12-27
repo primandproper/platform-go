@@ -48,7 +48,7 @@ func TestConfigParsesTheSameVariablesAcrossTheEmbedBoundary(T *testing.T) {
 		test.EqOp(t, "https://auth.example", cfg.Issuer)
 		test.Eq(t, []string{"read", "write"}, cfg.Scopes)
 		test.Eq(t, []string{"https://api.example"}, cfg.Resources)
-		test.EqOp(t, 42*time.Second, cfg.AccessTokenTTL)
+		test.EqOp(t, 42*time.Second, cfg.AccessTokenTTL.Duration())
 		test.EqOp(t, "https://docs.example", cfg.ServiceDocumentation)
 		test.True(t, cfg.DisableDynamicRegistration)
 
@@ -56,13 +56,14 @@ func TestConfigParsesTheSameVariablesAcrossTheEmbedBoundary(T *testing.T) {
 		// different answers, so what they parsed to is asserted rather than
 		// dereferenced past.
 		must.NotNil(t, cfg.SweepInterval)
-		test.EqOp(t, 10*time.Minute, *cfg.SweepInterval)
+		test.EqOp(t, 10*time.Minute, cfg.SweepInterval.Duration())
 		must.NotNil(t, cfg.ClientRegistrationTTL)
-		test.EqOp(t, time.Duration(0), *cfg.ClientRegistrationTTL)
+		test.EqOp(t, time.Duration(0), cfg.ClientRegistrationTTL.Duration())
 	})
 
-	// The provider's default is declared on this struct and is the one variable
-	// whose absence means something, so it is asserted rather than assumed.
+	// The provider is the one variable whose absence means something, so its
+	// default is asserted rather than assumed. EnsureDefaults supplies it and not
+	// the parse: a block an unset environment filled in reads as configured.
 	T.Run("an unset provider still defaults to the tables", func(t *testing.T) {
 		t.Parallel()
 
@@ -72,11 +73,14 @@ func TestConfigParsesTheSameVariablesAcrossTheEmbedBoundary(T *testing.T) {
 			Environment: map[string]string{},
 		}))
 
-		test.EqOp(t, ProviderDatabase, cfg.Provider)
+		test.EqOp(t, "", cfg.Provider)
 
 		// Unset, not zero: the pointers stay nil until EnsureDefaults reads them.
 		test.Nil(t, cfg.SweepInterval)
 		test.Nil(t, cfg.ClientRegistrationTTL)
+
+		cfg.EnsureDefaults()
+		test.EqOp(t, ProviderDatabase, cfg.Provider)
 	})
 
 	// Parsing and then validating is the sequence a real load performs, so it is

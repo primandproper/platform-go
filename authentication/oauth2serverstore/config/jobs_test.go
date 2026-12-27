@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	"github.com/primandproper/primitives-go/v3/jobs"
@@ -44,7 +45,8 @@ func TestNewJobs(T *testing.T) {
 
 		test.EqOp(t, SweepJobName, built[0].Name)
 		test.EqOp(t, oauth2server.DefaultSweepInterval, built[0].Interval)
-		test.EqOp(t, DefaultSweepJobLeaseTTL, built[0].LeaseTTL)
+		// Derived by the scheduler: the default is shorter than the interval.
+		test.EqOp(t, time.Duration(0), built[0].LeaseTTL)
 
 		must.NoError(t, built[0].Run(t.Context()))
 		test.EqOp(t, 1, store.calls)

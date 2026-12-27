@@ -17,7 +17,7 @@ import (
 type Config struct {
 	_ struct{} `json:"-" yaml:"-"`
 
-	// TablePrefix is the namespace prepended to this package's four table
+	// TablePrefix is the namespace prepended to this package's five table
 	// names. Empty renders the schema's own names; set it to share a database
 	// between applications, which renders e.g. app_oauth2_clients. It must not
 	// end in '_' — the separator is supplied for you.
@@ -35,7 +35,7 @@ var _ validation.ValidatableWithContext = (*Config)(nil)
 // The prefix is vetted against the schema rather than against a pattern,
 // because a prefix that is a legal identifier on its own can still push an
 // index name past what the supported engines accept — and that failure would
-// otherwise surface as a migration that half ran, leaving two of four tables.
+// otherwise surface as a migration that half ran, leaving two of five tables.
 func (cfg *Config) ValidateWithContext(ctx context.Context) error {
 	return validation.ValidateStructWithContext(ctx, cfg,
 		validation.Field(&cfg.TablePrefix, validation.By(func(any) error {

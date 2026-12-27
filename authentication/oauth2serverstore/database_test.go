@@ -166,7 +166,8 @@ func TestStore_Encoding(T *testing.T) {
 			Audience: []string{"https://api.example/"},
 		}
 
-		must.NoError(t, store.CreateAccessToken(ctx, token))
+		registerClient(t, store, token.ClientID)
+		storeAccessToken(t, store, token)
 
 		got, err := store.GetAccessToken(ctx, token.Hash)
 		must.NoError(t, err)
@@ -208,17 +209,17 @@ func TestStore_Sweep(T *testing.T) {
 		must.NoError(t, store.CreateAuthorizationCode(ctx, &oauth2server.AuthorizationCode{
 			IssuedAt: past, ExpiresAt: past, Hash: oauth2server.Hash("c"), ClientID: "x",
 		}))
-		must.NoError(t, store.CreateAccessToken(ctx, &oauth2server.AccessToken{
+		storeAccessToken(t, store, &oauth2server.AccessToken{
 			IssuedAt: past, ExpiresAt: past, Hash: oauth2server.Hash("a"), ClientID: "x",
-		}))
-		must.NoError(t, store.CreateRefreshToken(ctx, &oauth2server.RefreshToken{
+		})
+		storeRefreshToken(t, store, &oauth2server.RefreshToken{
 			IssuedAt: past, ExpiresAt: past, Hash: oauth2server.Hash("r"), ClientID: "x",
-		}))
+		})
 		must.NoError(t, store.CreateClient(ctx, &oauth2server.Client{
 			CreatedAt: past, ExpiresAt: past, ID: "x",
 		}))
 
-		// Four tables, one transaction, one number. This store is the only one
+		// Five tables, one transaction, one number. This store is the only one
 		// where a partial sweep is representable, so the count is asserted
 		// exactly rather than as a lower bound. newTestStore gives each subtest
 		// its own SQLite file, so the wall clock reaches nobody else's rows.
@@ -502,8 +503,6 @@ func TestStore_RevokeSubject(T *testing.T) {
 			FamilyID:  "family",
 			Subject:   oauth2server.Subject{ID: "person"},
 		}))
-		must.NoError(t, store.CreateClient(ctx, &oauth2server.Client{CreatedAt: now, ID: "client"}))
-
 		seedTokens(t, store, "person", "family")
 
 		revoked, err := revokeSubject(t, store, "person")
@@ -513,7 +512,7 @@ func TestStore_RevokeSubject(T *testing.T) {
 		// The code is still redeemable, and the registration still resolves.
 		test.EqOp(t, 1, codeCount(t, store))
 
-		code, err := store.ConsumeAuthorizationCode(ctx, oauth2server.Hash("outstanding"))
+		code, err := store.RedeemAuthorizationCode(ctx, oauth2server.Hash("outstanding"), issuePair("outstanding"))
 		must.NoError(t, err)
 		must.NotNil(t, code)
 
@@ -607,7 +606,6 @@ type tokenPair struct {
 func seedTokens(t *testing.T, store *Store, subject, family string) tokenPair {
 	t.Helper()
 
-	ctx := t.Context()
 	now := time.Now().UTC().Truncate(time.Microsecond)
 
 	pair := tokenPair{
@@ -615,23 +613,25 @@ func seedTokens(t *testing.T, store *Store, subject, family string) tokenPair {
 		refresh: oauth2server.Hash("refresh_" + subject + "_" + family),
 	}
 
-	must.NoError(t, store.CreateAccessToken(ctx, &oauth2server.AccessToken{
+	registerClient(t, store, "client")
+
+	storeAccessToken(t, store, &oauth2server.AccessToken{
 		IssuedAt:  now,
 		ExpiresAt: now.Add(time.Hour),
 		Hash:      pair.access,
 		ClientID:  "client",
 		FamilyID:  family,
 		Subject:   oauth2server.Subject{ID: subject},
-	}))
+	})
 
-	must.NoError(t, store.CreateRefreshToken(ctx, &oauth2server.RefreshToken{
+	storeRefreshToken(t, store, &oauth2server.RefreshToken{
 		IssuedAt:  now,
 		ExpiresAt: now.Add(24 * time.Hour),
 		Hash:      pair.refresh,
 		ClientID:  "client",
 		FamilyID:  family,
 		Subject:   oauth2server.Subject{ID: subject},
-	}))
+	})
 
 	return pair
 }

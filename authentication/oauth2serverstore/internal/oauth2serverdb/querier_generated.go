@@ -57,11 +57,21 @@ type Querier interface {
 	// The count means different things on different engines; see the note
 	// on Querier.
 	CreateRefreshToken(ctx context.Context, db DBTX, arg CreateRefreshTokenParams) (int64, error)
+	// CreateRevokedFamily runs the :execrows query.
+	//
+	// The count means different things on different engines; see the note
+	// on Querier.
+	CreateRevokedFamily(ctx context.Context, db DBTX, arg CreateRevokedFamilyParams) (int64, error)
 	// DeleteClient runs the :execrows query.
 	//
 	// The count means different things on different engines; see the note
 	// on Querier.
 	DeleteClient(ctx context.Context, db DBTX, arg DeleteClientParams) (int64, error)
+	// ExtendRevokedFamily runs the :execrows query.
+	//
+	// The count means different things on different engines; see the note
+	// on Querier.
+	ExtendRevokedFamily(ctx context.Context, db DBTX, arg ExtendRevokedFamilyParams) (int64, error)
 	// GetAccessToken runs the :one query.
 	GetAccessToken(ctx context.Context, db DBTX, arg GetAccessTokenParams) (GetAccessTokenRow, error)
 	// GetAuthorizationCode runs the :one query.
@@ -70,6 +80,16 @@ type Querier interface {
 	GetClient(ctx context.Context, db DBTX, arg GetClientParams) (GetClientRow, error)
 	// GetRefreshToken runs the :one query.
 	GetRefreshToken(ctx context.Context, db DBTX, arg GetRefreshTokenParams) (GetRefreshTokenRow, error)
+	// GetRevokedFamily runs the :one query.
+	GetRevokedFamily(ctx context.Context, db DBTX, arg GetRevokedFamilyParams) (GetRevokedFamilyRow, error)
+	// ListClientAccessFamilies runs the :many query.
+	ListClientAccessFamilies(ctx context.Context, db DBTX, arg ListClientAccessFamiliesParams) ([]ListClientAccessFamiliesRow, error)
+	// ListClientCodeFamilies runs the :many query.
+	ListClientCodeFamilies(ctx context.Context, db DBTX, arg ListClientCodeFamiliesParams) ([]ListClientCodeFamiliesRow, error)
+	// ListClientRefreshFamilies runs the :many query.
+	ListClientRefreshFamilies(ctx context.Context, db DBTX, arg ListClientRefreshFamiliesParams) ([]ListClientRefreshFamiliesRow, error)
+	// ListLapsedClients runs the :many query.
+	ListLapsedClients(ctx context.Context, db DBTX, arg ListLapsedClientsParams) ([]ListLapsedClientsRow, error)
 	// RevokeAccessToken runs the :execrows query.
 	//
 	// The count means different things on different engines; see the note
@@ -85,11 +105,16 @@ type Querier interface {
 	// The count means different things on different engines; see the note
 	// on Querier.
 	RevokeAccessTokenSubject(ctx context.Context, db DBTX, arg RevokeAccessTokenSubjectParams) (int64, error)
-	// RevokeRefreshToken runs the :execrows query.
+	// RevokeClientAccessTokens runs the :execrows query.
 	//
 	// The count means different things on different engines; see the note
 	// on Querier.
-	RevokeRefreshToken(ctx context.Context, db DBTX, arg RevokeRefreshTokenParams) (int64, error)
+	RevokeClientAccessTokens(ctx context.Context, db DBTX, arg RevokeClientAccessTokensParams) (int64, error)
+	// RevokeClientRefreshTokens runs the :execrows query.
+	//
+	// The count means different things on different engines; see the note
+	// on Querier.
+	RevokeClientRefreshTokens(ctx context.Context, db DBTX, arg RevokeClientRefreshTokensParams) (int64, error)
 	// RevokeRefreshTokenFamily runs the :execrows query.
 	//
 	// The count means different things on different engines; see the note
@@ -110,14 +135,14 @@ type Querier interface {
 	// The count means different things on different engines; see the note
 	// on Querier.
 	SweepAuthorizationCodes(ctx context.Context, db DBTX, arg SweepAuthorizationCodesParams) (int64, error)
-	// SweepClients runs the :execrows query.
-	//
-	// The count means different things on different engines; see the note
-	// on Querier.
-	SweepClients(ctx context.Context, db DBTX, arg SweepClientsParams) (int64, error)
 	// SweepRefreshTokens runs the :execrows query.
 	//
 	// The count means different things on different engines; see the note
 	// on Querier.
 	SweepRefreshTokens(ctx context.Context, db DBTX, arg SweepRefreshTokensParams) (int64, error)
+	// SweepRevokedFamilies runs the :execrows query.
+	//
+	// The count means different things on different engines; see the note
+	// on Querier.
+	SweepRevokedFamilies(ctx context.Context, db DBTX, arg SweepRevokedFamiliesParams) (int64, error)
 }

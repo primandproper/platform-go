@@ -89,8 +89,10 @@ INSERT IGNORE INTO {{prefix}}oauth2_clients (
 	scopes,
 	token_endpoint_auth_method,
 	created_at,
-	expires_at
+	expires_at,
+	dynamically_registered
 ) VALUES (
+	?,
 	?,
 	?,
 	?,
@@ -115,8 +117,10 @@ const createRefreshTokenMySQL = `INSERT IGNORE INTO {{prefix}}oauth2_refresh_tok
 	issued_at,
 	expires_at,
 	redeemed_at,
-	revoked_at
+	revoked_at,
+	family_issued_at
 ) VALUES (
+	?,
 	?,
 	?,
 	?,
@@ -131,8 +135,21 @@ const createRefreshTokenMySQL = `INSERT IGNORE INTO {{prefix}}oauth2_refresh_tok
 	?
 )`
 
+const createRevokedFamilyMySQL = `INSERT IGNORE INTO {{prefix}}oauth2_revoked_families (
+	family_id,
+	expires_at
+) VALUES (
+	?,
+	?
+)`
+
 const deleteClientMySQL = `DELETE FROM {{prefix}}oauth2_clients
 WHERE id = ?`
+
+const extendRevokedFamilyMySQL = `UPDATE {{prefix}}oauth2_revoked_families SET
+	expires_at = ?
+WHERE family_id = ?
+	AND expires_at <= ?`
 
 const getAccessTokenMySQL = `SELECT
 	{{prefix}}oauth2_access_tokens.hash,
@@ -175,7 +192,8 @@ const getClientMySQL = `SELECT
 	{{prefix}}oauth2_clients.scopes,
 	{{prefix}}oauth2_clients.token_endpoint_auth_method,
 	{{prefix}}oauth2_clients.created_at,
-	{{prefix}}oauth2_clients.expires_at
+	{{prefix}}oauth2_clients.expires_at,
+	{{prefix}}oauth2_clients.dynamically_registered
 FROM {{prefix}}oauth2_clients
 WHERE {{prefix}}oauth2_clients.id = ?`
 
@@ -191,9 +209,44 @@ const getRefreshTokenMySQL = `SELECT
 	{{prefix}}oauth2_refresh_tokens.issued_at,
 	{{prefix}}oauth2_refresh_tokens.expires_at,
 	{{prefix}}oauth2_refresh_tokens.redeemed_at,
-	{{prefix}}oauth2_refresh_tokens.revoked_at
+	{{prefix}}oauth2_refresh_tokens.revoked_at,
+	{{prefix}}oauth2_refresh_tokens.family_issued_at
 FROM {{prefix}}oauth2_refresh_tokens
 WHERE {{prefix}}oauth2_refresh_tokens.hash = ?`
+
+const getRevokedFamilyMySQL = `SELECT
+	{{prefix}}oauth2_revoked_families.family_id,
+	{{prefix}}oauth2_revoked_families.expires_at
+FROM {{prefix}}oauth2_revoked_families
+WHERE {{prefix}}oauth2_revoked_families.family_id = ?`
+
+const listClientAccessFamiliesMySQL = `SELECT
+	{{prefix}}oauth2_access_tokens.family_id,
+	{{prefix}}oauth2_access_tokens.expires_at
+FROM {{prefix}}oauth2_access_tokens
+WHERE {{prefix}}oauth2_access_tokens.client_id = ?
+ORDER BY {{prefix}}oauth2_access_tokens.family_id ASC`
+
+const listClientCodeFamiliesMySQL = `SELECT
+	{{prefix}}oauth2_authorization_codes.family_id,
+	{{prefix}}oauth2_authorization_codes.expires_at
+FROM {{prefix}}oauth2_authorization_codes
+WHERE {{prefix}}oauth2_authorization_codes.client_id = ?
+ORDER BY {{prefix}}oauth2_authorization_codes.family_id ASC`
+
+const listClientRefreshFamiliesMySQL = `SELECT
+	{{prefix}}oauth2_refresh_tokens.family_id,
+	{{prefix}}oauth2_refresh_tokens.expires_at
+FROM {{prefix}}oauth2_refresh_tokens
+WHERE {{prefix}}oauth2_refresh_tokens.client_id = ?
+ORDER BY {{prefix}}oauth2_refresh_tokens.family_id ASC`
+
+const listLapsedClientsMySQL = `SELECT
+	{{prefix}}oauth2_clients.id
+FROM {{prefix}}oauth2_clients
+WHERE {{prefix}}oauth2_clients.expires_at IS NOT NULL
+	AND {{prefix}}oauth2_clients.expires_at <= ?
+ORDER BY {{prefix}}oauth2_clients.id ASC`
 
 const revokeAccessTokenMySQL = `UPDATE {{prefix}}oauth2_access_tokens SET
 	revoked_at = ?
@@ -210,9 +263,14 @@ const revokeAccessTokenSubjectMySQL = `UPDATE {{prefix}}oauth2_access_tokens SET
 WHERE subject_id = ?
 	AND revoked_at IS NULL`
 
-const revokeRefreshTokenMySQL = `UPDATE {{prefix}}oauth2_refresh_tokens SET
+const revokeClientAccessTokensMySQL = `UPDATE {{prefix}}oauth2_access_tokens SET
 	revoked_at = ?
-WHERE hash = ?
+WHERE client_id = ?
+	AND revoked_at IS NULL`
+
+const revokeClientRefreshTokensMySQL = `UPDATE {{prefix}}oauth2_refresh_tokens SET
+	revoked_at = ?
+WHERE client_id = ?
 	AND revoked_at IS NULL`
 
 const revokeRefreshTokenFamilyMySQL = `UPDATE {{prefix}}oauth2_refresh_tokens SET
@@ -231,11 +289,10 @@ WHERE expires_at <= ?`
 const sweepAuthorizationCodesMySQL = `DELETE FROM {{prefix}}oauth2_authorization_codes
 WHERE expires_at <= ?`
 
-const sweepClientsMySQL = `DELETE FROM {{prefix}}oauth2_clients
-WHERE expires_at IS NOT NULL
-	AND expires_at <= ?`
-
 const sweepRefreshTokensMySQL = `DELETE FROM {{prefix}}oauth2_refresh_tokens
+WHERE expires_at <= ?`
+
+const sweepRevokedFamiliesMySQL = `DELETE FROM {{prefix}}oauth2_revoked_families
 WHERE expires_at <= ?`
 
 // mysqlQueries answers every query in Querier against mysql.
@@ -246,21 +303,29 @@ type mysqlQueries struct {
 	createAuthorizationCode   string
 	createClient              string
 	createRefreshToken        string
+	createRevokedFamily       string
 	deleteClient              string
+	extendRevokedFamily       string
 	getAccessToken            string
 	getAuthorizationCode      string
 	getClient                 string
 	getRefreshToken           string
+	getRevokedFamily          string
+	listClientAccessFamilies  string
+	listClientCodeFamilies    string
+	listClientRefreshFamilies string
+	listLapsedClients         string
 	revokeAccessToken         string
 	revokeAccessTokenFamily   string
 	revokeAccessTokenSubject  string
-	revokeRefreshToken        string
+	revokeClientAccessTokens  string
+	revokeClientRefreshTokens string
 	revokeRefreshTokenFamily  string
 	revokeRefreshTokenSubject string
 	sweepAccessTokens         string
 	sweepAuthorizationCodes   string
-	sweepClients              string
 	sweepRefreshTokens        string
+	sweepRevokedFamilies      string
 }
 
 // newMySQL returns the mysql querier with prefix substituted into every
@@ -273,21 +338,29 @@ func newMySQL(prefix string) *mysqlQueries {
 		createAuthorizationCode:   strings.ReplaceAll(createAuthorizationCodeMySQL, prefixMarker, prefix),
 		createClient:              strings.ReplaceAll(createClientMySQL, prefixMarker, prefix),
 		createRefreshToken:        strings.ReplaceAll(createRefreshTokenMySQL, prefixMarker, prefix),
+		createRevokedFamily:       strings.ReplaceAll(createRevokedFamilyMySQL, prefixMarker, prefix),
 		deleteClient:              strings.ReplaceAll(deleteClientMySQL, prefixMarker, prefix),
+		extendRevokedFamily:       strings.ReplaceAll(extendRevokedFamilyMySQL, prefixMarker, prefix),
 		getAccessToken:            strings.ReplaceAll(getAccessTokenMySQL, prefixMarker, prefix),
 		getAuthorizationCode:      strings.ReplaceAll(getAuthorizationCodeMySQL, prefixMarker, prefix),
 		getClient:                 strings.ReplaceAll(getClientMySQL, prefixMarker, prefix),
 		getRefreshToken:           strings.ReplaceAll(getRefreshTokenMySQL, prefixMarker, prefix),
+		getRevokedFamily:          strings.ReplaceAll(getRevokedFamilyMySQL, prefixMarker, prefix),
+		listClientAccessFamilies:  strings.ReplaceAll(listClientAccessFamiliesMySQL, prefixMarker, prefix),
+		listClientCodeFamilies:    strings.ReplaceAll(listClientCodeFamiliesMySQL, prefixMarker, prefix),
+		listClientRefreshFamilies: strings.ReplaceAll(listClientRefreshFamiliesMySQL, prefixMarker, prefix),
+		listLapsedClients:         strings.ReplaceAll(listLapsedClientsMySQL, prefixMarker, prefix),
 		revokeAccessToken:         strings.ReplaceAll(revokeAccessTokenMySQL, prefixMarker, prefix),
 		revokeAccessTokenFamily:   strings.ReplaceAll(revokeAccessTokenFamilyMySQL, prefixMarker, prefix),
 		revokeAccessTokenSubject:  strings.ReplaceAll(revokeAccessTokenSubjectMySQL, prefixMarker, prefix),
-		revokeRefreshToken:        strings.ReplaceAll(revokeRefreshTokenMySQL, prefixMarker, prefix),
+		revokeClientAccessTokens:  strings.ReplaceAll(revokeClientAccessTokensMySQL, prefixMarker, prefix),
+		revokeClientRefreshTokens: strings.ReplaceAll(revokeClientRefreshTokensMySQL, prefixMarker, prefix),
 		revokeRefreshTokenFamily:  strings.ReplaceAll(revokeRefreshTokenFamilyMySQL, prefixMarker, prefix),
 		revokeRefreshTokenSubject: strings.ReplaceAll(revokeRefreshTokenSubjectMySQL, prefixMarker, prefix),
 		sweepAccessTokens:         strings.ReplaceAll(sweepAccessTokensMySQL, prefixMarker, prefix),
 		sweepAuthorizationCodes:   strings.ReplaceAll(sweepAuthorizationCodesMySQL, prefixMarker, prefix),
-		sweepClients:              strings.ReplaceAll(sweepClientsMySQL, prefixMarker, prefix),
 		sweepRefreshTokens:        strings.ReplaceAll(sweepRefreshTokensMySQL, prefixMarker, prefix),
+		sweepRevokedFamilies:      strings.ReplaceAll(sweepRevokedFamiliesMySQL, prefixMarker, prefix),
 	}
 }
 
@@ -377,6 +450,7 @@ func (q *mysqlQueries) CreateClient(ctx context.Context, db DBTX, arg CreateClie
 		arg.TokenEndpointAuthMethod,
 		arg.CreatedAt,
 		arg.ExpiresAt,
+		arg.DynamicallyRegistered,
 	)
 	if err != nil {
 		return 0, err
@@ -400,6 +474,20 @@ func (q *mysqlQueries) CreateRefreshToken(ctx context.Context, db DBTX, arg Crea
 		arg.ExpiresAt,
 		arg.RedeemedAt,
 		arg.RevokedAt,
+		arg.FamilyIssuedAt,
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return result.RowsAffected()
+}
+
+// CreateRevokedFamily runs the :execrows query against mysql.
+func (q *mysqlQueries) CreateRevokedFamily(ctx context.Context, db DBTX, arg CreateRevokedFamilyParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.createRevokedFamily,
+		arg.FamilyID,
+		arg.ExpiresAt,
 	)
 	if err != nil {
 		return 0, err
@@ -412,6 +500,20 @@ func (q *mysqlQueries) CreateRefreshToken(ctx context.Context, db DBTX, arg Crea
 func (q *mysqlQueries) DeleteClient(ctx context.Context, db DBTX, arg DeleteClientParams) (int64, error) {
 	result, err := db.ExecContext(ctx, q.deleteClient,
 		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return result.RowsAffected()
+}
+
+// ExtendRevokedFamily runs the :execrows query against mysql.
+func (q *mysqlQueries) ExtendRevokedFamily(ctx context.Context, db DBTX, arg ExtendRevokedFamilyParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.extendRevokedFamily,
+		arg.ExpiresAt,
+		arg.FamilyID,
+		arg.ExtendedTo,
 	)
 	if err != nil {
 		return 0, err
@@ -490,6 +592,7 @@ func (q *mysqlQueries) GetClient(ctx context.Context, db DBTX, arg GetClientPara
 		&i.TokenEndpointAuthMethod,
 		&i.CreatedAt,
 		&i.ExpiresAt,
+		&i.DynamicallyRegistered,
 	)
 
 	return i, err
@@ -516,9 +619,157 @@ func (q *mysqlQueries) GetRefreshToken(ctx context.Context, db DBTX, arg GetRefr
 		&i.ExpiresAt,
 		&i.RedeemedAt,
 		&i.RevokedAt,
+		&i.FamilyIssuedAt,
 	)
 
 	return i, err
+}
+
+// GetRevokedFamily runs the :one query against mysql.
+func (q *mysqlQueries) GetRevokedFamily(ctx context.Context, db DBTX, arg GetRevokedFamilyParams) (GetRevokedFamilyRow, error) {
+	row := db.QueryRowContext(ctx, q.getRevokedFamily,
+		arg.FamilyID,
+	)
+
+	var i GetRevokedFamilyRow
+
+	err := row.Scan(
+		&i.FamilyID,
+		&i.ExpiresAt,
+	)
+
+	return i, err
+}
+
+// ListClientAccessFamilies runs the :many query against mysql.
+func (q *mysqlQueries) ListClientAccessFamilies(ctx context.Context, db DBTX, arg ListClientAccessFamiliesParams) ([]ListClientAccessFamiliesRow, error) {
+	rows, err := db.QueryContext(ctx, q.listClientAccessFamilies,
+		arg.ClientID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListClientAccessFamiliesRow
+
+	for rows.Next() {
+		var i ListClientAccessFamiliesRow
+
+		if err := rows.Scan(
+			&i.FamilyID,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
+
+// ListClientCodeFamilies runs the :many query against mysql.
+func (q *mysqlQueries) ListClientCodeFamilies(ctx context.Context, db DBTX, arg ListClientCodeFamiliesParams) ([]ListClientCodeFamiliesRow, error) {
+	rows, err := db.QueryContext(ctx, q.listClientCodeFamilies,
+		arg.ClientID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListClientCodeFamiliesRow
+
+	for rows.Next() {
+		var i ListClientCodeFamiliesRow
+
+		if err := rows.Scan(
+			&i.FamilyID,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
+
+// ListClientRefreshFamilies runs the :many query against mysql.
+func (q *mysqlQueries) ListClientRefreshFamilies(ctx context.Context, db DBTX, arg ListClientRefreshFamiliesParams) ([]ListClientRefreshFamiliesRow, error) {
+	rows, err := db.QueryContext(ctx, q.listClientRefreshFamilies,
+		arg.ClientID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListClientRefreshFamiliesRow
+
+	for rows.Next() {
+		var i ListClientRefreshFamiliesRow
+
+		if err := rows.Scan(
+			&i.FamilyID,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
+
+// ListLapsedClients runs the :many query against mysql.
+func (q *mysqlQueries) ListLapsedClients(ctx context.Context, db DBTX, arg ListLapsedClientsParams) ([]ListLapsedClientsRow, error) {
+	rows, err := db.QueryContext(ctx, q.listLapsedClients,
+		arg.Now,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListLapsedClientsRow
+
+	for rows.Next() {
+		var i ListLapsedClientsRow
+
+		if err := rows.Scan(
+			&i.ID,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
 }
 
 // RevokeAccessToken runs the :execrows query against mysql.
@@ -560,11 +811,24 @@ func (q *mysqlQueries) RevokeAccessTokenSubject(ctx context.Context, db DBTX, ar
 	return result.RowsAffected()
 }
 
-// RevokeRefreshToken runs the :execrows query against mysql.
-func (q *mysqlQueries) RevokeRefreshToken(ctx context.Context, db DBTX, arg RevokeRefreshTokenParams) (int64, error) {
-	result, err := db.ExecContext(ctx, q.revokeRefreshToken,
+// RevokeClientAccessTokens runs the :execrows query against mysql.
+func (q *mysqlQueries) RevokeClientAccessTokens(ctx context.Context, db DBTX, arg RevokeClientAccessTokensParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.revokeClientAccessTokens,
 		arg.RevokedAt,
-		arg.Hash,
+		arg.ClientID,
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return result.RowsAffected()
+}
+
+// RevokeClientRefreshTokens runs the :execrows query against mysql.
+func (q *mysqlQueries) RevokeClientRefreshTokens(ctx context.Context, db DBTX, arg RevokeClientRefreshTokensParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.revokeClientRefreshTokens,
+		arg.RevokedAt,
+		arg.ClientID,
 	)
 	if err != nil {
 		return 0, err
@@ -623,9 +887,9 @@ func (q *mysqlQueries) SweepAuthorizationCodes(ctx context.Context, db DBTX, arg
 	return result.RowsAffected()
 }
 
-// SweepClients runs the :execrows query against mysql.
-func (q *mysqlQueries) SweepClients(ctx context.Context, db DBTX, arg SweepClientsParams) (int64, error) {
-	result, err := db.ExecContext(ctx, q.sweepClients,
+// SweepRefreshTokens runs the :execrows query against mysql.
+func (q *mysqlQueries) SweepRefreshTokens(ctx context.Context, db DBTX, arg SweepRefreshTokensParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.sweepRefreshTokens,
 		arg.Now,
 	)
 	if err != nil {
@@ -635,9 +899,9 @@ func (q *mysqlQueries) SweepClients(ctx context.Context, db DBTX, arg SweepClien
 	return result.RowsAffected()
 }
 
-// SweepRefreshTokens runs the :execrows query against mysql.
-func (q *mysqlQueries) SweepRefreshTokens(ctx context.Context, db DBTX, arg SweepRefreshTokensParams) (int64, error) {
-	result, err := db.ExecContext(ctx, q.sweepRefreshTokens,
+// SweepRevokedFamilies runs the :execrows query against mysql.
+func (q *mysqlQueries) SweepRevokedFamilies(ctx context.Context, db DBTX, arg SweepRevokedFamiliesParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.sweepRevokedFamilies,
 		arg.Now,
 	)
 	if err != nil {
@@ -702,24 +966,35 @@ var (
 		TokenEndpointAuthMethod string
 		CreatedAt               time.Time
 		ExpiresAt               *time.Time
+		DynamicallyRegistered   bool
 	}(CreateClientParams{})
 	_ = struct {
-		Hash          string
-		ClientID      string
-		FamilyID      string
-		SubjectID     string
-		SubjectClaims string
-		Scopes        string
-		Audience      string
-		Resources     string
-		IssuedAt      time.Time
-		ExpiresAt     time.Time
-		RedeemedAt    *time.Time
-		RevokedAt     *time.Time
+		Hash           string
+		ClientID       string
+		FamilyID       string
+		SubjectID      string
+		SubjectClaims  string
+		Scopes         string
+		Audience       string
+		Resources      string
+		IssuedAt       time.Time
+		ExpiresAt      time.Time
+		RedeemedAt     *time.Time
+		RevokedAt      *time.Time
+		FamilyIssuedAt *time.Time
 	}(CreateRefreshTokenParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(CreateRevokedFamilyParams{})
 	_ = struct {
 		ID string
 	}(DeleteClientParams{})
+	_ = struct {
+		ExpiresAt  time.Time
+		FamilyID   string
+		ExtendedTo time.Time
+	}(ExtendRevokedFamilyParams{})
 	_ = struct {
 		Hash string
 	}(GetAccessTokenParams{})
@@ -767,24 +1042,60 @@ var (
 		TokenEndpointAuthMethod string
 		CreatedAt               time.Time
 		ExpiresAt               *time.Time
+		DynamicallyRegistered   bool
 	}(GetClientRow{})
 	_ = struct {
 		Hash string
 	}(GetRefreshTokenParams{})
 	_ = struct {
-		Hash          string
-		ClientID      string
-		FamilyID      string
-		SubjectID     string
-		SubjectClaims string
-		Scopes        string
-		Audience      string
-		Resources     string
-		IssuedAt      time.Time
-		ExpiresAt     time.Time
-		RedeemedAt    *time.Time
-		RevokedAt     *time.Time
+		Hash           string
+		ClientID       string
+		FamilyID       string
+		SubjectID      string
+		SubjectClaims  string
+		Scopes         string
+		Audience       string
+		Resources      string
+		IssuedAt       time.Time
+		ExpiresAt      time.Time
+		RedeemedAt     *time.Time
+		RevokedAt      *time.Time
+		FamilyIssuedAt *time.Time
 	}(GetRefreshTokenRow{})
+	_ = struct {
+		FamilyID string
+	}(GetRevokedFamilyParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(GetRevokedFamilyRow{})
+	_ = struct {
+		ClientID string
+	}(ListClientAccessFamiliesParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(ListClientAccessFamiliesRow{})
+	_ = struct {
+		ClientID string
+	}(ListClientCodeFamiliesParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(ListClientCodeFamiliesRow{})
+	_ = struct {
+		ClientID string
+	}(ListClientRefreshFamiliesParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(ListClientRefreshFamiliesRow{})
+	_ = struct {
+		Now *time.Time
+	}(ListLapsedClientsParams{})
+	_ = struct {
+		ID string
+	}(ListLapsedClientsRow{})
 	_ = struct {
 		RevokedAt *time.Time
 		Hash      string
@@ -799,8 +1110,12 @@ var (
 	}(RevokeAccessTokenSubjectParams{})
 	_ = struct {
 		RevokedAt *time.Time
-		Hash      string
-	}(RevokeRefreshTokenParams{})
+		ClientID  string
+	}(RevokeClientAccessTokensParams{})
+	_ = struct {
+		RevokedAt *time.Time
+		ClientID  string
+	}(RevokeClientRefreshTokensParams{})
 	_ = struct {
 		RevokedAt *time.Time
 		FamilyID  string
@@ -816,9 +1131,9 @@ var (
 		Now time.Time
 	}(SweepAuthorizationCodesParams{})
 	_ = struct {
-		Now *time.Time
-	}(SweepClientsParams{})
-	_ = struct {
 		Now time.Time
 	}(SweepRefreshTokensParams{})
+	_ = struct {
+		Now time.Time
+	}(SweepRevokedFamiliesParams{})
 )

@@ -11,6 +11,7 @@ import (
 	oauth2servercfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"
 	oauth2memory "github.com/primandproper/primitives-go/v3/authentication/oauth2server/memory"
 	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
 	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
@@ -166,7 +167,10 @@ func TestOptions_ReachTheStore(T *testing.T) {
 			ClientID:  "client",
 		}))
 
-		_, err = store.ConsumeAuthorizationCode(t.Context(), oauth2server.Hash("expired"))
+		_, err = store.RedeemAuthorizationCode(t.Context(), oauth2server.Hash("expired"),
+			func(*oauth2server.AuthorizationCode) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error) {
+				return nil, nil, errors.New("the issue function was called")
+			})
 		test.ErrorIs(t, err, oauth2server.ErrExpired)
 	})
 }

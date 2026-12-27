@@ -42,7 +42,6 @@ func codeRow() oauth2serverdb.GetAuthorizationCodeRow {
 		FamilyID:      "family_1",
 		RedirectURI:   "https://client.example/cb",
 		CodeChallenge: "challenge",
-		Nonce:         "nonce",
 		SubjectID:     "user_1",
 		SubjectClaims: `{"account_id":"acct_9"}`,
 		Scopes:        `["read"]`,

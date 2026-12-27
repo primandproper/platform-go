@@ -39,22 +39,21 @@ func TestStore_ClosedDatabase(T *testing.T) {
 		test.Error(t, store.CreateAuthorizationCode(ctx, &oauth2server.AuthorizationCode{
 			IssuedAt: now, ExpiresAt: now.Add(time.Minute), Hash: oauth2server.Hash("c"), ClientID: "x",
 		}))
-		test.Error(t, store.CreateAccessToken(ctx, &oauth2server.AccessToken{
-			IssuedAt: now, ExpiresAt: now.Add(time.Minute), Hash: oauth2server.Hash("a"), ClientID: "x",
-		}))
-		test.Error(t, store.CreateRefreshToken(ctx, &oauth2server.RefreshToken{
-			IssuedAt: now, ExpiresAt: now.Add(time.Minute), Hash: oauth2server.Hash("r"), ClientID: "x",
-		}))
 		test.Error(t, store.RevokeAccessToken(ctx, oauth2server.Hash("a")))
-		test.Error(t, store.RevokeRefreshToken(ctx, oauth2server.Hash("r")))
 
 		for _, read := range []func() error{
 			func() error { _, err := store.GetClient(ctx, "x"); return err },
 			func() error { _, err := store.GetAccessToken(ctx, oauth2server.Hash("a")); return err },
 			func() error { _, err := store.GetRefreshToken(ctx, oauth2server.Hash("r")); return err },
-			func() error { _, err := store.ConsumeAuthorizationCode(ctx, oauth2server.Hash("c")); return err },
-			func() error { _, err := store.ConsumeRefreshToken(ctx, oauth2server.Hash("r")); return err },
-			func() error { _, err := store.RevokeFamily(ctx, "fam"); return err },
+			func() error {
+				_, err := store.RedeemAuthorizationCode(ctx, oauth2server.Hash("c"), issueNothing)
+				return err
+			},
+			func() error {
+				_, err := store.RotateRefreshToken(ctx, oauth2server.Hash("r"), issueNothing)
+				return err
+			},
+			func() error { _, err := store.RevokeFamily(ctx, "fam", now.Add(time.Hour)); return err },
 			func() error { _, err := store.Sweep(ctx); return err },
 		} {
 			err := read()
@@ -131,7 +130,7 @@ func TestStore_UndecodableColumns(T *testing.T) {
 
 		// And the consume path reads the same row through the same scan, inside
 		// its transaction.
-		consumed, err := store.ConsumeRefreshToken(ctx, "corrupt")
+		consumed, err := store.RotateRefreshToken(ctx, "corrupt", issueNothing)
 		test.Error(t, err)
 		test.Nil(t, consumed)
 	})
@@ -149,25 +148,21 @@ func TestStore_UndecodableColumns(T *testing.T) {
 			"corrupt", "x", "fam", "", "", "", "user_1", "{}", "nope", "[]", now, now.Add(time.Hour), nil)
 		must.NoError(t, err)
 
-		got, err := store.ConsumeAuthorizationCode(ctx, "corrupt")
+		got, err := store.RedeemAuthorizationCode(ctx, "corrupt", issueNothing)
 		test.Error(t, err)
 		test.Nil(t, got)
 	})
 }
 
-// The third case redemptionOutcome has to answer, which SQL is not supposed to
-// produce.
 func TestRedemptionOutcome(T *testing.T) {
 	T.Parallel()
-
-	now := time.Date(2026, time.August, 15, 12, 0, 0, 0, time.UTC)
 
 	T.Run("a redeemed record is a replay, and comes back with its record", func(t *testing.T) {
 		t.Parallel()
 
 		record := &oauth2server.RefreshToken{FamilyID: "fam"}
 
-		got, err := redemptionOutcome(record, now.Add(-time.Minute), now, now.Add(time.Hour))
+		got, err := redemptionOutcome(record, time.Date(2026, time.August, 15, 12, 0, 0, 0, time.UTC))
 		test.ErrorIs(t, err, oauth2server.ErrAlreadyRedeemed)
 
 		// The caller needs it: revoking what the replayed credential issued is
@@ -176,26 +171,14 @@ func TestRedemptionOutcome(T *testing.T) {
 		test.EqOp(t, "fam", got.FamilyID)
 	})
 
-	T.Run("an expired record is expired, and comes back with nothing", func(t *testing.T) {
+	T.Run("anything else refused is expired, and comes back with nothing", func(t *testing.T) {
 		t.Parallel()
 
-		got, err := redemptionOutcome(&oauth2server.RefreshToken{}, time.Time{}, now, now.Add(-time.Hour))
+		got, err := redemptionOutcome(&oauth2server.RefreshToken{}, time.Time{})
 		test.ErrorIs(t, err, oauth2server.ErrExpired)
 
 		// Nothing to revoke, and handing the record back would only invite the
 		// caller to act on it.
-		test.Nil(t, got)
-	})
-
-	T.Run("a record that is neither is refused rather than retried", func(t *testing.T) {
-		t.Parallel()
-
-		// Unredeemed, unexpired, and the guarded UPDATE matched nothing anyway.
-		// The only way there is another transaction changing the row between
-		// the two statements, which the transaction is supposed to prevent — so
-		// it is reported as unusable rather than quietly retried.
-		got, err := redemptionOutcome(&oauth2server.RefreshToken{}, time.Time{}, now, now.Add(time.Hour))
-		test.ErrorIs(t, err, oauth2server.ErrExpired)
 		test.Nil(t, got)
 	})
 }
