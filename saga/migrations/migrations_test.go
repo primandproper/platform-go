@@ -86,12 +86,12 @@ func TestValidatePrefix(T *testing.T) {
 		test.NoError(t, ValidatePrefix(""))
 	})
 
-	T.Run("names the table that would be illegal", func(t *testing.T) {
+	T.Run("names the prefix that is illegal", func(t *testing.T) {
 		t.Parallel()
 
 		err := ValidatePrefix("saga-1")
 		must.Error(t, err)
-		test.StrContains(t, err.Error(), "saga-1_saga_instances")
+		test.StrContains(t, err.Error(), `"saga-1"`)
 	})
 }
 

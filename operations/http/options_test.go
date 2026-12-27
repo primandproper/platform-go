@@ -14,6 +14,7 @@ import (
 	"github.com/primandproper/primitives-go/v3/filtering"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 
@@ -66,7 +67,7 @@ func TestOptions(T *testing.T) {
 		test.EqOp(t, "/jobs", o.basePath)
 		test.Eq(t, []string{"jobs", "async"}, o.tags)
 		test.Eq(t, logger, o.logger)
-		test.Eq(t, tracerProvider, o.tracerProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, o.tracerProvider)
 		test.EqOp(t, time.Second, o.heartbeat)
 		test.EqOp(t, 5*time.Second, o.reconnectDelay.Duration())
 	})

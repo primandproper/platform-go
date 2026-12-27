@@ -19,6 +19,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/jobs"
 	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 )
@@ -26,13 +27,17 @@ import (
 // EnsureDefaults gives job a frequency and a lease when the deployment named
 // neither. A job whose Schedule or Interval was configured keeps it, and a
 // LeaseTTL the deployment set is kept too.
+//
+// leaseTTL fills in only where it outlasts the interval. A slot is claimed for at
+// least its interval, and a shorter lease is refused, so a more frequent job's is
+// left for the scheduler to derive.
 func EnsureDefaults(job *jobscfg.JobConfig, interval, leaseTTL time.Duration) {
 	if job.Schedule == "" && job.Interval == 0 {
-		job.Interval = interval
+		job.Interval = config.Duration(interval)
 	}
 
-	if job.LeaseTTL == 0 {
-		job.LeaseTTL = leaseTTL
+	if job.LeaseTTL == 0 && leaseTTL > job.Interval.Duration() {
+		job.LeaseTTL = config.Duration(leaseTTL)
 	}
 }
 
@@ -46,7 +51,7 @@ func EnsureDefaults(job *jobscfg.JobConfig, interval, leaseTTL time.Duration) {
 func Validate(ctx context.Context, job *jobscfg.JobConfig) error {
 	probe := *job
 	if probe.Schedule == "" && probe.Interval == 0 {
-		probe.Interval = time.Second
+		probe.Interval = config.Duration(time.Second)
 	}
 
 	return probe.ValidateWithContext(ctx)

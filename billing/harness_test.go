@@ -54,6 +54,7 @@ func (c *testClientConfig) GetMaxOpenConns() int {
 }
 
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // prefixCounter names a fresh table set per subtest. Subtests share one database
 // and must not share tables: a provider identifier is unique per scope across

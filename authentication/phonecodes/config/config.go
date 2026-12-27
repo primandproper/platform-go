@@ -23,6 +23,7 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/phonecodes"
 	"github.com/primandproper/platform-go/v15/authentication/phonecodes/migrations"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/errors"
@@ -44,7 +45,7 @@ type Config struct {
 	// which is right when a scheduler calls Sweep for the fleet instead and
 	// wrong when nothing does, since the table then keeps every number anybody
 	// was ever texted a code at.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// TablePrefix is the namespace prepended to the code table's name. It must
 	// match the prefix the migrations were rendered with. Unset renders the
@@ -149,7 +150,7 @@ func NewStore(ctx context.Context, cfg *Config, client database.Client, opts ...
 		phonecodes.WithLifetime(cfg.Lifetime),
 		phonecodes.WithMaxAttempts(cfg.MaxAttempts),
 		phonecodes.WithRetention(cfg.Retention),
-		phonecodes.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+		phonecodes.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 		phonecodes.WithLogger(options.logger),
 		phonecodes.WithTracerProvider(options.tracerProvider),
 		phonecodes.WithMetricsProvider(options.metricsProvider),

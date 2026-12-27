@@ -237,7 +237,7 @@ func (f *loginFlow) SignIn(ctx context.Context, scope tenancy.Scope, req *signIn
 			return &signInOutcome{SecondFactorRequired: true}, nil
 		}
 
-		if err = f.secondFactor.Verify(ctx, user.TwoFactorSecret, req.Code); err != nil {
+		if _, err = f.secondFactor.Verify(ctx, user.TwoFactorSecret, req.Code); err != nil {
 			return nil, errBadCredentials
 		}
 	}
@@ -326,7 +326,10 @@ func exampleFlow() (*exampleDeployment, tenancy.Scope) {
 		panic(err)
 	}
 
-	authenticator := argon2.NewArgon2Authenticator()
+	authenticator, err := argon2.NewAuthenticator(&argon2.Config{})
+	if err != nil {
+		panic(err)
+	}
 
 	// Minted once, at startup, and compared against for every handle that
 	// resolves to nobody.

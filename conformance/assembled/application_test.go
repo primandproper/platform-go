@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"slices"
 	"sync"
+	"testing"
 
 	"github.com/primandproper/platform-go/v15/audit/auditpb"
 	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
@@ -52,6 +53,7 @@ import (
 	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
+	"github.com/shoenig/test/must"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -65,7 +67,7 @@ import (
 // Each surface below mounts only because something here made its dependency
 // resolvable, which is service.RegisterTransports' absence rule doing its job —
 // a surface over half a service is not a surface.
-func registerApplication(i do.Injector, prefix string, commentable *things, people *directories) {
+func registerApplication(tb testing.TB, i do.Injector, prefix string, commentable *things, people *directories) {
 	// The declarations. Which kinds of thing accept comments, and which events
 	// an application publishes, are the application's to say.
 	do.ProvideValue(i, comments.Targets{thingType: commentable.definition()})
@@ -111,7 +113,7 @@ func registerApplication(i do.Injector, prefix string, commentable *things, peop
 
 	// The one password engine. The sign-in block resolves it, and so does the
 	// reset flow below, so a reset writes a password sign-in can check.
-	do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+	do.ProvideValue[authentication.Authenticator](i, newArgon2(tb))
 
 	// Two services built by hand, the way each package's documentation says a
 	// consumer builds it, from what the composition root already registered.
@@ -562,4 +564,14 @@ func reservingRequest(ctx context.Context) bool {
 	reserving, ok := ctx.Value(reservingKey{}).(bool)
 
 	return ok && reserving
+}
+
+// newArgon2 is a password hasher at its default cost.
+func newArgon2(tb testing.TB) *argon2.Authenticator {
+	tb.Helper()
+
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	return hasher
 }

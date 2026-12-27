@@ -59,7 +59,6 @@ import (
 	webhooksmock "github.com/primandproper/platform-go/v15/webhooks/mock"
 
 	"github.com/primandproper/primitives-go/v3/authentication"
-	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
 	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
 	"github.com/primandproper/primitives-go/v3/authorization"
@@ -271,7 +270,7 @@ func TestRegisterTransports(T *testing.T) {
 			&databasemock.ClientMock{},
 			&passwordresetmock.StoreMock{},
 			stubResetDirectory{},
-			argon2.NewArgon2Authenticator(),
+			newArgon2(t),
 			stubResetMailer{},
 		)
 		must.NoError(t, err)
@@ -305,7 +304,7 @@ func TestRegisterTransports(T *testing.T) {
 
 		i := newInjector(t, cfg)
 		do.ProvideValue[passwordreset.Mailer](i, stubResetMailer{})
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 
 		RegisterTransports(i, &Transports{})
 
@@ -344,7 +343,7 @@ func TestRegisterTransports(T *testing.T) {
 		i := newInjector(t, cfg)
 		do.ProvideValue[passwordreset.Mailer](i, stubResetMailer{})
 		do.ProvideValue[signin.MagicLinkMailer](i, stubMagicLinkMailer{})
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 
 		RegisterTransports(i, &Transports{Extractor: withPrincipal, TenantOf: DirectoryTenant})
 
@@ -409,7 +408,7 @@ func TestRegisterTransports(T *testing.T) {
 		must.NoError(t, cfg.ValidateWithContext(t.Context()))
 
 		i := newInjector(t, cfg)
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 		do.ProvideValue[passkeys.UserResolver](i, func(context.Context, []byte) (passkeys.UserIdentity, error) {
 			return passkeys.UserIdentity{}, errors.New("nobody")
 		})
@@ -1062,14 +1061,14 @@ type stubMagicLinkMailer struct{}
 
 func (stubMagicLinkMailer) SendMagicLink(context.Context, *signin.MagicLinkMail) error { return nil }
 
-// testTokens is a JWT issuer with a fixed key, which is enough for a sign-in
+// testTokens is a JWT issuer over the key newInjector registers, which is enough for a sign-in
 // service to be built over. Nothing here mints a token.
 func testTokens() *tokenscfg.Config {
 	return &tokenscfg.Config{
-		Provider:                tokenscfg.ProviderJWT,
-		Issuer:                  "example",
-		Audience:                "example",
-		Base64EncodedSigningKey: "c2lnbmluZy1rZXktZm9yLXNlcnZpY2UtdGVzdHMtMzI=",
+		Provider:     tokenscfg.ProviderJWT,
+		Issuer:       "example",
+		Audience:     "example",
+		CurrentKeyID: testKeyID,
 	}
 }
 

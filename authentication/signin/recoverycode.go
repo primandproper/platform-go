@@ -291,7 +291,7 @@ func (s *Service) checkSecondFactorCode(
 	code string,
 	acceptRecoveryCode bool,
 ) (bool, error) {
-	if err := s.verifier.Verify(ctx, user.TwoFactorSecret, code); err == nil {
+	if _, err := s.verifier.Verify(ctx, user.TwoFactorSecret, code); err == nil {
 		return false, nil
 	}
 

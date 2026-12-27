@@ -72,6 +72,7 @@ func (c *testClientConfig) GetMaxOpenConns() int {
 }
 
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // fakeClock is a Clock whose time only moves when a test moves it.
 type fakeClock struct {

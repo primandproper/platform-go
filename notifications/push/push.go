@@ -87,7 +87,7 @@ type RecipientFilter func(
 	q database.SQLQueryExecutor,
 	scope tenancy.Scope,
 	principal string,
-	msg mobile.PushMessage,
+	msg *mobile.Message,
 ) (bool, error)
 
 // Delivery is one device's share of a fan-out: the registration that was pushed
@@ -268,7 +268,7 @@ func (f *Fanout) Push(
 	q database.SQLQueryExecutor,
 	scope tenancy.Scope,
 	principals []string,
-	msg mobile.PushMessage,
+	msg *mobile.Message,
 ) (*Result, error) {
 	ctx, op := f.o11y.Begin(ctx,
 		observability.WithValue(scopeKey, scope.String()),
@@ -332,7 +332,7 @@ func (f *Fanout) recipients(
 	q database.SQLQueryExecutor,
 	scope tenancy.Scope,
 	principals []string,
-	msg mobile.PushMessage,
+	msg *mobile.Message,
 ) (included, skipped []string, err error) {
 	if f.filter == nil {
 		return principals, nil, nil
@@ -373,7 +373,7 @@ func (f *Fanout) deliver(
 	ctx context.Context,
 	op observability.Operation,
 	device *notifications.Device,
-	msg mobile.PushMessage,
+	msg *mobile.Message,
 ) Delivery {
 	attr := platformAttr(device.Platform)
 
@@ -381,7 +381,7 @@ func (f *Fanout) deliver(
 
 	defer op.Time(ctx, nil, f.instruments.Latency, attr)()
 
-	err := f.sender.SendPush(ctx, device.Platform.String(), device.Token, msg)
+	err := f.sender.SendPush(ctx, mobile.Platform(device.Platform.String()), device.Token, msg)
 	if err == nil {
 		return Delivery{Device: device}
 	}

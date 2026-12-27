@@ -257,7 +257,7 @@ func (cfg *FlusherConfig) EnsureDefaults() {
 		cfg.ReapBatchSize = DefaultReapBatchSize
 	}
 
-	cfg.Backoff.EnsureDefaults()
+	cfg.Backoff = cfg.Backoff.WithDefaults()
 }
 
 // ValidateWithContext validates a FlusherConfig.

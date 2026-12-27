@@ -11,7 +11,6 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	"github.com/primandproper/platform-go/v15/identity"
 
-	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/tenancy"
@@ -77,7 +76,7 @@ func TestService_Register_password(T *testing.T) {
 	test.True(T, stored.HasPassword())
 	test.NotEqOp(T, "hunter2 hunter2", stored.HashedPassword)
 
-	matches, err := argon2.NewArgon2Authenticator().PasswordMatches(T.Context(), stored.HashedPassword, "hunter2 hunter2")
+	matches, err := newArgon2(T).PasswordMatches(T.Context(), stored.HashedPassword, "hunter2 hunter2")
 	must.NoError(T, err)
 	test.True(T, matches)
 
@@ -210,7 +209,7 @@ func TestService_Register_withoutARegistrar(T *testing.T) {
 
 	// A service built as one was before registration existed: a credential check
 	// over a directory something else fills.
-	svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"})
+	svc, err := signin.NewService(e.client, e.store, newArgon2(T), e.issuer, []string{"owner"})
 	must.NoError(T, err)
 
 	_, err = svc.Register(T.Context(), testScope, newRegistration("ada", signin.NoPassword()))
@@ -356,7 +355,7 @@ func TestService_Register_mailsAfterTheCommit(T *testing.T) {
 		return err
 	})
 
-	svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"},
+	svc, err := signin.NewService(e.client, e.store, newArgon2(T), e.issuer, []string{"owner"},
 		signin.WithRegistrar(e.directory),
 		signin.WithVerificationMailer(mailer),
 	)
@@ -651,7 +650,7 @@ func TestService_verificationDoorsWithoutAVerificationsDirectory(T *testing.T) {
 
 	e := newEnv(T)
 
-	svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"})
+	svc, err := signin.NewService(e.client, e.store, newArgon2(T), e.issuer, []string{"owner"})
 	must.NoError(T, err)
 
 	test.ErrorIs(T, svc.VerifyEmailAddress(T.Context(), testScope, "a-token"), signin.ErrVerificationsNotConfigured)
@@ -779,7 +778,7 @@ func TestService_Register_passesTheDirectorysErrorBack(T *testing.T) {
 
 	sentinel := platformerrors.New("the directory would not answer")
 
-	svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"},
+	svc, err := signin.NewService(e.client, e.store, newArgon2(T), e.issuer, []string{"owner"},
 		signin.WithRegistrar(&failingRegistrar{err: sentinel}),
 	)
 	must.NoError(T, err)
@@ -836,7 +835,7 @@ func TestRegistrationOptions_nilIsIgnored(T *testing.T) {
 
 	e := newEnv(T)
 
-	svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"},
+	svc, err := signin.NewService(e.client, e.store, newArgon2(T), e.issuer, []string{"owner"},
 		signin.WithRegistrar(nil),
 		signin.WithVerifications(nil),
 	)
@@ -949,7 +948,7 @@ func TestService_VerifyEmailAddress_readsTheStandingInTheTransaction(T *testing.
 
 	// The resolving read answers with the standing from before the suspension,
 	// which is what a read that ran before it would have seen.
-	svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"},
+	svc, err := signin.NewService(e.client, e.store, newArgon2(T), e.issuer, []string{"owner"},
 		signin.WithHooks(e.hooks),
 		signin.WithVerifications(&staleStandingVerifications{
 			SQLStore: e.store,

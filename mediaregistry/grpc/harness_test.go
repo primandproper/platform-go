@@ -85,6 +85,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 var prefixCounter atomic.Uint64
 
@@ -278,13 +279,13 @@ func newHarness(tb testing.TB, opts ...mediaregistrygrpc.Option) *harness {
 	listener := bufconn.Listen(1 << 20)
 	server := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
-			grpcerrors.UnaryErrorEncodingInterceptor(),
+			grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail()),
 			func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 				return handler(fromMetadata(ctx), req)
 			},
 		),
 		grpc.ChainStreamInterceptor(
-			grpcerrors.StreamErrorEncodingInterceptor(),
+			grpcerrors.StreamErrorEncodingInterceptor(grpcerrors.WithPeerDetail()),
 			func(s any, ss grpc.ServerStream, _ *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 				return handler(s, &contextStream{ServerStream: ss, ctx: fromMetadata(ss.Context())})
 			},

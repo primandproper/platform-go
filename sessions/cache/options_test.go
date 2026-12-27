@@ -5,6 +5,7 @@ import (
 
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
@@ -22,7 +23,7 @@ func TestOptions(T *testing.T) {
 		o := newOptions([]Option{WithLogger(logger), WithTracerProvider(tracerProvider)})
 
 		test.Eq(t, logger, o.logger)
-		test.Eq(t, tracerProvider, o.tracerProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, o.tracerProvider)
 	})
 
 	T.Run("nil options are ignored", func(t *testing.T) {

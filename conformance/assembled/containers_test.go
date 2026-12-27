@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/testutils/containers/mysqltest"
@@ -86,7 +87,7 @@ func mysqlConnection(t *testing.T, dsn string) databasecfg.ConnectionDetails {
 
 	return databasecfg.ConnectionDetails{
 		Username: parsed.User,
-		Password: parsed.Passwd,
+		Password: config.Secret(parsed.Passwd),
 		Database: parsed.DBName,
 		Host:     host,
 		Port:     uint16(port),

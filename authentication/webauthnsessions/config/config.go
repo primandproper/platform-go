@@ -8,6 +8,7 @@ import (
 
 	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
 	webauthncfg "github.com/primandproper/primitives-go/v3/authentication/webauthn/config"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/errors"
@@ -55,10 +56,10 @@ type Config struct {
 	//
 	// In the environment that is an absent SWEEP_INTERVAL against
 	// SWEEP_INTERVAL=0.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// Provider selects where ceremony state lives: database or cache.
-	Provider string `env:"PROVIDER" envDefault:"database" json:"provider,omitempty" yaml:"provider,omitempty"`
+	Provider string `env:"PROVIDER" json:"provider,omitempty" yaml:"provider,omitempty"`
 
 	// Database configures the store when Provider is database. The dialect
 	// comes from the database.Client rather than from here.
@@ -79,7 +80,7 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.Provider = ProviderDatabase
 	}
 
-	cfg.Config.EnsureDefaults()
+	cfg.Config = cfg.Config.WithDefaults()
 
 	if cfg.provider() == ProviderDatabase {
 		cfg.SweepInterval = cfgnorm.EnsureSweepInterval(cfg.SweepInterval, DefaultSweepInterval)
@@ -171,7 +172,7 @@ func newSessionStore(
 			webauthnsessions.WithMetricsProvider(o.metricsProvider),
 			// Bound to the caller's context: the sweep stops when whatever
 			// scope owns this store does.
-			webauthnsessions.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+			webauthnsessions.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 		}, o.databaseStore...)...)
 		if err != nil {
 			return nil, err

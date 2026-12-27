@@ -23,9 +23,13 @@ import (
 	sagacfg "github.com/primandproper/platform-go/v15/saga/config"
 
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
 	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
 	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/injection"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
 	"github.com/primandproper/primitives-go/v3/database"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
 	messagequeuecfg "github.com/primandproper/primitives-go/v3/messagequeue/config"
@@ -77,6 +81,9 @@ func (refusingAuthenticator) AuthenticateSubject(context.Context, *http.Request)
 // newInjector registers cfg against a fresh injector, along with the
 // context.Context every constructor takes and Register deliberately does not
 // invent.
+//
+// The key material no config carries comes with it: a keyset for the Tokens
+// block, and a ring for the Cookies block when no Encryption block builds one.
 func newInjector(t *testing.T, cfg *Config) do.Injector {
 	t.Helper()
 
@@ -84,8 +91,24 @@ func newInjector(t *testing.T, cfg *Config) do.Injector {
 	do.ProvideValue[context.Context](i, t.Context())
 	Register(i, cfg)
 
+	key := []byte("a-signing-key-for-service-tests!")
+	do.ProvideValue(i, tokens.Keyset{testKeyID: key})
+
+	if cfg.Encryption == nil {
+		cipher, err := aes.NewCipher(key)
+		must.NoError(t, err)
+
+		ring, err := encryption.NewKeyring(testKeyID, []encryption.RingKey{{ID: testKeyID, Cipher: cipher}})
+		must.NoError(t, err)
+
+		do.ProvideValue[encryption.EncryptorDecryptor](i, ring)
+	}
+
 	return i
 }
+
+// testKeyID names the one key newInjector registers.
+const testKeyID = "k1"
 
 func TestRegister(T *testing.T) {
 	T.Parallel()
@@ -304,7 +327,7 @@ func TestRegister(T *testing.T) {
 					RPID:            "localhost",
 					RPDisplayName:   "Example",
 					RPOrigins:       []string{"http://localhost:8080"},
-					CeremonyTimeout: ceremonyTimeout,
+					CeremonyTimeout: config.Duration(ceremonyTimeout),
 				},
 				Cache: cachecfg.Config{Provider: cachecfg.ProviderMemory},
 			},

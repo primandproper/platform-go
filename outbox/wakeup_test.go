@@ -234,7 +234,7 @@ func newWakeRelay(t *testing.T, wakeup <-chan struct{}, mutate func(*RelayConfig
 
 	client := &databasemock.ClientMock{
 		DialectFunc: func() dialect.Dialect { return dialect.Postgres },
-		WithTransactionFunc: func(context.Context, func(database.Tx) error) error {
+		WithTransactionFunc: func(context.Context, func(database.Tx) error, ...database.TxOption) error {
 			cycles.Add(1)
 
 			return nil

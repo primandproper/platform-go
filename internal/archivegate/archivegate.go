@@ -44,7 +44,7 @@ func Filter(
 ) (*filtering.QueryFilter, error) {
 	// The grant is read only for a filter that asks for the archive, as Narrow
 	// reads it, so a caller who never asked costs the extractor nothing.
-	decision := filteringgrpc.ArchivedIf(in.GetIncludeArchived() && holds(ctx, grants, archiveGrant))
+	decision := filtering.ArchivedIf(in.GetIncludeArchived() && holds(ctx, grants, archiveGrant))
 
 	filter, cleared, err := filteringgrpc.QueryFilterFromProto(in, decision)
 	if err != nil {

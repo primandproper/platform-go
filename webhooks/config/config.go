@@ -79,8 +79,8 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.EmitterTopic = DefaultEmitterTopic
 	}
 
-	cfg.HTTPClient.EnsureDefaults()
-	cfg.CircuitBreaker.EnsureDefaults()
+	cfg.HTTPClient = cfg.HTTPClient.WithDefaults()
+	cfg.CircuitBreaker = cfg.CircuitBreaker.WithDefaults()
 	cfg.Worker.EnsureDefaults()
 }
 

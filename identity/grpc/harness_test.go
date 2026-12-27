@@ -287,7 +287,7 @@ func newHarnessAs(t *testing.T, principal callers.Principal, opts ...identitygrp
 	// both, every errors.Is below would fail against a *status.Error and the
 	// suite would be asserting the wrong thing about a mapping that works.
 	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(
-		grpcerrors.UnaryErrorEncodingInterceptor(),
+		grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail()),
 		authenticate,
 	))
 	srv.RegisterOn(grpcServer)
@@ -453,6 +453,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // verifyEmail proves a seeded user's address the way the sign-in flow would:
 // a verification token is set and then redeemed, through the store. The reads

@@ -169,7 +169,7 @@ func TestService_RefreshTOTPSecret(T *testing.T) {
 		e := newEnv(t)
 
 		// newEnv sets one, so this builds a second service without it.
-		svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"})
+		svc, err := signin.NewService(e.client, e.store, newArgon2(t), e.issuer, []string{"owner"})
 		must.NoError(t, err)
 
 		enrollment, err := svc.RefreshTOTPSecret(t.Context(), testScope, e.user.ID,
@@ -500,4 +500,14 @@ func TestCredentialHooksCommitWithTheirWrite(T *testing.T) {
 		e.hooks.verifyTOTPErr = nil
 		must.NoError(t, e.svc.VerifyTOTPSecret(t.Context(), testScope, e.user.ID, code(t, enrollment.Secret)))
 	})
+}
+
+// newArgon2 is a password hasher at its default cost.
+func newArgon2(tb testing.TB) *argon2.Authenticator {
+	tb.Helper()
+
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	return hasher
 }

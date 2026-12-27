@@ -50,7 +50,7 @@ func (c *uncountableClient) Writer() database.SQLQueryExecutor {
 	return &uncountableExecutor{SQLQueryExecutor: c.Client.Writer()}
 }
 
-func (c *uncountableClient) WithTransaction(ctx context.Context, fn func(database.Tx) error) error {
+func (c *uncountableClient) WithTransaction(ctx context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 	return c.Client.WithTransaction(ctx, func(q database.Tx) error {
 		return fn(database.NewTxForTesting(&uncountableExecutor{SQLQueryExecutor: q}))
 	})

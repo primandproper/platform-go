@@ -47,6 +47,7 @@ import (
 	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
 
 	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/errors"
@@ -80,7 +81,7 @@ type Config struct {
 	// when a scheduler calls Sweep for the fleet instead and wrong when nothing
 	// does, since the table then grows by a row for every password anybody
 	// ever forgot.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// TablePrefix is the namespace prepended to the token table's name. It must
 	// match the prefix the migrations were rendered with. Unset renders the
@@ -186,7 +187,7 @@ func NewStore(ctx context.Context, cfg *Config, client database.Client, opts ...
 		passwordreset.WithLogger(options.logger),
 		passwordreset.WithTracerProvider(options.tracerProvider),
 		passwordreset.WithMetricsProvider(options.metricsProvider),
-		passwordreset.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+		passwordreset.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 	}
 
 	store, storeErr := passwordreset.NewSQLStore(

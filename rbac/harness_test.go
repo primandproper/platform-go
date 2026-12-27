@@ -48,6 +48,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Seco
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return max(c.openConns, 1) }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // testRoles is the shape a real policy takes: a member role, an admin
 // inheriting it, a service admin inheriting that, and an unrelated auditor.

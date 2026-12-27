@@ -36,7 +36,6 @@ import (
 	waitlistscfg "github.com/primandproper/platform-go/v15/waitlists/config"
 
 	"github.com/primandproper/primitives-go/v3/authentication"
-	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
 	"github.com/primandproper/primitives-go/v3/notifications/mobile"
 	"github.com/primandproper/primitives-go/v3/notifications/mobile/apns"
@@ -123,7 +122,7 @@ func TestRegisterStores(T *testing.T) {
 		// The reset flow's two: what delivers a link, and the engine sign-in
 		// hashes with, so a reset writes a password sign-in can verify.
 		do.ProvideValue[passwordreset.Mailer](i, stubResetMailer{})
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 
 		identityStore, err := do.Invoke[identity.Store](i)
 		must.NoError(t, err)
@@ -316,5 +315,5 @@ func offlineAPNs(t *testing.T) *apns.Config {
 	path := filepath.Join(t.TempDir(), "AuthKey.p8")
 	must.NoError(t, os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyBytes}), 0o600))
 
-	return &apns.Config{AuthKeyPath: path, KeyID: "K1", TeamID: "T1", BundleID: "com.example.app"}
+	return &apns.Config{AuthKeyPath: path, KeyID: "K1", TeamID: "T1", BundleID: "com.example.app", Environment: apns.EnvironmentSandbox}
 }

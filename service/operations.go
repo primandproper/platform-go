@@ -59,7 +59,7 @@ type operationsRunner struct {
 
 	// started records that Run was entered, so Close can tell a loop it must
 	// wait for from one that was never started. Without it a service that fails
-	// before Run — a profiler that will not start, which Service.Run handles by
+	// before Run — observability that will not build, which Service.Run handles by
 	// shutting down what it has not started yet — spends its whole shutdown
 	// budget waiting for a goroutine that does not exist, and then reports a
 	// drain that never happened.

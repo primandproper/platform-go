@@ -6,7 +6,9 @@ import (
 	"github.com/primandproper/primitives-go/v3/clock"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	nooplogging "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 	noopmetrics "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 	nooptracing "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
@@ -48,8 +50,8 @@ func TestSyncerOptions(T *testing.T) {
 		}
 
 		test.EqOp(t, logger, o.logger)
-		test.EqOp(t, tracerProvider, o.tracerProvider)
-		test.EqOp(t, metricsProvider, o.metricsProvider)
+		test.EqOp[tracing.Provider](t, tracerProvider, o.tracerProvider)
+		test.EqOp[metrics.Provider](t, metricsProvider, o.metricsProvider)
 		test.EqOp(t, c, o.clock)
 	})
 
@@ -85,8 +87,8 @@ func TestReindexOptions(T *testing.T) {
 		}
 
 		test.EqOp(t, logger, o.logger)
-		test.EqOp(t, tracerProvider, o.tracerProvider)
-		test.EqOp(t, metricsProvider, o.metricsProvider)
+		test.EqOp[tracing.Provider](t, tracerProvider, o.tracerProvider)
+		test.EqOp[metrics.Provider](t, metricsProvider, o.metricsProvider)
 		test.EqOp(t, 11, o.batchSize)
 		test.EqOp(t, Enumerator(pruner), o.pruner)
 	})

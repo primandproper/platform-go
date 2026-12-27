@@ -39,15 +39,6 @@ func (s *Service) Run(ctx context.Context) error {
 		return platformerrors.Join(err, s.Shutdown(context.WithoutCancel(ctx)))
 	}
 
-	// The profiler is the one pillar with a start of its own, and it starts
-	// first for the same reason Pillars.Shutdown runs last: a process is worth
-	// observing from before it serves until after it stops.
-	if s.pillars.Profiler != nil {
-		if err := s.pillars.Profiler.Start(ctx); err != nil {
-			return finish(platformerrors.Wrap(err, "starting the profiler"))
-		}
-	}
-
 	for _, runner := range s.runners {
 		s.logger.WithValue("runner", runner.name).Debug("starting background loop")
 

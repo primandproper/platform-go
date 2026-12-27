@@ -7,7 +7,6 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	"github.com/primandproper/platform-go/v15/identity"
 
-	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/idempotency"
 	"github.com/primandproper/primitives-go/v3/tenancy"
@@ -642,7 +641,7 @@ func newBareService(t *testing.T, opts ...signin.ServiceOption) (*signin.Service
 
 	e := newEnv(t)
 
-	return signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"}, opts...)
+	return signin.NewService(e.client, e.store, newArgon2(t), e.issuer, []string{"owner"}, opts...)
 }
 
 // refreshTable names the table the env's refresh token store writes to, for the

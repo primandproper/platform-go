@@ -43,6 +43,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 1 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // newTestClient builds a SQLite client with the outbox table created, so a
 // QueuedMailer writes through the real outbox.Writer and the bytes a Drainer
@@ -134,14 +135,14 @@ type recordingEmailer struct {
 	sent []*email.OutboundEmailMessage
 }
 
-func (e *recordingEmailer) SendEmail(_ context.Context, details *email.OutboundEmailMessage) error {
+func (e *recordingEmailer) SendEmail(_ context.Context, details *email.OutboundEmailMessage) (*email.Receipt, error) {
 	if e.err != nil {
-		return e.err
+		return nil, e.err
 	}
 
 	e.sent = append(e.sent, details)
 
-	return nil
+	return &email.Receipt{}, nil
 }
 
 // jsonOf renders a value's JSON, which is the comparison a value carrying a

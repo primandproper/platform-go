@@ -48,8 +48,8 @@ func TestSQLStoreOptions(T *testing.T) {
 		)
 
 		test.Eq(t, logger, s.logger)
-		test.Eq(t, tracerProvider, s.tracerProvider)
-		test.Eq(t, metricsProvider, s.metricsProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, s.tracerProvider)
+		test.Eq[metrics.Provider](t, metricsProvider, s.metricsProvider)
 		test.EqOp(t, "ops_", s.tablePrefix)
 		test.EqOp(t, "operations_changed", s.notifyChannel)
 	})
@@ -90,8 +90,8 @@ func TestServiceOptions(T *testing.T) {
 		})
 
 		test.Eq(t, logger, o.logger)
-		test.Eq(t, tracerProvider, o.tracerProvider)
-		test.Eq(t, metricsProvider, o.metricsProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, o.tracerProvider)
+		test.Eq[metrics.Provider](t, metricsProvider, o.metricsProvider)
 	})
 
 	T.Run("nil options are ignored", func(t *testing.T) {
@@ -120,8 +120,8 @@ func TestWorkerOptions(T *testing.T) {
 		})
 
 		test.Eq(t, logger, o.logger)
-		test.Eq(t, tracerProvider, o.tracerProvider)
-		test.Eq(t, metricsProvider, o.metricsProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, o.tracerProvider)
+		test.Eq[metrics.Provider](t, metricsProvider, o.metricsProvider)
 	})
 
 	T.Run("nil options are ignored", func(t *testing.T) {
@@ -151,8 +151,8 @@ func TestWatcherOptions(T *testing.T) {
 		})
 
 		test.Eq(t, logger, o.logger)
-		test.Eq(t, tracerProvider, o.tracerProvider)
-		test.Eq(t, metricsProvider, o.metricsProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, o.tracerProvider)
+		test.Eq[metrics.Provider](t, metricsProvider, o.metricsProvider)
 		must.NotNil(t, o.wakeup)
 	})
 

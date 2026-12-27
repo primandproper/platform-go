@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	refreshtokenmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
 
@@ -35,7 +36,8 @@ func TestNewJobs(T *testing.T) {
 
 		test.EqOp(t, RefreshTokenSweepJobName, built[0].Name)
 		test.EqOp(t, DefaultSweepInterval, built[0].Interval)
-		test.EqOp(t, DefaultSweepJobLeaseTTL, built[0].LeaseTTL)
+		// Derived by the scheduler: the default is shorter than the interval.
+		test.EqOp(t, time.Duration(0), built[0].LeaseTTL)
 
 		must.NoError(t, built[0].Run(t.Context()))
 		test.EqOp(t, 1, calls)

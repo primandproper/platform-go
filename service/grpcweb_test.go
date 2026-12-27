@@ -2,7 +2,6 @@ package service
 
 import (
 	"bytes"
-	"encoding/base64"
 	"encoding/binary"
 	"io"
 	"net/http"
@@ -11,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cookies"
 	"github.com/primandproper/primitives-go/v3/encoding"
 	"github.com/primandproper/primitives-go/v3/routing"
@@ -28,18 +28,14 @@ import (
 )
 
 // grpcWebServersConfig is a Config with both servers and the router between
-// them, the cookie keys the refresh token cookie seals with, and the gRPC-web
-// block given, which a nil leaves out.
+// them, the cookies the refresh token travels in, and the gRPC-web block given, which a nil leaves out.
 func grpcWebServersConfig(web *GRPCWebConfig) *Config {
 	return &Config{
-		Name: "example",
-		Cookies: &cookies.Config{
-			Base64EncodedHashKey:  base64.StdEncoding.EncodeToString([]byte(strings.Repeat("h", 32))),
-			Base64EncodedBlockKey: base64.StdEncoding.EncodeToString([]byte(strings.Repeat("b", 32))),
-		},
+		Name:       "example",
+		Cookies:    &cookies.Config{Lifetime: config.Duration(24 * time.Hour)},
 		Encoding:   &encoding.Config{ContentType: string(encoding.ContentTypeJSON)},
 		Routing:    &routingcfg.Config{Provider: routingcfg.ProviderChi, Chi: &chi.Config{ServiceName: "example", SilenceRouteLogging: true}},
-		HTTPServer: &httpserver.Config{Port: 8080, StartupDeadline: time.Second},
+		HTTPServer: &httpserver.Config{Port: 8080, StartupDeadline: config.Duration(time.Second)},
 		GRPCServer: &grpcserver.Config{MaxReceiveMessageSize: grpcserver.DefaultMaxMessageSize},
 		GRPCWeb:    web,
 	}

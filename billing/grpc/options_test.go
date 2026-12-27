@@ -6,7 +6,9 @@ import (
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
@@ -41,8 +43,8 @@ func TestOptions(T *testing.T) {
 		)
 
 		test.Eq(t, logger, s.logger)
-		test.Eq(t, tracerProvider, s.tracerProvider)
-		test.Eq(t, metricsProvider, s.metricsProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, s.tracerProvider)
+		test.Eq[metrics.Provider](t, metricsProvider, s.metricsProvider)
 	})
 
 	T.Run("naming none of them leaves all three absent", func(t *testing.T) {

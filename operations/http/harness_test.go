@@ -30,7 +30,7 @@ func (stubClient) Reader() database.SQLQueryExecutor { return nil }
 
 func (stubClient) Writer() database.SQLQueryExecutor { return nil }
 
-func (stubClient) WithTransaction(_ context.Context, fn func(database.Tx) error) error {
+func (stubClient) WithTransaction(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 	return fn(nil)
 }
 

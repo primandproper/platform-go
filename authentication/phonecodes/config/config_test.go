@@ -6,6 +6,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/phonecodes"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
@@ -37,7 +38,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		test.EqOp(t, phonecodes.DefaultMaxAttempts, cfg.MaxAttempts)
 		test.EqOp(t, phonecodes.DefaultRetention, cfg.Retention)
 		must.NotNil(t, cfg.SweepInterval)
-		test.EqOp(t, DefaultSweepInterval, *cfg.SweepInterval)
+		test.EqOp(t, DefaultSweepInterval, cfg.SweepInterval.Duration())
 	})
 
 	T.Run("leaves what a deployment set", func(t *testing.T) {
@@ -49,7 +50,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 			Lifetime:      time.Minute,
 			MaxAttempts:   3,
 			Retention:     time.Hour,
-			SweepInterval: pointer.To(time.Duration(0)),
+			SweepInterval: pointer.To(config.Duration(0)),
 		}
 		cfg.EnsureDefaults()
 
@@ -58,7 +59,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		test.EqOp(t, time.Minute, cfg.Lifetime)
 		test.EqOp(t, 3, cfg.MaxAttempts)
 		test.EqOp(t, time.Hour, cfg.Retention)
-		test.EqOp(t, time.Duration(0), *cfg.SweepInterval)
+		test.EqOp(t, time.Duration(0), cfg.SweepInterval.Duration())
 	})
 }
 
@@ -82,7 +83,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 			"a negative retention":        {Retention: -time.Second},
 			"a negative attempt limit":    {MaxAttempts: -1},
 			"an attempt limit too high":   {MaxAttempts: phonecodes.MaxAttemptsCeiling + 1},
-			"a negative sweep interval":   {SweepInterval: pointer.To(-time.Second)},
+			"a negative sweep interval":   {SweepInterval: pointer.To(config.Duration(-time.Second))},
 		} {
 			test.Error(t, cfg.ValidateWithContext(t.Context()), test.Sprint(name))
 		}
@@ -95,7 +96,7 @@ func TestNewStore(T *testing.T) {
 	T.Run("builds a store", func(t *testing.T) {
 		t.Parallel()
 
-		store, err := NewStore(t.Context(), &Config{SweepInterval: pointer.To(time.Duration(0))}, newClient(dialect.Postgres))
+		store, err := NewStore(t.Context(), &Config{SweepInterval: pointer.To(config.Duration(0))}, newClient(dialect.Postgres))
 		must.NoError(t, err)
 		must.NotNil(t, store)
 	})
@@ -127,7 +128,7 @@ func TestNewStore(T *testing.T) {
 	T.Run("store options apply after the config's", func(t *testing.T) {
 		t.Parallel()
 
-		_, err := NewStore(t.Context(), &Config{SweepInterval: pointer.To(time.Duration(0))},
+		_, err := NewStore(t.Context(), &Config{SweepInterval: pointer.To(config.Duration(0))},
 			newClient(dialect.Postgres),
 			WithStoreOptions(phonecodes.WithCodeLength(1)))
 		test.ErrorIs(t, err, phonecodes.ErrInvalidSetting)

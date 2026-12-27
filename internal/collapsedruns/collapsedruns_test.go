@@ -253,6 +253,7 @@ func (c *clientConfig) GetPingWaitPeriod() time.Duration  { return time.Second }
 func (c *clientConfig) GetMaxIdleConns() int              { return 1 }
 func (c *clientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *clientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *clientConfig) GetLogQueries() bool               { return false }
 
 // SQLite is in-process, so it runs with every `go test` — and it is the
 // dialect whose run did the most, rebuilding the refresh token table rather

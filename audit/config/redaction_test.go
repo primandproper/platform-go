@@ -31,6 +31,7 @@ func (c *sqliteClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mi
 func (c *sqliteClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *sqliteClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *sqliteClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *sqliteClientConfig) GetLogQueries() bool               { return false }
 
 // recordThrough records one entry carrying a credential field through a
 // Recorder built from cfg, and returns the entry as the Recorder rewrote it —

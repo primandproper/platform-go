@@ -24,6 +24,7 @@ import (
 	sessionshttp "github.com/primandproper/platform-go/v15/sessions/http"
 
 	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
 	"github.com/primandproper/primitives-go/v3/cookies"
 	"github.com/primandproper/primitives-go/v3/database"
@@ -67,7 +68,7 @@ type Config struct {
 	//
 	// In the environment that is an absent SWEEP_INTERVAL against
 	// SWEEP_INTERVAL=0.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// SweepJob is the scheduled sweep NewJobs renders under the database
 	// provider: the backend's Sweep, run once across a fleet under the
@@ -113,7 +114,7 @@ type Config struct {
 	TouchInterval *time.Duration `env:"TOUCH_INTERVAL" json:"touchInterval,omitempty" yaml:"touchInterval,omitempty"`
 
 	// Provider selects where sessions live: cache or database.
-	Provider string `env:"PROVIDER" envDefault:"cache" json:"provider,omitempty" yaml:"provider,omitempty"`
+	Provider string `env:"PROVIDER" json:"provider,omitempty" yaml:"provider,omitempty"`
 
 	// Database configures the store when Provider is database. The dialect
 	// comes from the database.Client rather than from here.
@@ -321,7 +322,7 @@ func newBackend[T any](
 			sessionsdatabase.WithMetricsProvider(o.metricsProvider),
 			// Bound to the caller's context: the sweep stops when whatever
 			// scope owns this store does.
-			sessionsdatabase.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+			sessionsdatabase.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 		}, o.databaseBackend...)...)
 	default:
 		return nil, errors.Wrapf(errors.ErrUnknownProvider, "session provider %q", cfg.Provider)

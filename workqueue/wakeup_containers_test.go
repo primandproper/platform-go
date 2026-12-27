@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database/postgres"
 	"github.com/primandproper/primitives-go/v3/database/postgres/pgnotify"
 	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
@@ -34,7 +35,7 @@ const (
 func startListener(t *testing.T, dsn, channel string) *pgnotify.Listener {
 	t.Helper()
 
-	l, err := pgnotify.NewListener(t.Context(), &pgnotify.Config{ConnectionString: dsn, Channel: channel})
+	l, err := pgnotify.NewListener(t.Context(), &pgnotify.Config{ConnectionString: config.Secret(dsn), Channel: channel})
 	must.NoError(t, err)
 
 	go l.Run()

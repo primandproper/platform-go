@@ -266,6 +266,8 @@ var exempt = map[string]exemption{
 		"hashed credential, revoked or swept at expiry"},
 	"oauth2_refresh_tokens": {oauth2serverstoremigrations.Statements,
 		"hashed credential, revoked or swept at expiry"},
+	"oauth2_revoked_families": {oauth2serverstoremigrations.Statements,
+		"a revocation outlives the tokens it covers, then is swept at expiry"},
 }
 
 var allDialects = []dialect.Dialect{dialect.Postgres, dialect.MySQL, dialect.SQLite}

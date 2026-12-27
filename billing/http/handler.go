@@ -76,7 +76,7 @@ type (
 	// delivery, reconciles it into billing through billing/sync on a
 	// transaction, and answers with the status code the provider acts on.
 	WebhookHandler struct {
-		manager    capitalism.PaymentManager
+		manager    capitalism.WebhookHandler
 		syncer     *billingsync.Syncer
 		client     database.Client
 		resolver   ScopeResolver
@@ -103,7 +103,7 @@ func GlobalScope(context.Context, *capitalism.Event) (tenancy.Scope, error) {
 // transaction it is reconciled on. WithScopeResolver is required too, and has
 // no default; see ErrNilScopeResolver.
 func NewWebhookHandler(
-	manager capitalism.PaymentManager,
+	manager capitalism.WebhookHandler,
 	syncer *billingsync.Syncer,
 	client database.Client,
 	opts ...Option,

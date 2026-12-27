@@ -18,7 +18,6 @@ import (
 	identitymigrations "github.com/primandproper/platform-go/v15/identity/migrations"
 
 	"github.com/primandproper/primitives-go/v3/authentication"
-	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	"github.com/primandproper/primitives-go/v3/authentication/totp"
 	"github.com/primandproper/primitives-go/v3/clock"
 	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"
@@ -55,6 +54,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // dbTx is database.Tx, spelled once so the tests that reach past the service to
 // arrange a row do not each import the database package for one type.
@@ -279,7 +279,7 @@ func buildEnv(
 		directory = wrapDirectory(directory)
 	}
 
-	e.svc, err = signin.NewService(client, directory, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"}, opts...)
+	e.svc, err = signin.NewService(client, directory, newArgon2(t), e.issuer, []string{"owner"}, opts...)
 	must.NoError(t, err)
 
 	e.register(t)
@@ -292,7 +292,7 @@ func buildEnv(
 func (e *env) register(t *testing.T) {
 	t.Helper()
 
-	hashed, err := argon2.NewArgon2Authenticator().HashPassword(t.Context(), e.password)
+	hashed, err := newArgon2(t).HashPassword(t.Context(), e.password)
 	must.NoError(t, err)
 
 	user := &identity.User{
@@ -341,7 +341,7 @@ func (e *env) registerPasswordless(t *testing.T, username string) *identity.User
 func (e *env) registerAccountless(t *testing.T, username string) *identity.User {
 	t.Helper()
 
-	hashed, err := argon2.NewArgon2Authenticator().HashPassword(t.Context(), e.password)
+	hashed, err := newArgon2(t).HashPassword(t.Context(), e.password)
 	must.NoError(t, err)
 
 	var created *identity.User

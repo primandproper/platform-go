@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/encoding"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
@@ -99,6 +100,10 @@ func Test_registerHealth(T *testing.T) {
 
 		must.NoError(t, do.MustInvoke[database.Client](i).Close())
 
+		// One run's results are served for DefaultMinInterval, so a flood of
+		// probes is not a flood of pings.
+		time.Sleep(healthcheck.DefaultMinInterval + 100*time.Millisecond)
+
 		test.EqOp(t, healthcheck.StatusDown, registry.CheckAll(t.Context()).Status)
 	})
 
@@ -130,10 +135,10 @@ func Test_adopt(T *testing.T) {
 
 		registry := newHealthRegistry(t)
 
-		must.NoError(t, adopt(do.New(), registry, func(string) healthcheck.Checker {
+		must.NoError(t, adopt(do.New(), registry, func(string) (healthcheck.Checker, error) {
 			t.Error("wrap was called for a component that was never registered")
 
-			return nil
+			return nil, nil
 		}))
 
 		test.SliceEmpty(t, componentNames(t, registry))
@@ -149,7 +154,7 @@ func Test_adopt(T *testing.T) {
 
 		registry := newHealthRegistry(t)
 
-		must.NoError(t, adopt(i, registry, func(string) healthcheck.Checker { return nil }))
+		must.NoError(t, adopt(i, registry, func(string) (healthcheck.Checker, error) { return nil, nil }))
 
 		test.SliceEmpty(t, componentNames(t, registry))
 	})
@@ -162,7 +167,7 @@ func Test_adopt(T *testing.T) {
 		i := do.New()
 		do.Provide(i, func(do.Injector) (string, error) { return "", errBuild })
 
-		err := adopt(i, newHealthRegistry(t), func(string) healthcheck.Checker { return nil })
+		err := adopt(i, newHealthRegistry(t), func(string) (healthcheck.Checker, error) { return nil, nil })
 		must.Error(t, err)
 		test.ErrorIs(t, err, errBuild)
 	})
@@ -219,7 +224,7 @@ func TestWithHealthChecks(T *testing.T) {
 			MessageQueue: &queue,
 			Encoding:     &encoding.Config{ContentType: string(encoding.ContentTypeJSON)},
 			Routing:      &routingcfg.Config{Provider: routingcfg.ProviderChi, Chi: &chi.Config{ServiceName: "example"}},
-			HTTPServer:   &httpserver.Config{Port: 8080, StartupDeadline: time.Second},
+			HTTPServer:   &httpserver.Config{Port: 8080, StartupDeadline: config.Duration(time.Second)},
 		}
 		must.NoError(t, cfg.ValidateWithContext(t.Context()))
 

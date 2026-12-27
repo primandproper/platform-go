@@ -17,6 +17,7 @@ import (
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"
 	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/samber/do/v2"
@@ -404,7 +405,7 @@ func TestWithTracerProvider(T *testing.T) {
 
 		o := newOptions([]Option{WithTracerProvider(tp)})
 
-		test.Eq(t, tp, o.tracerProvider)
+		test.Eq[tracing.Provider](t, tp, o.tracerProvider)
 	})
 }
 

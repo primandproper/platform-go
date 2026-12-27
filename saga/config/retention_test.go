@@ -27,8 +27,9 @@ func TestRetentionConfig(T *testing.T) {
 
 		test.EqOp(t, 7*24*time.Hour, cfg.Retention.Completed)
 		test.EqOp(t, 30*24*time.Hour, cfg.Retention.Compensated)
-		test.EqOp(t, DefaultRetentionInterval, cfg.Retention.Job.Interval)
-		test.EqOp(t, DefaultRetentionLeaseTTL, cfg.Retention.Job.LeaseTTL)
+		test.EqOp(t, DefaultRetentionInterval, cfg.Retention.Job.Interval.Duration())
+		// Derived by the scheduler: the default does not outlast the interval.
+		test.EqOp(t, time.Duration(0), cfg.Retention.Job.LeaseTTL.Duration())
 		test.False(t, cfg.Retention.Job.Disabled)
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})

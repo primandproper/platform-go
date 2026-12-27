@@ -3,7 +3,6 @@ package assembled_test
 import (
 	"context"
 	"crypto/rand"
-	"encoding/base64"
 	"fmt"
 	"net"
 	"net/http"
@@ -101,7 +100,10 @@ import (
 	"github.com/primandproper/primitives-go/v3/authentication/tokens"
 	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
 	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cookies"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
 	"github.com/primandproper/primitives-go/v3/database"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
@@ -176,18 +178,18 @@ func assemble(t *testing.T, db *databasecfg.Config, d dialect.Dialect, waitlists
 		// its default only so the block survives normalization; the package
 		// documentation says why.
 		GRPCServer: &grpcserver.Config{MaxReceiveMessageSize: grpcserver.DefaultMaxMessageSize},
-		Tokens:     tokenConfig(t),
+		Tokens:     tokenConfig(),
 
 		// The HTTP lane: a router, the encoding it speaks, and a server on an
 		// ephemeral port. StartupDeadline is spelled out for the reason
 		// MaxReceiveMessageSize is above — a block holding only Port: 0 is
 		// released as unconfigured.
-		HTTPServer: &httpserver.Config{StartupDeadline: bootTimeout},
+		HTTPServer: &httpserver.Config{StartupDeadline: config.Duration(bootTimeout)},
 		// And the gRPC services carried over it, for a browser: gRPC-web at a
 		// prefix of the HTTP server, which the gRPC-web assertions dial, with
 		// the cookie keys its refresh token cookie seals with.
 		GRPCWeb: &service.GRPCWebConfig{PathPrefix: grpcWebPrefix},
-		Cookies: cookieConfig(t),
+		Cookies: cookieConfig(),
 		Routing: &routingcfg.Config{
 			Provider: routingcfg.ProviderChi,
 			Chi:      &chi.Config{ServiceName: "conformance", SilenceRouteLogging: true},
@@ -266,6 +268,7 @@ func assemble(t *testing.T, db *databasecfg.Config, d dialect.Dialect, waitlists
 	do.ProvideValue(i, t.Context())
 
 	service.Register(i, cfg)
+	registerKeys(t, i)
 
 	// Who is writing, for the recorder every store's hooks write through. It
 	// is the sign-in extractor's own reading, registered as a function rather
@@ -278,7 +281,7 @@ func assemble(t *testing.T, db *databasecfg.Config, d dialect.Dialect, waitlists
 	// resolves, the extractor, and the rules about rows.
 	commentable := &things{}
 	people := &directories{}
-	registerApplication(i, prefix, commentable, people)
+	registerApplication(t, i, prefix, commentable, people)
 	registerPasskeyApplication(i)
 
 	// The consumer's identity hooks, which is where an invitation's token goes
@@ -330,7 +333,7 @@ func assemble(t *testing.T, db *databasecfg.Config, d dialect.Dialect, waitlists
 	// deployment buys immediate revocation with, and what lets this harness
 	// declare Seams.ImmediateRevocation.
 	extractor, err := signingrpc.NewPrincipalExtractor(
-		do.MustInvoke[tokens.Issuer](i),
+		do.MustInvoke[tokens.IssuerVerifier](i),
 		do.MustInvoke[database.Client](i),
 		do.MustInvoke[identity.Store](i),
 		signingrpc.WithGrants(grantsOf),
@@ -704,37 +707,48 @@ func assemble(t *testing.T, db *databasecfg.Config, d dialect.Dialect, waitlists
 	})
 }
 
-// cookieConfig is a cookie manager's keys, fresh for each run.
-func cookieConfig(t *testing.T) *cookies.Config {
+// cookieConfig is a cookie manager's settings. Its keys are the ring's; see
+// registerKeys.
+func cookieConfig() *cookies.Config {
+	return &cookies.Config{Lifetime: config.Duration(24 * time.Hour)}
+}
+
+// tokenConfig is a JWT issuer, which is what signin's service signs with. Its key
+// is one registerKeys mints.
+func tokenConfig() *tokenscfg.Config {
+	return &tokenscfg.Config{
+		Provider:     tokenscfg.ProviderJWT,
+		Issuer:       "conformance",
+		Audience:     "conformance",
+		CurrentKeyID: runKeyID,
+	}
+}
+
+// runKeyID names the one key each of a run's rings holds.
+const runKeyID = "run"
+
+// registerKeys registers the key material no config carries: the keyset tokens are
+// signed under and the ring cookies are sealed with. Nothing asserts on either's
+// output; the keys are random so that no two runs could accept each other's.
+func registerKeys(t *testing.T, i do.Injector) {
 	t.Helper()
 
-	key := func() string {
-		raw := make([]byte, 32)
+	key := func() []byte {
+		raw := make([]byte, aes.KeyLength)
 		_, err := rand.Read(raw)
 		must.NoError(t, err)
 
-		return base64.StdEncoding.EncodeToString(raw)
+		return raw
 	}
 
-	return &cookies.Config{Base64EncodedHashKey: key(), Base64EncodedBlockKey: key()}
-}
-
-// tokenConfig is a JWT issuer with a key minted for this run, which is what
-// signin's service signs with. Nothing asserts on a token's contents yet; the
-// key is random so that no two runs could accept each other's.
-func tokenConfig(t *testing.T) *tokenscfg.Config {
-	t.Helper()
-
-	key := make([]byte, 32)
-	_, err := rand.Read(key)
+	cipher, err := aes.NewCipher(key())
 	must.NoError(t, err)
 
-	return &tokenscfg.Config{
-		Provider:                tokenscfg.ProviderJWT,
-		Issuer:                  "conformance",
-		Audience:                "conformance",
-		Base64EncodedSigningKey: base64.URLEncoding.EncodeToString(key),
-	}
+	ring, err := encryption.NewKeyring(runKeyID, []encryption.RingKey{{ID: runKeyID, Cipher: cipher}})
+	must.NoError(t, err)
+
+	do.ProvideValue[encryption.EncryptorDecryptor](i, ring)
+	do.ProvideValue(i, tokens.Keyset{runKeyID: key()})
 }
 
 // boundAddrs are where the two servers bound.

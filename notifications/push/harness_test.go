@@ -67,9 +67,9 @@ func device(principal string, platform notifications.Platform, token string) *no
 
 // sentPush is one call the fan-out made on the sender.
 type sentPush struct {
+	Message  *mobile.Message
 	Platform string
 	Token    string
-	Message  mobile.PushMessage
 }
 
 // stubSender is a mobile.PushNotificationSender that records what it was asked
@@ -91,8 +91,8 @@ func newStubSender(answers map[string]error) *stubSender {
 
 // SendPush records the call and answers with whatever this token was given. The
 // fan-out sends one handset at a time, so nothing here is reached concurrently.
-func (s *stubSender) SendPush(_ context.Context, platform, token string, msg mobile.PushMessage) error {
-	s.sent = append(s.sent, sentPush{Platform: platform, Token: token, Message: msg})
+func (s *stubSender) SendPush(_ context.Context, platform mobile.Platform, token string, msg *mobile.Message) error {
+	s.sent = append(s.sent, sentPush{Platform: string(platform), Token: token, Message: msg})
 
 	return s.answers[token]
 }
@@ -141,7 +141,7 @@ func newFanout(
 }
 
 // testMessage is what every fan-out below sends.
-var testMessage = mobile.PushMessage{Title: "Your order shipped", Body: "Arriving Thursday."}
+var testMessage = &mobile.Message{Title: "Your order shipped", Body: "Arriving Thursday."}
 
 // testReader is the executor the fan-out's read is made with.
 //

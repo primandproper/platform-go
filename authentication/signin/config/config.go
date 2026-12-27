@@ -83,7 +83,9 @@ import (
 	recoverycodemigrations "github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes/migrations"
 	refreshtokenmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
 	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
+	"github.com/primandproper/platform-go/v15/internal/subdefaults"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
 	"github.com/primandproper/primitives-go/v3/errors"
 	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
@@ -180,7 +182,7 @@ type RefreshTokensConfig struct {
 	// SweepInterval is how often expired rows are removed. Unset takes
 	// DefaultSweepInterval. Zero starts no sweeper, which is correct only when a
 	// scheduler calls Sweep for the fleet instead.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// TablePrefix is the namespace prepended to the refresh token table's name.
 	// It must match the prefix the migrations were rendered with.
@@ -218,7 +220,7 @@ type MagicLinksConfig struct {
 
 	// SweepInterval is how often expired rows are removed. Unset takes
 	// DefaultSweepInterval. Zero starts no sweeper.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// TablePrefix is the namespace prepended to the sign-in link table's name.
 	// It must match the prefix the migrations were rendered with.
@@ -353,13 +355,13 @@ func (cfg *RegistrationConfig) ValidateWithContext(ctx context.Context) error {
 // holds one whose nil MagicLinks means the door is off.
 //
 // The three blocks held by value are defaulted here directly, because
-// cfgnorm.EnsureSubDefaults reaches only the pointer blocks.
+// subdefaults.Ensure reaches only the pointer blocks.
 func (cfg *Config) ValidateWithContext(ctx context.Context) error {
 	if err := cfgnorm.UnconfiguredToNil(cfg); err != nil {
 		return err
 	}
 
-	if err := cfgnorm.EnsureSubDefaults(cfg); err != nil {
+	if err := subdefaults.Ensure(cfg); err != nil {
 		return err
 	}
 

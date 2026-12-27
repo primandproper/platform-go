@@ -151,7 +151,7 @@ func enabledFlags(enabled ...string) featureflags.FeatureFlagManager {
 
 			return ok, nil
 		},
-		CloseFunc: func() error { return nil },
+		ShutdownFunc: func(context.Context) error { return nil },
 	}
 }
 
@@ -187,7 +187,7 @@ func capturingFlags(enabled ...string) (
 
 			return ok, nil
 		},
-		CloseFunc: func() error { return nil },
+		ShutdownFunc: func(context.Context) error { return nil },
 	}
 
 	return manager, func() []featureflags.EvaluationContext {
@@ -204,7 +204,7 @@ func failingFlags(err error) featureflags.FeatureFlagManager {
 		CanUseFeatureFunc: func(context.Context, string, featureflags.EvaluationContext) (bool, error) {
 			return false, err
 		},
-		CloseFunc: func() error { return nil },
+		ShutdownFunc: func(context.Context) error { return nil },
 	}
 }
 

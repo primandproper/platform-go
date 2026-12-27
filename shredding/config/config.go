@@ -248,13 +248,13 @@ func NewBroadcaster(
 //
 // invalidator is normally the shredding.Keys this process encrypts through.
 //
-// It returns the consumer without running it. Consuming needs a goroutine and a
-// channel to report errors on, and a constructor that started one would own a
+// It returns the consumer without running it. Consuming needs a
+// goroutine, and a constructor that started one would own a
 // goroutine its caller cannot see:
 //
 //	consumer, err := shreddingcfg.NewInvalidationConsumer(ctx, cfg, consumers, keys, shreddingcfg.WithPillars(pillars))
 //	// ...
-//	go consumer.Consume(ctx, errs)
+//	go consumer.Consume(ctx)
 //
 // The observability options matter more here than anywhere else in this package,
 // because this is the end of the broadcast with nothing else watching it. See

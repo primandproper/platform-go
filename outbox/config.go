@@ -174,7 +174,7 @@ func (cfg *RelayConfig) EnsureDefaults() {
 		cfg.MinWakeInterval = DefaultMinWakeInterval
 	}
 
-	cfg.Backoff.EnsureDefaults()
+	cfg.Backoff = cfg.Backoff.WithDefaults()
 }
 
 // ValidateWithContext validates a RelayConfig.

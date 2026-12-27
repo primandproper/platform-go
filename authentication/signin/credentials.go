@@ -250,7 +250,7 @@ func (s *Service) VerifyTOTPSecret(
 		return op.Error(ErrSecondFactorRequired, "verifying a second-factor secret")
 	}
 
-	if verifyErr := s.verifier.Verify(ctx, user.TwoFactorSecret, code); verifyErr != nil {
+	if _, verifyErr := s.verifier.Verify(ctx, user.TwoFactorSecret, code); verifyErr != nil {
 		op.SpanOnly(reasonKey, verifyErr.Error())
 
 		return op.Error(ErrInvalidCredentials, "verifying a second-factor secret")

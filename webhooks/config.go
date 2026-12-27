@@ -115,7 +115,7 @@ func (cfg *WorkerConfig) EnsureDefaults() {
 		cfg.UserAgent = DefaultUserAgent
 	}
 
-	cfg.Backoff.EnsureDefaults()
+	cfg.Backoff = cfg.Backoff.WithDefaults()
 }
 
 // ValidateWithContext validates a WorkerConfig.

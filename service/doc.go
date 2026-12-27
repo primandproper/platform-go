@@ -227,10 +227,14 @@ signingrpc.RefreshTokenCookie in front of the handler, which seals every
 issued refresh token into an HttpOnly, Secure, SameSite=Strict cookie scoped to
 the prefix, clears it from the body, and fills it back into an
 ExchangeRefreshToken, SwitchAccount or SignOut that arrives without one. It seals
-with the Cookies block's keys:
+under the container's encryption.EncryptorDecryptor, which the Encryption block
+registers over the encryption.Keyset the application supplies. The Cookies block
+says how long a sealed value is good for, which has to be at least as long as a
+refresh token is:
 
-	COOKIES_HASH_KEY=...
-	COOKIES_BLOCK_KEY=...
+	COOKIES_LIFETIME=720h
+	ENCRYPTION_PROVIDER=...
+	ENCRYPTION_CURRENT_KEY_ID=...
 
 GRPC_WEB_REFRESH_TOKEN_COOKIE_DISABLED=true leaves the token in the body, for a
 deployment whose gRPC-web clients all keep their own.

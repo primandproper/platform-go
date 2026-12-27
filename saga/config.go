@@ -166,13 +166,13 @@ func (cfg *WorkerConfig) EnsureDefaults() {
 		cfg.IdempotencyKeyPrefix = DefaultIdempotencyKeyPrefix
 	}
 
-	cfg.Backoff.EnsureDefaults()
+	cfg.Backoff = cfg.Backoff.WithDefaults()
 
 	if cfg.CompensationBackoff.MaxAttempts == 0 {
 		cfg.CompensationBackoff.MaxAttempts = DefaultCompensationAttempts
 	}
 
-	cfg.CompensationBackoff.EnsureDefaults()
+	cfg.CompensationBackoff = cfg.CompensationBackoff.WithDefaults()
 }
 
 // ValidateWithContext validates a WorkerConfig.

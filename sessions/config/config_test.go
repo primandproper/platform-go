@@ -1,7 +1,6 @@
 package sessionscfg
 
 import (
-	"encoding/base64"
 	"net/http/httptest"
 	"path/filepath"
 	"sync"
@@ -17,7 +16,10 @@ import (
 	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
 	"github.com/primandproper/primitives-go/v3/clock"
 	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cookies"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/database/sqlite"
@@ -37,7 +39,7 @@ type principal struct {
 func memoryConfig() *Config {
 	return &Config{
 		Provider: ProviderCache,
-		Cache:    cachecfg.Config{Provider: cachecfg.ProviderMemory, Expiry: time.Hour},
+		Cache:    cachecfg.Config{Provider: cachecfg.ProviderMemory, Expiry: pointer.To(config.Duration(time.Hour))},
 	}
 }
 
@@ -75,6 +77,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 func TestConfig_EnsureDefaults(T *testing.T) {
 	T.Parallel()
@@ -99,7 +102,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 			AbsoluteTimeout: time.Hour,
 			IdleTimeout:     pointer.To(time.Minute),
 			CookieName:      "sid",
-			SweepInterval:   pointer.To(time.Second),
+			SweepInterval:   pointer.To(config.Duration(time.Second)),
 		}
 		cfg.EnsureDefaults()
 
@@ -107,7 +110,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		test.EqOp(t, time.Hour, cfg.AbsoluteTimeout)
 		test.EqOp(t, time.Minute, pointer.Dereference(cfg.IdleTimeout))
 		test.EqOp(t, "sid", cfg.CookieName)
-		test.EqOp(t, time.Second, pointer.Dereference(cfg.SweepInterval))
+		test.EqOp(t, time.Second, pointer.Dereference(cfg.SweepInterval).Duration())
 	})
 
 	// A cache reclaims its own entries, so defaulting a sweep interval for it
@@ -121,7 +124,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 
 		dbCfg := &Config{Provider: ProviderDatabase}
 		dbCfg.EnsureDefaults()
-		test.EqOp(t, DefaultSweepInterval, pointer.Dereference(dbCfg.SweepInterval))
+		test.EqOp(t, DefaultSweepInterval, pointer.Dereference(dbCfg.SweepInterval).Duration())
 	})
 
 	// Nil is the default and a spelled zero is the off-switch, which is only
@@ -130,10 +133,10 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 	T.Run("leaves a spelled zero alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Provider: ProviderDatabase, SweepInterval: pointer.To(time.Duration(0))}
+		cfg := &Config{Provider: ProviderDatabase, SweepInterval: pointer.To(config.Duration(0))}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Duration(0), pointer.Dereference(cfg.SweepInterval))
+		test.EqOp(t, time.Duration(0), pointer.Dereference(cfg.SweepInterval).Duration())
 	})
 
 	// The same distinction, for the timeout whose zero means "no idle deadline
@@ -215,7 +218,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 	T.Run("accepts the off-switch by rule rather than by omission", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Provider: ProviderDatabase, SweepInterval: pointer.To(time.Duration(0))}
+		cfg := &Config{Provider: ProviderDatabase, SweepInterval: pointer.To(config.Duration(0))}
 		cfg.EnsureDefaults()
 
 		must.NoError(t, cfg.ValidateWithContext(t.Context()))
@@ -227,7 +230,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 	T.Run("rejects a negative interval", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Provider: ProviderDatabase, SweepInterval: pointer.To(-30 * time.Minute)}
+		cfg := &Config{Provider: ProviderDatabase, SweepInterval: pointer.To(config.Duration(-30 * time.Minute))}
 		cfg.EnsureDefaults()
 
 		must.Error(t, cfg.ValidateWithContext(t.Context()))
@@ -254,7 +257,7 @@ func TestConfig_SweepInterval(T *testing.T) {
 				Provider:        ProviderDatabase,
 				AbsoluteTimeout: time.Minute,
 				IdleTimeout:     pointer.To(time.Minute),
-				SweepInterval:   pointer.To(time.Duration(0)),
+				SweepInterval:   pointer.To(config.Duration(0)),
 			}, client)
 			must.NoError(t, err)
 
@@ -679,11 +682,13 @@ func TestNewManager(T *testing.T) {
 func newTestCookieManager(t *testing.T) cookies.Manager {
 	t.Helper()
 
-	manager, err := cookies.NewCookieManager(&cookies.Config{
-		Base64EncodedHashKey:  base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef")),
-		Base64EncodedBlockKey: base64.StdEncoding.EncodeToString([]byte("fedcba9876543210fedcba9876543210")),
-		Lifetime:              24 * time.Hour,
-	})
+	cipher, err := aes.NewCipher([]byte("0123456789abcdef0123456789abcdef"))
+	must.NoError(t, err)
+
+	ring, err := encryption.NewKeyring("k1", []encryption.RingKey{{ID: "k1", Cipher: cipher}})
+	must.NoError(t, err)
+
+	manager, err := cookies.NewManager(&cookies.Config{Lifetime: config.Duration(24 * time.Hour)}, ring)
 	must.NoError(t, err)
 
 	return manager

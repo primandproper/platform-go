@@ -75,6 +75,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // testPrincipal is who the authenticate interceptor puts on the context.
 type testPrincipal struct{ userID string }
@@ -226,7 +227,7 @@ func newHarnessWith(t *testing.T, srvOpts []passkeysgrpc.Option, svcOpts ...pass
 
 	signIns := &recordingSignInHooks{}
 
-	signInSvc, err := signin.NewService(db, store, argon2.NewArgon2Authenticator(), &fakeTokens{}, []string{"owner"},
+	signInSvc, err := signin.NewService(db, store, newArgon2(t), &fakeTokens{}, []string{"owner"},
 		signin.WithTOTPIssuer("Example"), signin.WithHooks(signIns), signin.WithAdminServiceRoles(serviceAdminRole))
 	must.NoError(t, err)
 
@@ -273,7 +274,7 @@ func newHarnessWith(t *testing.T, srvOpts []passkeysgrpc.Option, svcOpts ...pass
 	}, srvOpts...)...)
 	must.NoError(t, err)
 
-	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(grpcerrors.UnaryErrorEncodingInterceptor(), authenticate))
+	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail()), authenticate))
 	srv.RegisterOn(grpcServer)
 
 	listener := bufconn.Listen(1 << 20)
@@ -386,4 +387,14 @@ func newDevice(t *testing.T, opts ...webauthntest.AuthenticatorOption) *webauthn
 	t.Helper()
 
 	return webauthntest.NewAuthenticator(t, testRPID, testOrigin, opts...)
+}
+
+// newArgon2 is a password hasher at its default cost.
+func newArgon2(tb testing.TB) *argon2.Authenticator {
+	tb.Helper()
+
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	return hasher
 }

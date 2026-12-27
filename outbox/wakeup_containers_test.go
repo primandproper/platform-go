@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/database/postgres"
@@ -101,7 +102,7 @@ func TestOutbox_NotifyWakeup_Containers(T *testing.T) {
 			table := env.newTable(t)
 
 			listener, listenErr := pgnotify.NewListener(t.Context(), &pgnotify.Config{
-				ConnectionString: pg.ConnectionString,
+				ConnectionString: config.Secret(pg.ConnectionString),
 				Channel:          channel,
 			})
 			must.NoError(t, listenErr)

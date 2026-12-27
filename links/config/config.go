@@ -23,6 +23,7 @@ import (
 	"github.com/primandproper/platform-go/v15/links"
 	linksdatabase "github.com/primandproper/platform-go/v15/links/database"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/errors"
@@ -78,7 +79,7 @@ type Config struct {
 	//
 	// In the environment that is an absent SWEEP_INTERVAL against
 	// SWEEP_INTERVAL=0.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// Database configures the store. The dialect comes from the
 	// database.Client rather than from here.
@@ -187,7 +188,7 @@ func NewMinter(
 		linksdatabase.WithMetricsProvider(o.metricsProvider),
 		// Bound to the caller's context: the sweep stops when whatever scope
 		// owns this Minter does.
-		linksdatabase.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+		linksdatabase.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 	}, o.databaseStore...)...)
 	if err != nil {
 		return nil, err

@@ -17,6 +17,7 @@ import (
 	cachememory "github.com/primandproper/primitives-go/v3/cache/memory"
 	"github.com/primandproper/primitives-go/v3/clock"
 	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/ddl"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
@@ -62,6 +63,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // stubClock is a manually advanced clock. Backoff, delays, and leases are all
 // functions of elapsed time and these tests need minutes of it, so they control
@@ -282,11 +284,11 @@ func testWorkerConfig() *WorkerConfig {
 
 	cfg.PollInterval = time.Millisecond
 	cfg.Backoff.MaxAttempts = 2
-	cfg.Backoff.InitialDelay = time.Millisecond
-	cfg.Backoff.MaxDelay = time.Millisecond
+	cfg.Backoff.InitialDelay = config.Duration(time.Millisecond)
+	cfg.Backoff.MaxDelay = config.Duration(time.Millisecond)
 	cfg.CompensationBackoff.MaxAttempts = 2
-	cfg.CompensationBackoff.InitialDelay = time.Millisecond
-	cfg.CompensationBackoff.MaxDelay = time.Millisecond
+	cfg.CompensationBackoff.InitialDelay = config.Duration(time.Millisecond)
+	cfg.CompensationBackoff.MaxDelay = config.Duration(time.Millisecond)
 
 	return cfg
 }

@@ -69,7 +69,7 @@ func Example() {
 
 	result, err := fanout.Push(ctx, client.Reader(), scope,
 		[]string{"user_1", "user_2"},
-		mobile.PushMessage{Title: "Your order shipped", Body: "Arriving Thursday."})
+		&mobile.Message{Title: "Your order shipped", Body: "Arriving Thursday."})
 
 	// Both answers. The error says a push did not arrive; the result says which
 	// ones did.
@@ -159,7 +159,7 @@ func Example_recipientFilter() {
 		q database.SQLQueryExecutor,
 		scope tenancy.Scope,
 		principal string,
-		_ mobile.PushMessage,
+		_ *mobile.Message,
 	) (bool, error) {
 		resolved, resolveErr := preferences.Resolve(ctx, q, scope,
 			settings.Subject{Type: settings.SubjectUser, ID: principal}, "notifications.push.orders")
@@ -177,7 +177,7 @@ func Example_recipientFilter() {
 
 	result, err := fanout.Push(ctx, client.Reader(), scope,
 		[]string{"user_1", "user_2"},
-		mobile.PushMessage{Title: "Your order shipped", Body: "Arriving Thursday."})
+		&mobile.Message{Title: "Your order shipped", Body: "Arriving Thursday."})
 	if err != nil {
 		panic(err)
 	}
@@ -194,7 +194,7 @@ func Example_recipientFilter() {
 // classify a permanent rejection as mobile.ErrTokenInvalid.
 type exampleSender struct{}
 
-func (*exampleSender) SendPush(_ context.Context, _, token string, _ mobile.PushMessage) error {
+func (*exampleSender) SendPush(_ context.Context, _ mobile.Platform, token string, _ *mobile.Message) error {
 	if token == "uninstalled-android-token" {
 		return platformerrors.Wrap(mobile.ErrTokenInvalid, "fcm: UNREGISTERED")
 	}
@@ -241,3 +241,4 @@ func (c *exampleClientConfig) GetPingWaitPeriod() time.Duration  { return time.M
 func (c *exampleClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *exampleClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *exampleClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *exampleClientConfig) GetLogQueries() bool               { return false }

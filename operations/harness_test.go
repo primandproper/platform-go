@@ -33,7 +33,7 @@ func (*fakeClient) Reader() database.SQLQueryExecutor { return nil }
 
 func (*fakeClient) Writer() database.SQLQueryExecutor { return nil }
 
-func (*fakeClient) WithTransaction(_ context.Context, fn func(tx database.Tx) error) error {
+func (*fakeClient) WithTransaction(_ context.Context, fn func(tx database.Tx) error, _ ...database.TxOption) error {
 	return fn(nil)
 }
 

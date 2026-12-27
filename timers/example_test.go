@@ -91,7 +91,7 @@ func ExampleTimers_Schedule_inTransaction() {
 
 	trial := trialID("trial-9f1c")
 
-	err := database.WithTransaction(ctx, exampleClient, func(tx database.Tx) error {
+	err := exampleClient.WithTransaction(ctx, func(tx database.Tx) error {
 		if err := startTrial(ctx, tx, trial); err != nil {
 			return err
 		}

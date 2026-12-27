@@ -16,6 +16,7 @@ import (
 	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
 	capitalismrevenuecat "github.com/primandproper/primitives-go/v3/capitalism/revenuecat"
 	capitalismstripe "github.com/primandproper/primitives-go/v3/capitalism/stripe"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	distributedlockcfg "github.com/primandproper/primitives-go/v3/distributedlock/config"
 	distributedlockredis "github.com/primandproper/primitives-go/v3/distributedlock/redis"
@@ -493,6 +494,7 @@ func TestUnselectedProvidersAreNotEnforced(T *testing.T) {
 				Provider: mobilecfg.ProviderAPNs,
 				APNs: &apns.Config{
 					AuthKeyPath: "/etc/apns.p8",
+					Environment: apns.EnvironmentSandbox,
 					KeyID:       "keyID",
 					TeamID:      "teamID",
 					BundleID:    "com.example.app",
@@ -547,7 +549,7 @@ func TestUnselectedProvidersAreNotEnforced(T *testing.T) {
 				Provider:    metricscfg.ProviderOtel,
 				Otel: &metricsotelgrpc.Config{
 					CollectorEndpoint:  "localhost:4317",
-					CollectionInterval: time.Minute,
+					CollectionInterval: config.Duration(time.Minute),
 				},
 			},
 		},
@@ -576,7 +578,7 @@ func TestUnselectedProvidersAreNotEnforced(T *testing.T) {
 				Provider:    profilingcfg.ProviderPyroscope,
 				Pyroscope: &profilingpyroscope.Config{
 					ServerAddress: "http://localhost:4040",
-					UploadRate:    15 * time.Second,
+					UploadRate:    config.Duration(15 * time.Second),
 				},
 			},
 		},
@@ -593,17 +595,19 @@ func TestUnselectedProvidersAreNotEnforced(T *testing.T) {
 		{
 			name: "tracing/otel",
 			cfg: &tracingcfg.Config{
-				ServiceName: "svc",
-				Provider:    tracingcfg.ProviderOtel,
-				Otel:        &tracingoteltrace.Config{CollectorEndpoint: "localhost:4317"},
+				ServiceName:               "svc",
+				Provider:                  tracingcfg.ProviderOtel,
+				SpanCollectionProbability: new(1.0),
+				Otel:                      &tracingoteltrace.Config{CollectorEndpoint: "localhost:4317"},
 			},
 		},
 		{
 			name: "tracing/cloudtrace",
 			cfg: &tracingcfg.Config{
-				ServiceName: "svc",
-				Provider:    tracingcfg.ProviderCloudTrace,
-				CloudTrace:  &tracingcloudtrace.Config{ProjectID: "project"},
+				ServiceName:               "svc",
+				Provider:                  tracingcfg.ProviderCloudTrace,
+				SpanCollectionProbability: new(1.0),
+				CloudTrace:                &tracingcloudtrace.Config{ProjectID: "project"},
 			},
 		},
 

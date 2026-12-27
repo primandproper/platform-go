@@ -846,7 +846,7 @@ func TestFlusher_backoff(T *testing.T) {
 		delay := env.flusher.backoff(attempts)
 
 		test.Greater(T, time.Duration(0), delay, test.Sprintf("attempts %d", attempts))
-		test.LessEq(T, env.flusher.cfg.Backoff.MaxDelay, delay, test.Sprintf("attempts %d", attempts))
+		test.LessEq(T, env.flusher.cfg.Backoff.MaxDelay.Duration(), delay, test.Sprintf("attempts %d", attempts))
 	}
 
 	// The floor, exercised rather than argued about. The loop above asks for a

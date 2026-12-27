@@ -137,14 +137,13 @@ that the same way each time cannot tell which field to go back to.
 	)
 
 The last of those interceptors is the one to read about before mounting this
-somewhere a browser or a mobile app can reach. grpcerrors.UnaryErrorEncodingInterceptor
-puts the whole wrapped error into the status details so a peer can reconstruct
-it, which is what makes a sentinel survive the wire — and what the status
-*message* deliberately withholds, since an error's text can name tables,
-connection strings and the permission that was missing. The two channels are not
-protecting the same thing. A deployment serving untrusted clients strips the
-detail at the edge; see that function's own documentation for the wording of
-that obligation.
+somewhere a browser or a mobile app can reach. As written it sends
+the code, the message and a registered reason, and nothing of the wrapped error,
+so a client's errors.Is matches no sentinel. Passing it grpcerrors.WithPeerDetail
+puts the whole chain into the status details so a peer can reconstruct it, along
+with everything the message deliberately withholds: an error's text can name
+tables, connection strings and the permission that was missing. That option is
+for a server whose every caller is trusted.
 
 The errormappers.Register call is not optional and is not made here. Without it
 every sentinel this service returns arrives as codes.Unknown — a reply to a

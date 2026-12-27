@@ -43,7 +43,7 @@ func (*failingClient) CurrentTime() time.Time              { return time.Time{} 
 // WithTransaction invokes fn with a failing executor and returns whatever fn
 // reports, mirroring the real client: the callback runs, its statements fail,
 // and the error propagates out through the rollback.
-func (c *failingClient) WithTransaction(_ context.Context, fn func(database.Tx) error) error {
+func (c *failingClient) WithTransaction(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 	return fn(database.NewTxForTesting(&failingExecutor{closed: c.closed}))
 }
 

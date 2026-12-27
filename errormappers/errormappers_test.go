@@ -368,7 +368,7 @@ func TestRegister_installsTheClientSafeReasons(T *testing.T) {
 func TestRegister_theReasonSurvivesStripping(T *testing.T) {
 	T.Parallel()
 
-	interceptor := grpcerrors.UnaryErrorEncodingInterceptor()
+	interceptor := grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail())
 
 	_, err := interceptor(
 		T.Context(),

@@ -95,7 +95,7 @@ func (d *Drainer) Handle(ctx context.Context, payload []byte) error {
 		return op.Error(retry.Unretryable(ErrNothingRendered), "rendering %s mail", m.Kind)
 	}
 
-	if err = d.emailer.SendEmail(ctx, rendered); err != nil {
+	if _, err = d.emailer.SendEmail(ctx, rendered); err != nil {
 		return op.Error(err, "sending %s mail", m.Kind)
 	}
 

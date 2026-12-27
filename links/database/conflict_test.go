@@ -30,9 +30,9 @@ type conflictRecordingClient struct {
 	mu sync.Mutex
 }
 
-var _ database.TxOptionsAccess = (*conflictRecordingClient)(nil)
+var _ database.Client = (*conflictRecordingClient)(nil)
 
-func (c *conflictRecordingClient) WithTransactionOptions(
+func (c *conflictRecordingClient) WithTransaction(
 	ctx context.Context,
 	fn func(database.Tx) error,
 	opts ...database.TxOption,
@@ -41,7 +41,7 @@ func (c *conflictRecordingClient) WithTransactionOptions(
 	c.attempts = append(c.attempts, database.NewTxConfig(opts...).ConflictAttempts)
 	c.mu.Unlock()
 
-	return database.WithTransaction(ctx, c.Client, fn, opts...)
+	return c.Client.WithTransaction(ctx, fn, opts...)
 }
 
 func (c *conflictRecordingClient) recorded() []uint {

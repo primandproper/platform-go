@@ -92,7 +92,7 @@ The invalidation broadcast, which is two halves and needs both:
 	// ...
 	consumer, err := consumers.NewConsumer(ctx, shredding.DefaultInvalidationTopic, handler)
 	// ...
-	go consumer.Consume(ctx, errs)
+	go consumer.Consume(ctx)
 
 A deployment that wires the publisher and forgets the subscriber gets the worst
 of both: shreds announced to nobody, erasure quietly completing on the TTL

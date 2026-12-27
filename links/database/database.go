@@ -251,7 +251,7 @@ func (s *Store) Resolve(
 	// failing.
 	var found *links.Record
 
-	if err := database.WithTransaction(ctx, s.db, func(q database.Tx) error {
+	if err := s.db.WithTransaction(ctx, func(q database.Tx) error {
 		// Cleared for each attempt. Every path below assigns it before it is
 		// read, except a read that fails, and a retried attempt whose read
 		// fails must not hand back the record an attempt before it found.
@@ -401,7 +401,7 @@ func (s *Store) RevokeForSubject(
 	// statement run on the Writer is outside what RetryOnConflict reaches, and
 	// this is the half of the deadlock with Resolve that InnoDB may choose to
 	// kill. See conflictAttempts.
-	if err := database.WithTransaction(ctx, s.db, func(tx database.Tx) error {
+	if err := s.db.WithTransaction(ctx, func(tx database.Tx) error {
 		var txErr error
 
 		revoked, txErr = s.q.RevokeSubjectLinks(ctx, tx, linksdb.RevokeSubjectLinksParams{

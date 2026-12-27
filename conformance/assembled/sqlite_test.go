@@ -6,6 +6,7 @@ import (
 
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/pointer"
 )
 
 // TestConformance_AssembledSQLite boots a service over SQLite.
@@ -27,6 +28,6 @@ func TestConformance_AssembledSQLite(t *testing.T) {
 		// SQLite has one writer. A pool wider than one is a pool of
 		// connections waiting on each other's locks, which is a SQLite
 		// deployment's configuration rather than this harness's workaround.
-		MaxOpenConns: 1,
+		MaxOpenConns: pointer.To(uint16(1)),
 	}, dialect.SQLite, confirmsWaitlists)
 }

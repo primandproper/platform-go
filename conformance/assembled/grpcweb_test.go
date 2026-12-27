@@ -23,7 +23,6 @@ import (
 	identityclient "github.com/primandproper/platform-go/v15/identity/grpc/client"
 	"github.com/primandproper/platform-go/v15/identity/identitypb"
 
-	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	"github.com/primandproper/primitives-go/v3/identifiers"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 
@@ -266,7 +265,7 @@ type grpcWebSubject struct {
 func registerWebPerson(t *testing.T, s grpcWebSubject, secret string) (reg *identity.Registration, username string) {
 	t.Helper()
 
-	hashed, err := argon2.NewArgon2Authenticator().HashPassword(t.Context(), secret)
+	hashed, err := newArgon2(t).HashPassword(t.Context(), secret)
 	must.NoError(t, err)
 
 	username = "web_" + identifiers.New()

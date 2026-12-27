@@ -11,7 +11,6 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	"github.com/primandproper/platform-go/v15/identity"
 
-	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/tenancy"
@@ -187,7 +186,7 @@ func TestRequestMagicLink_refusals(T *testing.T) {
 
 		e := newMagicLinkEnv(t)
 
-		svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"},
+		svc, err := signin.NewService(e.client, e.store, newArgon2(t), e.issuer, []string{"owner"},
 			signin.WithMagicLinkStore(e.magicLinks))
 		must.NoError(t, err)
 
@@ -535,7 +534,7 @@ func TestRedeemMagicLink_refusals(T *testing.T) {
 
 		e := newMagicLinkEnv(t)
 
-		svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"},
+		svc, err := signin.NewService(e.client, e.store, newArgon2(t), e.issuer, []string{"owner"},
 			signin.WithMagicLinkStore(e.magicLinks))
 		must.NoError(t, err)
 
@@ -610,7 +609,7 @@ func TestMagicLinkOptions_nilIsIgnored(t *testing.T) {
 
 	e := newMagicLinkEnv(t)
 
-	svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"},
+	svc, err := signin.NewService(e.client, e.store, newArgon2(t), e.issuer, []string{"owner"},
 		signin.WithMagicLinkStore(nil),
 		signin.WithMagicLinkMailer(nil),
 		signin.WithMagicLinkTTL(0),

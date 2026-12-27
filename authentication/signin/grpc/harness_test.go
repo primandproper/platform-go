@@ -83,6 +83,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // testPrincipal is the consumer's half of the principal seam, as small as the
 // interface allows.
@@ -287,7 +288,7 @@ func buildHarness(
 	store, err := identity.NewSQLStore(db, identity.WithTablePrefix(prefix))
 	must.NoError(t, err)
 
-	authenticator := argon2.NewArgon2Authenticator()
+	authenticator := newArgon2(t)
 
 	identitySvc, err := identity.NewService(db, store)
 	must.NoError(t, err)
@@ -353,7 +354,7 @@ func buildHarness(
 	// details, and the client's decoding one is what takes it out again. Without
 	// both, every errors.Is below would fail against a *status.Error.
 	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(
-		grpcerrors.UnaryErrorEncodingInterceptor(),
+		grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail()),
 		authenticate,
 	))
 	srv.RegisterOn(grpcServer)
@@ -392,7 +393,7 @@ func buildHarness(
 }
 
 // register creates the user every test signs in as.
-func (h *harness) register(t *testing.T, authenticator *argon2.Argon2Authenticator) {
+func (h *harness) register(t *testing.T, authenticator *argon2.Authenticator) {
 	t.Helper()
 
 	hashed, err := authenticator.HashPassword(t.Context(), h.password)

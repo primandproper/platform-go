@@ -144,7 +144,7 @@ func (n *EmailNotifier) Notify(ctx context.Context, notification *Notification) 
 
 	subject, htmlBody := n.renderer(notification, *to)
 
-	return n.emailer.SendEmail(ctx, &email.OutboundEmailMessage{
+	_, err = n.emailer.SendEmail(ctx, &email.OutboundEmailMessage{
 		ToAddress:   to.Address,
 		ToName:      to.Name,
 		FromAddress: n.from.Address,
@@ -152,6 +152,8 @@ func (n *EmailNotifier) Notify(ctx context.Context, notification *Notification) 
 		Subject:     subject,
 		HTMLContent: htmlBody,
 	})
+
+	return err
 }
 
 // renderDefaultMessage builds the fallback notification.

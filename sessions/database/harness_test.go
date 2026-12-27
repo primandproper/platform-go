@@ -48,6 +48,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Seco
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // fakeClock is a Clock whose time only moves when a test moves it.
 type fakeClock struct {

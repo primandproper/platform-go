@@ -248,7 +248,7 @@ which includes a suspension no processor reports.
 
 The webhook endpoint a provider reports to is no longer on that list.
 [github.com/primandproper/platform-go/v15/billing/http] verifies a delivery
-through a capitalism.PaymentManager, reconciles it on a transaction, and answers
+through a capitalism.WebhookHandler, reconciles it on a transaction, and answers
 with the status code the provider acts on: 400 only for a delivery that failed
 verification or could not be parsed, 200 for one reconciled or redelivered, and
 500 for everything else, so a database that blinked is retried rather than

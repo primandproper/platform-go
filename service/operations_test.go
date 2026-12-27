@@ -131,8 +131,8 @@ func TestOperationsRunner_Close(T *testing.T) {
 		loop := newBlockingLoop(0)
 		runner := newLoopRunner("worker", loop.run)
 
-		// Service.Run shuts down what it has not started yet — a profiler that
-		// will not start is the path — and a runner that waits there spends the
+		// Service.Run shuts down what it has not started yet — observability
+		// that will not build is the path — and a runner that waits there spends the
 		// whole shutdown budget on a goroutine that does not exist, then
 		// reports a drain that never happened.
 		ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)

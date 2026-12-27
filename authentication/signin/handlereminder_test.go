@@ -9,7 +9,6 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	"github.com/primandproper/platform-go/v15/identity"
 
-	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 
@@ -209,7 +208,7 @@ func TestRequestHandleReminder_refusals(T *testing.T) {
 
 		e := newEnv(t)
 
-		svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"},
+		svc, err := signin.NewService(e.client, e.store, newArgon2(t), e.issuer, []string{"owner"},
 			signin.WithHandleReminderMailer(nil),
 			signin.WithHandleReminderFloor(-time.Second),
 		)

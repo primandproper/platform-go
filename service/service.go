@@ -276,8 +276,8 @@ func (s *Service) resolveInfrastructure(r *resolver) {
 // because everything below them can still report, flag, or notify while it
 // shuts down.
 func (s *Service) resolveClients(r *resolver) {
-	resolve(r, func(rep analytics.EventReporter) { s.addCloser("analytics reporter", rep.Close) })
-	resolve(r, func(m featureflags.FeatureFlagManager) { s.addCloser("feature flag manager", closeErr(m)) })
+	resolve(r, func(rep analytics.EventReporter) { s.addCloser("analytics reporter", rep.Shutdown) })
+	resolve(r, func(m featureflags.FeatureFlagManager) { s.addCloser("feature flag manager", m.Shutdown) })
 	resolve(r, func(n async.AsyncNotifier) { s.addCloser("async notifier", closeErr(n)) })
 }
 

@@ -10,7 +10,6 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	"github.com/primandproper/platform-go/v15/identity"
 
-	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
@@ -64,13 +63,13 @@ func TestNewService(T *testing.T) {
 
 		e := newEnv(t)
 
-		_, err := signin.NewService(e.client, nil, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"})
+		_, err := signin.NewService(e.client, nil, newArgon2(t), e.issuer, []string{"owner"})
 		test.ErrorIs(t, err, signin.ErrNilDirectory)
 
 		_, err = signin.NewService(e.client, e.store, nil, e.issuer, []string{"owner"})
 		test.ErrorIs(t, err, signin.ErrNilAuthenticator)
 
-		_, err = signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), nil, []string{"owner"})
+		_, err = signin.NewService(e.client, e.store, newArgon2(t), nil, []string{"owner"})
 		test.ErrorIs(t, err, signin.ErrNilTokenIssuer)
 	})
 
@@ -86,7 +85,7 @@ func TestNewService(T *testing.T) {
 			"empty":       {},
 			"a blank one": {"owner", ""},
 		} {
-			svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, roles)
+			svc, err := signin.NewService(e.client, e.store, newArgon2(t), e.issuer, roles)
 			test.Nil(t, svc, test.Sprintf("%s was accepted", name))
 			test.ErrorIs(t, err, signin.ErrNoDefaultOwnerRoles, test.Sprintf("%s", name))
 			test.ErrorIs(t, err, platformerrors.ErrEmptyInputParameter, test.Sprintf("%s", name))

@@ -48,6 +48,7 @@ func (c *testClientConfig) GetMaxOpenConns() int {
 	return 1
 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // stubClock is a manually advanced clock. The relay reads time at claim,
 // publish, and failure, so tests that assert on backoff need to control it

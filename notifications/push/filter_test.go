@@ -25,7 +25,7 @@ var errPreferenceUnavailable = platformerrors.New("the recipient's preference is
 // filterCall is one question the fan-out asked its filter.
 type filterCall struct {
 	Q         database.SQLQueryExecutor
-	Message   mobile.PushMessage
+	Message   *mobile.Message
 	Principal string
 	Scope     tenancy.Scope
 }
@@ -43,7 +43,7 @@ func (r *recordingFilter) filter(
 	q database.SQLQueryExecutor,
 	scope tenancy.Scope,
 	principal string,
-	msg mobile.PushMessage,
+	msg *mobile.Message,
 ) (bool, error) {
 	r.calls = append(r.calls, filterCall{Q: q, Scope: scope, Principal: principal, Message: msg})
 

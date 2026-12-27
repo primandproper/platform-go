@@ -65,15 +65,15 @@ func (*stubExecutor) QueryRowContext(context.Context, string, ...any) *sql.Row {
 // looks like from the caller's side.
 func transactingClient() *databasemock.ClientMock {
 	return &databasemock.ClientMock{
-		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error) error {
+		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 			return fn(database.NewTxForTesting(&stubExecutor{}))
 		},
 	}
 }
 
 // delivering is a manager whose every verification succeeds with this event.
-func delivering(event *capitalism.Event) *capitalismmock.PaymentManagerMock {
-	return &capitalismmock.PaymentManagerMock{
+func delivering(event *capitalism.Event) *capitalismmock.WebhookHandlerMock {
+	return &capitalismmock.WebhookHandlerMock{
 		HandleEventWebhookFunc: func(*nethttp.Request) (*capitalism.Event, error) { return event, nil },
 	}
 }
@@ -155,7 +155,7 @@ func newSyncer(t *testing.T, store billing.SubscriptionStore) *billingsync.Synce
 
 func newHandler(
 	t *testing.T,
-	manager capitalism.PaymentManager,
+	manager capitalism.WebhookHandler,
 	store billing.SubscriptionStore,
 	client database.Client,
 	opts ...Option,
@@ -228,7 +228,7 @@ func TestWebhookHandler_ServeHTTP(T *testing.T) {
 	T.Run("answers 400 to a delivery that fails verification", func(t *testing.T) {
 		t.Parallel()
 
-		manager := &capitalismmock.PaymentManagerMock{
+		manager := &capitalismmock.WebhookHandlerMock{
 			HandleEventWebhookFunc: func(*nethttp.Request) (*capitalism.Event, error) {
 				return nil, platformerrors.New("signature mismatch")
 			},
@@ -327,7 +327,7 @@ func TestWebhookHandler_ServeHTTP(T *testing.T) {
 		t.Parallel()
 
 		client := &databasemock.ClientMock{
-			WithTransactionFunc: func(context.Context, func(database.Tx) error) error {
+			WithTransactionFunc: func(context.Context, func(database.Tx) error, ...database.TxOption) error {
 				return platformerrors.New("connection reset")
 			},
 		}
@@ -370,7 +370,7 @@ func TestWebhookHandler_ServeHTTP(T *testing.T) {
 		var committed error
 
 		client := &databasemock.ClientMock{
-			WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error) error {
+			WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 				committed = fn(database.NewTxForTesting(&stubExecutor{}))
 
 				return committed

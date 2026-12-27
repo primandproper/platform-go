@@ -16,6 +16,7 @@ import (
 	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
 
 	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
 	"github.com/primandproper/primitives-go/v3/errors"
@@ -74,10 +75,10 @@ type stubRegistrar struct{ signin.Registrar }
 func everyBlock() *Config {
 	return &Config{
 		DefaultOwnerRoles: ownerRoles,
-		RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", SweepInterval: pointer.To(time.Duration(0))},
+		RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", SweepInterval: pointer.To(config.Duration(0))},
 		MagicLinks: &MagicLinksConfig{
 			TablePrefix:   "app",
-			SweepInterval: pointer.To(time.Duration(0)),
+			SweepInterval: pointer.To(config.Duration(0)),
 			RequestFloor:  time.Millisecond,
 		},
 		RecoveryCodes: RecoveryCodesConfig{TablePrefix: "app"},
@@ -115,12 +116,12 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 
 		cfg := &Config{
 			DefaultOwnerRoles: ownerRoles,
-			MagicLinks:        &MagicLinksConfig{TablePrefix: "app", SweepInterval: pointer.To(time.Duration(0))},
+			MagicLinks:        &MagicLinksConfig{TablePrefix: "app", SweepInterval: pointer.To(config.Duration(0))},
 		}
 		must.NoError(t, cfg.ValidateWithContext(t.Context()))
 
-		test.EqOp(t, DefaultSweepInterval, pointer.Dereference(cfg.RefreshTokens.SweepInterval))
-		test.EqOp(t, time.Duration(0), pointer.Dereference(cfg.MagicLinks.SweepInterval))
+		test.EqOp(t, DefaultSweepInterval, pointer.Dereference(cfg.RefreshTokens.SweepInterval).Duration())
+		test.EqOp(t, time.Duration(0), pointer.Dereference(cfg.MagicLinks.SweepInterval).Duration())
 	})
 
 	T.Run("refuses an unknown second factor policy", func(t *testing.T) {
@@ -160,7 +161,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		}).ValidateWithContext(t.Context()))
 		test.Error(t, (&Config{
 			DefaultOwnerRoles: ownerRoles,
-			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", SweepInterval: pointer.To(-time.Second)},
+			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", SweepInterval: pointer.To(config.Duration(-time.Second))},
 		}).ValidateWithContext(t.Context()))
 	})
 
@@ -206,7 +207,7 @@ func TestConfig_FromTheEnvironment(T *testing.T) {
 		cfg := parse(t, map[string]string{})
 		test.Nil(t, cfg.MagicLinks)
 		test.False(t, cfg.Registration.Disabled)
-		test.EqOp(t, DefaultSweepInterval, pointer.Dereference(cfg.RefreshTokens.SweepInterval))
+		test.EqOp(t, DefaultSweepInterval, pointer.Dereference(cfg.RefreshTokens.SweepInterval).Duration())
 	})
 
 	T.Run("the default owner roles are a list", func(t *testing.T) {
@@ -268,12 +269,12 @@ func TestConfig_ServerOptions(T *testing.T) {
 
 		cfg := &Config{
 			DefaultOwnerRoles: ownerRoles,
-			RefreshTokens:     RefreshTokensConfig{SweepInterval: pointer.To(time.Duration(0))},
+			RefreshTokens:     RefreshTokensConfig{SweepInterval: pointer.To(config.Duration(0))},
 			Registration:      registration,
 		}
 
 		svc, err := NewService(t.Context(), cfg, testDBClient(t), &identitymock.StoreMock{},
-			argon2.NewArgon2Authenticator(), stubIssuer{}, WithRegistrar(stubRegistrar{}))
+			newArgon2(t), stubIssuer{}, WithRegistrar(stubRegistrar{}))
 		must.NoError(t, err)
 
 		srv, err := signingrpc.NewServer(svc, nobody, cfg.ServerOptions()...)
@@ -313,13 +314,13 @@ func TestNewService(T *testing.T) {
 		t.Helper()
 
 		return NewService(t.Context(), cfg, testDBClient(t), &identitymock.StoreMock{},
-			argon2.NewArgon2Authenticator(), stubIssuer{}, append([]Option{WithRegistrar(stubRegistrar{})}, opts...)...)
+			newArgon2(t), stubIssuer{}, append([]Option{WithRegistrar(stubRegistrar{})}, opts...)...)
 	}
 
 	// noSweepers is the zero config with the refresh token sweeper off, so no
 	// test leaves a goroutine reading an unmigrated table.
 	noSweepers := func() *Config {
-		return &Config{DefaultOwnerRoles: ownerRoles, RefreshTokens: RefreshTokensConfig{SweepInterval: pointer.To(time.Duration(0))}}
+		return &Config{DefaultOwnerRoles: ownerRoles, RefreshTokens: RefreshTokensConfig{SweepInterval: pointer.To(config.Duration(0))}}
 	}
 
 	scope := tenancy.Of("tenant")
@@ -377,7 +378,7 @@ func TestNewService(T *testing.T) {
 		cfg.Registration.Disabled = true
 
 		svc, err := NewService(t.Context(), cfg, testDBClient(t), &identitymock.StoreMock{},
-			argon2.NewArgon2Authenticator(), stubIssuer{})
+			newArgon2(t), stubIssuer{})
 		must.NoError(t, err)
 
 		_, err = svc.Register(t.Context(), scope, &signin.Registration{User: &identity.User{}})
@@ -388,7 +389,7 @@ func TestNewService(T *testing.T) {
 		t.Parallel()
 
 		svc, err := NewService(t.Context(), noSweepers(), testDBClient(t), &identitymock.StoreMock{},
-			argon2.NewArgon2Authenticator(), stubIssuer{})
+			newArgon2(t), stubIssuer{})
 		must.Error(t, err)
 		test.Nil(t, svc)
 		test.StrContains(t, err.Error(), "registrar")
@@ -434,7 +435,7 @@ func TestNewService(T *testing.T) {
 		cfg := &Config{
 			DefaultOwnerRoles: ownerRoles,
 			TokenTTL:          time.Hour,
-			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", TTL: time.Minute, SweepInterval: pointer.To(time.Duration(0))},
+			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", TTL: time.Minute, SweepInterval: pointer.To(config.Duration(0))},
 		}
 
 		svc, err := build(t, cfg)
@@ -472,7 +473,7 @@ func TestNewService(T *testing.T) {
 		cfg := &Config{
 			DefaultOwnerRoles: ownerRoles,
 			TokenTTL:          time.Hour,
-			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", TTL: time.Minute, SweepInterval: pointer.To(time.Duration(0))},
+			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", TTL: time.Minute, SweepInterval: pointer.To(config.Duration(0))},
 		}
 
 		svc, err := build(t, cfg, WithServiceOptions(signin.WithTokenTTL(time.Second)))
@@ -505,4 +506,14 @@ func TestNewService_aFailedBuildLeavesNoSweeper(t *testing.T) {
 		test.ErrorIs(t, err, signin.ErrNilAuthenticator)
 		test.Nil(t, svc)
 	})
+}
+
+// newArgon2 is a password hasher at its default cost.
+func newArgon2(tb testing.TB) *argon2.Authenticator {
+	tb.Helper()
+
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	return hasher
 }

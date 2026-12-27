@@ -39,6 +39,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 func newMigratedClient(t *testing.T) database.Client {
 	t.Helper()
@@ -235,7 +236,7 @@ func TestNewInvalidationConsumer(T *testing.T) {
 		var subscribed string
 
 		provider := &messagequeuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(_ context.Context, topic string, _ messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(_ context.Context, topic string, _ messagequeue.Handler, _ ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				subscribed = topic
 
 				return &messagequeuemock.ConsumerMock{}, nil
@@ -259,7 +260,7 @@ func TestNewInvalidationConsumer(T *testing.T) {
 		var subscribed string
 
 		provider := &messagequeuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(_ context.Context, topic string, _ messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(_ context.Context, topic string, _ messagequeue.Handler, _ ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				subscribed = topic
 
 				return &messagequeuemock.ConsumerMock{}, nil
@@ -294,7 +295,7 @@ func TestNewInvalidationConsumer(T *testing.T) {
 
 		sentinel := errors.New("bus is down")
 		provider := &messagequeuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(context.Context, string, messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(context.Context, string, messagequeue.Handler, ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				return nil, sentinel
 			},
 		}

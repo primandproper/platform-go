@@ -33,6 +33,7 @@ import (
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/pointer"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
@@ -149,7 +150,7 @@ func recordingConfig(t *testing.T, boot recordingBoot) (cfg *service.Config, pre
 			Provider:        databasecfg.ProviderSQLite,
 			ReadConnection:  databasecfg.ConnectionDetails{Database: path},
 			WriteConnection: databasecfg.ConnectionDetails{Database: path},
-			MaxOpenConns:    1,
+			MaxOpenConns:    pointer.To(uint16(1)),
 		},
 		Audit:     &auditcfg.Config{Dialect: dialect.SQLite, TablePrefix: prefix},
 		Waitlists: &waitlistscfg.Config{TablePrefix: prefix},

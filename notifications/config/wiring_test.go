@@ -76,7 +76,7 @@ func apnsConfig(t *testing.T) *apns.Config {
 	path := filepath.Join(t.TempDir(), "AuthKey.p8")
 	must.NoError(t, os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyBytes}), 0o600))
 
-	return &apns.Config{AuthKeyPath: path, KeyID: "K1", TeamID: "T1", BundleID: "com.example.app"}
+	return &apns.Config{AuthKeyPath: path, KeyID: "K1", TeamID: "T1", BundleID: "com.example.app", Environment: apns.EnvironmentSandbox}
 }
 
 func TestBothHalvesCloseTheFeedbackLoop(t *testing.T) {

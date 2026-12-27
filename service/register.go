@@ -34,6 +34,7 @@ import (
 
 	analyticscfg "github.com/primandproper/primitives-go/v3/analytics/config"
 	oauth2servercfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
 	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
 	webauthncfg "github.com/primandproper/primitives-go/v3/authentication/webauthn/config"
 	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
@@ -287,6 +288,7 @@ func registerPlatformServices(i do.Injector, cfg *Config) {
 	if cfg.Capitalism != nil {
 		do.ProvideValue(i, cfg.Capitalism)
 		capitalismcfg.RegisterPaymentManager(i)
+		capitalismcfg.RegisterWebhookHandler(i)
 		capitalismcfg.RegisterUsageReporter(i)
 	}
 
@@ -551,6 +553,13 @@ func registerPlatformServices(i do.Injector, cfg *Config) {
 	if cfg.Tokens != nil {
 		do.ProvideValue(i, cfg.Tokens)
 		tokenscfg.RegisterTokenIssuer(i)
+
+		// The primitive registers the minting and the checking halves under one
+		// key, tokens.IssuerVerifier. Sign-in only mints and asks for that half,
+		// so it is registered here under the narrower name.
+		do.Provide(i, func(i do.Injector) (tokens.Issuer, error) {
+			return do.Invoke[tokens.IssuerVerifier](i)
+		})
 	}
 
 	// The service, which is built with the refresh token and recovery code

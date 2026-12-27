@@ -12,6 +12,7 @@ import (
 	"github.com/primandproper/platform-go/v15/identity"
 
 	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
@@ -90,7 +91,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		must.NotNil(t, cfg.RequestFloor)
 		test.EqOp(t, passwordreset.DefaultRequestFloor, *cfg.RequestFloor)
 		must.NotNil(t, cfg.SweepInterval)
-		test.EqOp(t, DefaultSweepInterval, *cfg.SweepInterval)
+		test.EqOp(t, DefaultSweepInterval, cfg.SweepInterval.Duration())
 	})
 
 	T.Run("leaves what was set, zero pointers included", func(t *testing.T) {
@@ -103,14 +104,14 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 			TablePrefix:   "app",
 			TokenLifetime: 15 * time.Minute,
 			RequestFloor:  pointer.To(time.Duration(0)),
-			SweepInterval: pointer.To(time.Duration(0)),
+			SweepInterval: pointer.To(config.Duration(0)),
 		}
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, "app", cfg.TablePrefix)
 		test.EqOp(t, 15*time.Minute, cfg.TokenLifetime)
 		test.EqOp(t, time.Duration(0), *cfg.RequestFloor)
-		test.EqOp(t, time.Duration(0), *cfg.SweepInterval)
+		test.EqOp(t, time.Duration(0), cfg.SweepInterval.Duration())
 	})
 }
 
@@ -125,7 +126,7 @@ func TestConfig_Validate(T *testing.T) {
 			TablePrefix:   "app",
 			TokenLifetime: time.Minute,
 			RequestFloor:  pointer.To(time.Second),
-			SweepInterval: pointer.To(time.Minute),
+			SweepInterval: pointer.To(config.Duration(time.Minute)),
 		}).ValidateWithContext(t.Context()))
 	})
 
@@ -153,7 +154,7 @@ func TestConfig_Validate(T *testing.T) {
 	T.Run("refuses a negative sweep interval", func(t *testing.T) {
 		t.Parallel()
 
-		must.Error(t, (&Config{SweepInterval: pointer.To(-time.Second)}).ValidateWithContext(t.Context()))
+		must.Error(t, (&Config{SweepInterval: pointer.To(config.Duration(-time.Second))}).ValidateWithContext(t.Context()))
 	})
 }
 
@@ -206,7 +207,7 @@ func TestNewStore(T *testing.T) {
 	T.Run("builds with the sweeper off", func(t *testing.T) {
 		t.Parallel()
 
-		store, err := NewStore(t.Context(), &Config{SweepInterval: pointer.To(time.Duration(0))},
+		store, err := NewStore(t.Context(), &Config{SweepInterval: pointer.To(config.Duration(0))},
 			newClient(dialect.MySQL))
 		must.NoError(t, err)
 		must.NotNil(t, store)
@@ -271,7 +272,7 @@ func TestNewService(T *testing.T) {
 		mailer := &recordingMailer{}
 		svc, err := NewService(t.Context(),
 			&Config{TokenLifetime: 7 * time.Minute, RequestFloor: pointer.To(time.Duration(0))},
-			testDBClient(t), issuing(&ttls), knownDirectory{}, argon2.NewArgon2Authenticator(), mailer)
+			testDBClient(t), issuing(&ttls), knownDirectory{}, newArgon2(t), mailer)
 		must.NoError(t, err)
 
 		must.NoError(t, svc.Request(t.Context(), tenancy.Global(), testEmailAddress))
@@ -286,7 +287,7 @@ func TestNewService(T *testing.T) {
 
 		svc, err := NewService(t.Context(),
 			&Config{TokenLifetime: 7 * time.Minute, RequestFloor: pointer.To(time.Duration(0))},
-			testDBClient(t), issuing(&ttls), knownDirectory{}, argon2.NewArgon2Authenticator(), &recordingMailer{},
+			testDBClient(t), issuing(&ttls), knownDirectory{}, newArgon2(t), &recordingMailer{},
 			WithServiceOptions(passwordreset.WithTokenLifetime(3*time.Minute)))
 		must.NoError(t, err)
 
@@ -298,7 +299,7 @@ func TestNewService(T *testing.T) {
 		t.Parallel()
 
 		svc, err := NewService(t.Context(), nil, testDBClient(t), &passwordresetmock.StoreMock{},
-			knownDirectory{}, argon2.NewArgon2Authenticator(), &recordingMailer{})
+			knownDirectory{}, newArgon2(t), &recordingMailer{})
 		test.ErrorIs(t, err, errors.ErrNilInputParameter)
 		test.Nil(t, svc)
 	})
@@ -307,7 +308,7 @@ func TestNewService(T *testing.T) {
 		t.Parallel()
 
 		svc, err := NewService(t.Context(), &Config{TokenLifetime: -time.Minute}, testDBClient(t),
-			&passwordresetmock.StoreMock{}, knownDirectory{}, argon2.NewArgon2Authenticator(), &recordingMailer{})
+			&passwordresetmock.StoreMock{}, knownDirectory{}, newArgon2(t), &recordingMailer{})
 		test.Error(t, err)
 		test.Nil(t, svc)
 	})
@@ -317,7 +318,7 @@ func TestNewService(T *testing.T) {
 
 		// The leaf's refusal, reached through this constructor unchanged.
 		svc, err := NewService(t.Context(), &Config{}, testDBClient(t), &passwordresetmock.StoreMock{},
-			knownDirectory{}, argon2.NewArgon2Authenticator(), nil)
+			knownDirectory{}, newArgon2(t), nil)
 		test.ErrorIs(t, err, passwordreset.ErrNilMailer)
 		test.Nil(t, svc)
 	})
@@ -330,4 +331,14 @@ func TestNewService(T *testing.T) {
 		test.ErrorIs(t, err, passwordreset.ErrNilAuthenticator)
 		test.Nil(t, svc)
 	})
+}
+
+// newArgon2 is a password hasher at its default cost.
+func newArgon2(tb testing.TB) *argon2.Authenticator {
+	tb.Helper()
+
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	return hasher
 }

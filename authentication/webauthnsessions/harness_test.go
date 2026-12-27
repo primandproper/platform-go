@@ -55,6 +55,7 @@ func (c *testClientConfig) GetMaxOpenConns() int {
 }
 
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // fakeClock is a Clock whose reading only moves when a test moves it, ticking
 // on whatever the ambient time package provides.
@@ -208,6 +209,7 @@ func (l *recordingLogger) count(message string) int {
 func testSession(challenge string) *webauthn.SessionData {
 	return &webauthn.SessionData{
 		Challenge:            challenge,
+		Ceremony:             webauthn.CeremonyLogin,
 		RelyingPartyID:       "example.com",
 		UserID:               []byte("user-handle"),
 		AllowedCredentialIDs: [][]byte{[]byte("credential-one")},

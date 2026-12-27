@@ -23,6 +23,7 @@ import (
 	"github.com/primandproper/primitives-go/v3/jobs"
 	"github.com/primandproper/primitives-go/v3/messagequeue"
 	messagequeuemock "github.com/primandproper/primitives-go/v3/messagequeue/mock"
+	"github.com/primandproper/primitives-go/v3/notifications/async"
 	asyncnoop "github.com/primandproper/primitives-go/v3/notifications/async/noop"
 	"github.com/primandproper/primitives-go/v3/ratelimiting"
 	"github.com/primandproper/primitives-go/v3/secrets"
@@ -46,8 +47,13 @@ func (fakeSecretSource) Close() error                                      { ret
 
 type fakeRateLimiter struct{}
 
-func (fakeRateLimiter) Allow(context.Context, string) (bool, error) { return true, nil }
-func (fakeRateLimiter) Close() error                                { return nil }
+func (fakeRateLimiter) Allow(
+	context.Context, string, ...ratelimiting.AllowOption,
+) (ratelimiting.Decision, error) {
+	return ratelimiting.Decision{Allowed: true}, nil
+}
+
+func (fakeRateLimiter) Close() error { return nil }
 
 func TestNew_ordering(T *testing.T) {
 	T.Parallel()
@@ -60,8 +66,7 @@ func TestNew_ordering(T *testing.T) {
 		// test is where each component lands on the way up and therefore on the
 		// way down — not that its package can build one. The loops are
 		// zero-valued for the same reason: nothing invokes them.
-		notifier, err := asyncnoop.NewAsyncNotifier()
-		must.NoError(t, err)
+		notifier := asyncnoop.NewAsyncNotifier()
 
 		i := do.New()
 		do.ProvideValue[context.Context](i, t.Context())
@@ -76,7 +81,7 @@ func TestNew_ordering(T *testing.T) {
 		do.ProvideValue[ratelimiting.RateLimiter](i, fakeRateLimiter{})
 		do.ProvideValue[analytics.EventReporter](i, &analyticsmock.EventReporterMock{})
 		do.ProvideValue[featureflags.FeatureFlagManager](i, &featureflagsmock.FeatureFlagManagerMock{})
-		do.ProvideValue(i, notifier)
+		do.ProvideValue[async.AsyncNotifier](i, notifier)
 
 		do.ProvideValue(i, &outbox.Relay{})
 		do.ProvideValue(i, &jobs.Pool{})

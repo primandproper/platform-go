@@ -113,7 +113,7 @@ func TestNewInvalidationHandler(T *testing.T) {
 
 		handler, err := NewInvalidationHandler(invalidator, WithInvalidationMetricsProvider(meter))
 		must.NoError(t, err)
-		must.NoError(t, handler(t.Context(), encoded))
+		must.NoError(t, handler(t.Context(), messagequeue.Message{Body: encoded}))
 
 		test.SliceLen(t, 1, invalidator.seen())
 		test.EqOp(t, testSubject, invalidator.seen()[0])
@@ -133,7 +133,7 @@ func TestNewInvalidationHandler(T *testing.T) {
 		handler, err := NewInvalidationHandler(invalidator, WithInvalidationMetricsProvider(meter))
 		must.NoError(t, err)
 
-		test.Error(t, handler(t.Context(), []byte("{")))
+		test.Error(t, handler(t.Context(), messagequeue.Message{Body: []byte("{")}))
 		test.SliceEmpty(t, invalidator.seen())
 
 		// Counted rather than only returned. A rolling deploy that changes the
@@ -152,7 +152,7 @@ func TestNewInvalidationHandler(T *testing.T) {
 		handler, err := NewInvalidationHandler(invalidator, WithInvalidationMetricsProvider(meter))
 		must.NoError(t, err)
 
-		test.ErrorIs(t, handler(t.Context(), []byte(`{"type":"user"}`)), ErrEmptySubjectID)
+		test.ErrorIs(t, handler(t.Context(), messagequeue.Message{Body: []byte(`{"type":"user"}`)}), ErrEmptySubjectID)
 		test.SliceEmpty(t, invalidator.seen())
 		test.EqOp(t, int64(1), meter.count(serviceName+"_invalidations_rejected"))
 	})

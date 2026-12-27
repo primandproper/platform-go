@@ -2,7 +2,6 @@ package http_test
 
 import (
 	"context"
-	"encoding/base64"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -13,7 +12,10 @@ import (
 	sessionshttp "github.com/primandproper/platform-go/v15/sessions/http"
 
 	"github.com/primandproper/primitives-go/v3/cache/memory"
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cookies"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
 )
 
 // Principal is what a session carries.
@@ -39,11 +41,17 @@ func newManager() *sessionshttp.Manager[Principal] {
 		panic(err)
 	}
 
-	cookieManager, err := cookies.NewCookieManager(&cookies.Config{
-		Base64EncodedHashKey:  base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef")),
-		Base64EncodedBlockKey: base64.StdEncoding.EncodeToString([]byte("fedcba9876543210fedcba9876543210")),
-		Lifetime:              24 * time.Hour,
-	})
+	cipher, err := aes.NewCipher([]byte("0123456789abcdef0123456789abcdef"))
+	if err != nil {
+		panic(err)
+	}
+
+	ring, err := encryption.NewKeyring("k1", []encryption.RingKey{{ID: "k1", Cipher: cipher}})
+	if err != nil {
+		panic(err)
+	}
+
+	cookieManager, err := cookies.NewManager(&cookies.Config{Lifetime: config.Duration(24 * time.Hour)}, ring)
 	if err != nil {
 		panic(err)
 	}

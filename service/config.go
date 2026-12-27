@@ -16,6 +16,7 @@ import (
 	dataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
 	entitlementscfg "github.com/primandproper/platform-go/v15/entitlements/config"
 	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
+	"github.com/primandproper/platform-go/v15/internal/subdefaults"
 	issuereportscfg "github.com/primandproper/platform-go/v15/issuereports/config"
 	linkscfg "github.com/primandproper/platform-go/v15/links/config"
 	mediaregistrycfg "github.com/primandproper/platform-go/v15/mediaregistry/config"
@@ -258,7 +259,7 @@ func (cfg *Config) ValidateWithContext(ctx context.Context) error {
 		return err
 	}
 
-	if err := cfgnorm.EnsureSubDefaults(cfg); err != nil {
+	if err := subdefaults.Ensure(cfg); err != nil {
 		return err
 	}
 

@@ -143,20 +143,11 @@ func (s *fakeServer) Router() *routing.Router { return nil }
 
 var _ httpserver.Server = (*fakeServer)(nil)
 
-// fakeProfiler is the one pillar with a start of its own, which makes it the
-// cheapest way to drive both ends of the sequence: the failure Run reports
-// before anything is serving, and the failure Pillars.Shutdown reports after
-// everything has stopped.
+// fakeProfiler is the cheapest way to drive the end of the sequence: the failure
+// Pillars.Shutdown reports after everything has stopped.
 type fakeProfiler struct {
-	startErr    error
 	shutdownErr error
 	journal     *journal
-}
-
-func (p *fakeProfiler) Start(context.Context) error {
-	p.journal.record("start:profiler")
-
-	return p.startErr
 }
 
 func (p *fakeProfiler) Shutdown(context.Context) error {
@@ -430,30 +421,21 @@ func TestService_Run(T *testing.T) {
 		test.SliceContains(t, j.all(), "close:database")
 	})
 
-	T.Run("a profiler that will not start stops the service before it serves", func(t *testing.T) {
+	T.Run("a profiler that cannot be built stops the service from being built", func(t *testing.T) {
 		t.Parallel()
 
-		// The profiler starts first, so its failure is the one startup failure
-		// Run can hit after New succeeded — and it still has to take down
-		// everything New built rather than leaking it.
+		// A profiler runs from its constructor, so one that will not start is a
+		// set of pillars that will not build, and New is where that surfaces.
 		j := &journal{}
+		i := lifecycleInjector(t, j, newFakeServer(j, "http"))
 
-		profiler := &fakeProfiler{journal: j, startErr: platformerrors.New("profiling")}
+		errStart := platformerrors.New("profiling")
+		do.Provide(i, func(do.Injector) (*observability.Pillars, error) { return nil, errStart })
 
-		srv := newFakeServer(j, "http")
-		i := lifecycleInjector(t, j, srv)
-		do.ProvideValue(i, &observability.Pillars{Profiler: profiler})
-
-		svc, err := New(i)
-		must.NoError(t, err)
-
-		err = svc.Run(t.Context())
+		_, err := New(i)
 		must.Error(t, err)
-		test.ErrorIs(t, err, profiler.startErr)
-
-		events := j.all()
-		test.SliceNotContains(t, events, "serve:http")
-		test.SliceContains(t, events, "close:database")
+		test.ErrorIs(t, err, errStart)
+		test.SliceNotContains(t, j.all(), "serve:http")
 	})
 
 	T.Run("runs the final flush after the loops and before the clients", func(t *testing.T) {

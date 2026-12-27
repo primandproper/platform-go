@@ -111,7 +111,7 @@ func NewService(
 			refreshtokens.WithLogger(options.logger),
 			refreshtokens.WithTracerProvider(options.tracerProvider),
 			refreshtokens.WithMetricsProvider(options.metricsProvider),
-			refreshtokens.WithSweeper(sweepCtx, pointer.Dereference(cfg.RefreshTokens.SweepInterval)),
+			refreshtokens.WithSweeper(sweepCtx, pointer.Dereference(cfg.RefreshTokens.SweepInterval).Duration()),
 		}, options.refreshTokens...)...)
 	if err != nil {
 		return nil, errors.Wrap(err, "building the refresh token store")
@@ -133,7 +133,7 @@ func NewService(
 				magiclinks.WithLogger(options.logger),
 				magiclinks.WithTracerProvider(options.tracerProvider),
 				magiclinks.WithMetricsProvider(options.metricsProvider),
-				magiclinks.WithSweeper(sweepCtx, pointer.Dereference(block.SweepInterval)),
+				magiclinks.WithSweeper(sweepCtx, pointer.Dereference(block.SweepInterval).Duration()),
 			}, options.magicLinks...)...)
 		if storeErr != nil {
 			return nil, errors.Wrap(storeErr, "building the sign-in link store")

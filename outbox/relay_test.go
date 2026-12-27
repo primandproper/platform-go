@@ -9,6 +9,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/outbox/internal/outboxdb"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
@@ -111,8 +112,8 @@ func buildTestRelay(
 		ClaimMode: ClaimLease,
 		Backoff: retrycfg.Config{
 			MaxAttempts:  3,
-			InitialDelay: time.Second,
-			MaxDelay:     time.Minute,
+			InitialDelay: config.Duration(time.Second),
+			MaxDelay:     config.Duration(time.Minute),
 			Multiplier:   2,
 		},
 	}

@@ -69,7 +69,7 @@ func enabledFlags(enabled ...string) featureflags.FeatureFlagManager {
 
 			return ok, nil
 		},
-		CloseFunc: func() error { return nil },
+		ShutdownFunc: func(context.Context) error { return nil },
 	}
 }
 

@@ -12,6 +12,7 @@ import (
 	linksdatabase "github.com/primandproper/platform-go/v15/links/database"
 	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
 
+	"github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 )
@@ -35,7 +36,7 @@ const (
 // the loop mints, pointing at a host that routes nowhere, and no sweeper, since
 // nothing in a run outlives a link's lifetime.
 func waitlistLinksConfig(prefix string) *linkscfg.Config {
-	noSweeper := time.Duration(0)
+	noSweeper := config.Duration(0)
 
 	return &linkscfg.Config{
 		Actions: map[links.Action]links.ActionPolicy{

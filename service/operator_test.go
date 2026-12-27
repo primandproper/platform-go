@@ -54,7 +54,7 @@ func (l *operatorLog) recorded() []*audit.Entry {
 func transactingClient() *databasemock.ClientMock {
 	return &databasemock.ClientMock{
 		ReaderFunc: func() database.SQLQueryExecutor { return &databasemock.SQLQueryExecutorMock{} },
-		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error) error {
+		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 			return fn(nil)
 		},
 	}
