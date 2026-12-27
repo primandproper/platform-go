@@ -6,8 +6,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/comments"
 
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // thingType is the one comment target type the application declares.

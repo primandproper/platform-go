@@ -7,14 +7,14 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	oauth2servercfg "github.com/primandproper/primitives-go/v2/authentication/oauth2server/config"
-	oauth2memory "github.com/primandproper/primitives-go/v2/authentication/oauth2server/memory"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/observability"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	oauth2servercfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"
+	oauth2memory "github.com/primandproper/primitives-go/v3/authentication/oauth2server/memory"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/observability"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

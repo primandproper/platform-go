@@ -10,9 +10,9 @@ import (
 	settingsclient "github.com/primandproper/platform-go/v15/settings/grpc/client"
 	"github.com/primandproper/platform-go/v15/settings/settingspb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/idempotency"
-	idempotencygrpc "github.com/primandproper/primitives-go/v2/idempotency/grpc"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/idempotency"
+	idempotencygrpc "github.com/primandproper/primitives-go/v3/idempotency/grpc"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

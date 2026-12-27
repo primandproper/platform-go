@@ -2,7 +2,7 @@
 Package grpc serves the sign-in service over gRPC.
 
 It is imported as signingrpc, and it serves
-[github.com/primandproper/primitives-go/v2/authentication/signin.Service]: a
+[github.com/primandproper/primitives-go/v3/authentication/signin.Service]: a
 registration and the two that finish one, the two password doors and the
 passwordless pair, the exchange that keeps a login alive, the two ways out and
 the listing of logins between them with its one way to end one, two reads and
@@ -37,7 +37,7 @@ out is holding the credential that names the login rather than a live token.
 So the scope — whose directory this is — comes off a [ScopeResolver] the
 consumer supplies, which reads it from the connection: a host header, a piece of
 metadata, a subdomain, or nothing at all. The default resolves
-[github.com/primandproper/primitives-go/v2/tenancy.Global], which is exactly what
+[github.com/primandproper/primitives-go/v3/tenancy.Global], which is exactly what
 a single-tenant deployment wants and is a directory with no users in it for a
 multi-tenant one that forgot — a sign-in that refuses everybody rather than one
 that signs them into somebody else's tenant.

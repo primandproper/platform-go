@@ -13,11 +13,11 @@ import (
 	"github.com/primandproper/platform-go/v15/identity/identitypb"
 	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"

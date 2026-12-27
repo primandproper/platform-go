@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/circuitbreaking"
-	cbnoop "github.com/primandproper/primitives-go/v2/circuitbreaking/noop"
-	"github.com/primandproper/primitives-go/v2/cryptography/requestsigning"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/retry"
+	"github.com/primandproper/primitives-go/v3/circuitbreaking"
+	cbnoop "github.com/primandproper/primitives-go/v3/circuitbreaking/noop"
+	"github.com/primandproper/primitives-go/v3/cryptography/requestsigning"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/retry"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

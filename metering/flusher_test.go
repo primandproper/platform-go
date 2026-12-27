@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	capitalismnoop "github.com/primandproper/primitives-go/v2/capitalism/noop"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	capitalismnoop "github.com/primandproper/primitives-go/v3/capitalism/noop"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

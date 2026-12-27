@@ -6,10 +6,10 @@ import (
 
 	"github.com/primandproper/platform-go/v15/internal/archivegate"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

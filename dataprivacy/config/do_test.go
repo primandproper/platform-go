@@ -15,12 +15,12 @@ import (
 	"github.com/primandproper/platform-go/v15/webhooks"
 	webhooksmock "github.com/primandproper/platform-go/v15/webhooks/mock"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/uploads"
-	uploadsnoop "github.com/primandproper/primitives-go/v2/uploads/noop"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/uploads"
+	uploadsnoop "github.com/primandproper/primitives-go/v3/uploads/noop"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"

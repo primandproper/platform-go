@@ -8,10 +8,10 @@ import (
 	settingsgrpc "github.com/primandproper/platform-go/v15/settings/grpc"
 	"github.com/primandproper/platform-go/v15/settings/settingspb"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

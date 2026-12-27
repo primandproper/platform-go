@@ -5,9 +5,9 @@ import (
 
 	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // NewAnnotator answers what was recorded about the devices behind a person's

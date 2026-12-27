@@ -9,8 +9,8 @@ import (
 	"github.com/primandproper/platform-go/v15/audit/auditpb"
 	auditgrpc "github.com/primandproper/platform-go/v15/audit/grpc"
 
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

@@ -6,9 +6,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/dataprivacy"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // precede composes a consumer's BeforeErase with the domain's own eraser, in

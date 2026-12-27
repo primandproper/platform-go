@@ -15,9 +15,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/outbox"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	messagequeuecfg "github.com/primandproper/primitives-go/v2/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	messagequeuecfg "github.com/primandproper/primitives-go/v3/messagequeue/config"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

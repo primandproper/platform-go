@@ -9,12 +9,12 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/grants/migrations"
 
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption"
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption/aes"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 )

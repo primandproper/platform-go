@@ -13,8 +13,8 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/oauth2clientspb"
 	"github.com/primandproper/platform-go/v15/conformance"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/identifiers"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/identifiers"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

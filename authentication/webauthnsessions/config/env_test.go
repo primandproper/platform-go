@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	cachecfg "github.com/primandproper/primitives-go/v2/cache/config"
+	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
 
 	"github.com/caarlos0/env/v11"
 	"github.com/shoenig/test"

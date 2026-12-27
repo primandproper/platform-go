@@ -3,10 +3,10 @@ package waitlists
 import (
 	"testing"
 
-	"github.com/primandproper/primitives-go/v2/cryptography/hashing"
-	"github.com/primandproper/primitives-go/v2/cryptography/hashing/sha512"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/cryptography/hashing"
+	"github.com/primandproper/primitives-go/v3/cryptography/hashing/sha512"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

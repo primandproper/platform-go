@@ -42,7 +42,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/workqueue"
 
-	"github.com/primandproper/primitives-go/v2/database"
+	"github.com/primandproper/primitives-go/v3/database"
 )
 
 // NewQueue builds a Queue from configuration.

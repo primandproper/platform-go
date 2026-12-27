@@ -8,7 +8,7 @@ import (
 	"github.com/primandproper/platform-go/v15/identity"
 	recordingcfg "github.com/primandproper/platform-go/v15/recording/config"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // ErrNoShippedScopeResolvers indicates [AuditScopeResolvers] asked of a filing

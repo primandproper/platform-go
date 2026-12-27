@@ -9,8 +9,8 @@ import (
 	"github.com/primandproper/platform-go/v15/sessions"
 	sessionscache "github.com/primandproper/platform-go/v15/sessions/cache"
 
-	"github.com/primandproper/primitives-go/v2/cache/memory"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/cache/memory"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Principal is what a session carries: whatever the application needs to know

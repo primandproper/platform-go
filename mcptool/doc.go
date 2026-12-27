@@ -76,4 +76,4 @@
 // cross-tenant read hiding behind an argument.
 package mcptool
 
-//go:generate go run ./mcpdocs -pkg mcptool -out fielddocs_gen.go github.com/primandproper/primitives-go/v2/filtering.QueryFilteredResult github.com/primandproper/primitives-go/v2/filtering.Pagination
+//go:generate go run ./mcpdocs -pkg mcptool -out fielddocs_gen.go github.com/primandproper/primitives-go/v3/filtering.QueryFilteredResult github.com/primandproper/primitives-go/v3/filtering.Pagination

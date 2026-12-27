@@ -5,7 +5,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/passwordreset/passwordresetpb"
 
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/types/known/timestamppb"

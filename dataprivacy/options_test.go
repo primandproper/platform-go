@@ -8,11 +8,11 @@ import (
 	"github.com/primandproper/platform-go/v15/audit"
 	auditmock "github.com/primandproper/platform-go/v15/audit/mock"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/compression"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/compression"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

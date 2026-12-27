@@ -12,10 +12,10 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	oauth2servercfg "github.com/primandproper/primitives-go/v2/authentication/oauth2server/config"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	oauth2servercfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

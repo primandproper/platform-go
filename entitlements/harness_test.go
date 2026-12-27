@@ -10,12 +10,12 @@ import (
 	"github.com/primandproper/platform-go/v15/metering"
 	meteringmock "github.com/primandproper/platform-go/v15/metering/mock"
 
-	"github.com/primandproper/primitives-go/v2/cache"
-	"github.com/primandproper/primitives-go/v2/cache/memory"
-	"github.com/primandproper/primitives-go/v2/featureflags"
-	featureflagsmock "github.com/primandproper/primitives-go/v2/featureflags/mock"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/cache"
+	"github.com/primandproper/primitives-go/v3/cache/memory"
+	"github.com/primandproper/primitives-go/v3/featureflags"
+	featureflagsmock "github.com/primandproper/primitives-go/v3/featureflags/mock"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 )

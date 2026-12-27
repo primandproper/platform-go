@@ -5,9 +5,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Hooks are a sign-in service's hooks with the device recorded beside every

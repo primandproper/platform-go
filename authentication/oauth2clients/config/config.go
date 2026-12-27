@@ -33,8 +33,8 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
 	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

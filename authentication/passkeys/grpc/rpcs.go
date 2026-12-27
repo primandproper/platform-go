@@ -9,8 +9,8 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/database"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 
 	"github.com/go-webauthn/webauthn/protocol"
 	"google.golang.org/grpc/codes"

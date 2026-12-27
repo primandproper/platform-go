@@ -294,7 +294,7 @@ that package, which states the disclosure it makes, which is none.
 
 It does not send anything. [SignupStore.Invite] records that somebody was let in;
 what reaches them is
-[github.com/primandproper/primitives-go/v2/email]'s to deliver, off the
+[github.com/primandproper/primitives-go/v3/email]'s to deliver, off the
 [Signup.StatusChangedAt] this stamps. The confirmation the section above
 describes is the same absence one layer up: this package owns a table and not a
 mailer, and a store that sent mail would be one a consumer could not put in
@@ -307,7 +307,7 @@ and the paged reads here already carry the counts a caller needs to render a
 position they are willing to stand behind.
 
 It does not decide who may administer a list.
-[github.com/primandproper/primitives-go/v2/authorization] is where that lives, and
+[github.com/primandproper/primitives-go/v3/authorization] is where that lives, and
 a store that pretended to know who was calling would be an authorization check in
 the wrong layer.
 

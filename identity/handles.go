@@ -3,7 +3,7 @@ package identity
 import (
 	"strings"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // FoldHandle renders a username or an email address as the one spelling this

@@ -10,12 +10,12 @@ import (
 	"github.com/primandproper/platform-go/v15/mediaregistry"
 	mediaregistrymock "github.com/primandproper/platform-go/v15/mediaregistry/mock"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/uploads"
-	uploadsmock "github.com/primandproper/primitives-go/v2/uploads/mock"
-	"github.com/primandproper/primitives-go/v2/uploads/objectstorage"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/uploads"
+	uploadsmock "github.com/primandproper/primitives-go/v3/uploads/mock"
+	"github.com/primandproper/primitives-go/v3/uploads/objectstorage"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

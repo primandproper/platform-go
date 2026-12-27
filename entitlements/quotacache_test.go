@@ -12,10 +12,10 @@ import (
 	"github.com/primandproper/platform-go/v15/metering"
 	meteringmigrations "github.com/primandproper/platform-go/v15/metering/migrations"
 
-	"github.com/primandproper/primitives-go/v2/cache/memory"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/cache/memory"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

@@ -6,8 +6,8 @@ import (
 	"github.com/primandproper/platform-go/v15/comments"
 	"github.com/primandproper/platform-go/v15/comments/commentspb"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/database"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 
 	"google.golang.org/grpc/codes"
 )

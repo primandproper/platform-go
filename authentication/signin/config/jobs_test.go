@@ -7,10 +7,10 @@ import (
 
 	refreshtokenmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"

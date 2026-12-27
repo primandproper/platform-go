@@ -9,7 +9,7 @@ import (
 	"github.com/primandproper/platform-go/v15/operations/internal/queries"
 	"github.com/primandproper/platform-go/v15/operations/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
 )
 
 // header marks the output as generated in the form `go generate` consumers,

@@ -9,14 +9,14 @@ import (
 
 	"github.com/primandproper/platform-go/v15/outbox/internal/outboxdb"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
-	messagequeuemock "github.com/primandproper/primitives-go/v2/messagequeue/mock"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
+	messagequeuemock "github.com/primandproper/primitives-go/v3/messagequeue/mock"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

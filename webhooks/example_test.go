@@ -17,11 +17,11 @@ import (
 	"github.com/primandproper/platform-go/v15/webhooks"
 	"github.com/primandproper/platform-go/v15/webhooks/migrations"
 
-	"github.com/primandproper/primitives-go/v2/cryptography/requestsigning"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/cryptography/requestsigning"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // An application's event types, declared as webhooks.EventType constants. That

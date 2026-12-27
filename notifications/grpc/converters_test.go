@@ -8,7 +8,7 @@ import (
 	notificationsgrpc "github.com/primandproper/platform-go/v15/notifications/grpc"
 	"github.com/primandproper/platform-go/v15/notifications/notificationspb"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

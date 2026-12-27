@@ -7,7 +7,7 @@ import (
 	webhooksgrpc "github.com/primandproper/platform-go/v15/webhooks/grpc"
 	"github.com/primandproper/platform-go/v15/webhooks/webhookspb"
 
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

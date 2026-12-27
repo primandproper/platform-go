@@ -8,7 +8,7 @@ import (
 	"sync"
 	"syscall"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // Run starts what New built, blocks until the process is asked to stop, and

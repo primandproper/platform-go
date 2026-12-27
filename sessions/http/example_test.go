@@ -12,8 +12,8 @@ import (
 	sessionscache "github.com/primandproper/platform-go/v15/sessions/cache"
 	sessionshttp "github.com/primandproper/platform-go/v15/sessions/http"
 
-	"github.com/primandproper/primitives-go/v2/cache/memory"
-	"github.com/primandproper/primitives-go/v2/cookies"
+	"github.com/primandproper/primitives-go/v3/cache/memory"
+	"github.com/primandproper/primitives-go/v3/cookies"
 )
 
 // Principal is what a session carries.

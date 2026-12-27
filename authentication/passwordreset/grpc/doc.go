@@ -18,7 +18,7 @@ in: a caller able to prove who they are would be changing their password through
 So the scope — whose directory this is — comes off a [ScopeResolver] the consumer
 supplies, which reads it from the connection: a host header, a piece of metadata,
 a subdomain, or nothing at all in a single-tenant deployment. The default
-resolves [github.com/primandproper/primitives-go/v2/tenancy.Global], which is
+resolves [github.com/primandproper/primitives-go/v3/tenancy.Global], which is
 exactly what a single-tenant application wants and is a directory with no users
 in it for a multi-tenant one that forgot — a reset flow that mails nobody rather
 than one that mails somebody else's user.

@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // MaxSubjectLength is the longest subject identifier this store accepts, in

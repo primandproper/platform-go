@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/cryptography/hashing"
-	"github.com/primandproper/primitives-go/v2/cryptography/hashing/sha256"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/cryptography/hashing"
+	"github.com/primandproper/primitives-go/v3/cryptography/hashing/sha256"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

@@ -7,9 +7,9 @@ import (
 	oauth2clientsgrpc "github.com/primandproper/platform-go/v15/authentication/oauth2clients/grpc"
 	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/oauth2clientspb"
 
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
-	"github.com/primandproper/primitives-go/v2/identifiers"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/identifiers"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

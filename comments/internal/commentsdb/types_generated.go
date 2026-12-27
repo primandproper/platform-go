@@ -8,7 +8,7 @@ package commentsdb
 import (
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // ArchiveCommentParams are the arguments to ArchiveComment.

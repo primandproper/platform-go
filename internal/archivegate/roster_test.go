@@ -41,11 +41,11 @@ const (
 	gatePath = "github.com/primandproper/platform-go/v15/internal/archivegate"
 
 	// convertersPath is the converters' import path.
-	convertersPath = "github.com/primandproper/primitives-go/v2/filtering/grpc"
+	convertersPath = "github.com/primandproper/primitives-go/v3/filtering/grpc"
 
 	// queryFilterPath is the wire filter's package, which is how a request
 	// carrying one is recognized.
-	queryFilterPath = "github.com/primandproper/primitives-go/v2/filtering/filteringpb"
+	queryFilterPath = "github.com/primandproper/primitives-go/v3/filtering/filteringpb"
 )
 
 // converters are filtering/grpc's functions from a wire filter to a store one.

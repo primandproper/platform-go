@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

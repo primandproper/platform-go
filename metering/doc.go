@@ -66,7 +66,7 @@ tick in a worker.
 # Every consumer call names a tenant
 
 Usage belongs to somebody, and that somebody is a
-[github.com/primandproper/primitives-go/v2/tenancy.Scope] on every consumer-facing
+[github.com/primandproper/primitives-go/v3/tenancy.Scope] on every consumer-facing
 method here. Both tables carry it in a column, leading both natural keys: two
 tenants counting the same meter in the same window hold two totals and produce two
 invoice lines, and one tenant's idempotency key cannot dedupe another tenant's
@@ -75,7 +75,7 @@ off a record the caller assembled somewhere else makes "whose usage is this" a
 question answerable only by reading that record — which is the derivation the
 column exists to rule out.
 
-An application with one tenant passes [github.com/primandproper/primitives-go/v2/tenancy.Global]
+An application with one tenant passes [github.com/primandproper/primitives-go/v3/tenancy.Global]
 everywhere and gets exactly the behavior it had before the column existed, because
 the global scope is stored as the empty identifier. What it does not get is a
 default: the column carries none, and an unset scope is refused rather than filed
@@ -94,7 +94,7 @@ a tenant a caller named.
 # The transaction is the caller's
 
 Every write a consumer calls takes a
-[github.com/primandproper/primitives-go/v2/database.Tx], and that is the point of
+[github.com/primandproper/primitives-go/v3/database.Tx], and that is the point of
 the package rather than a tax it charges:
 
 	err := client.WithTransaction(ctx, func(tx database.Tx) error {
@@ -115,7 +115,7 @@ transaction of the store's own, they do not: a crash between the two leaves usag
 counted for work that rolled back, or work committed that nobody was billed for,
 and no ordering of two commits avoids both. A caller with genuinely nothing to
 join — an ingest endpoint whose only job is to record usage — writes the same
-[github.com/primandproper/primitives-go/v2/database.Client.WithTransaction] call
+[github.com/primandproper/primitives-go/v3/database.Client.WithTransaction] call
 with one statement inside it.
 
 [Enforcer.Consume] takes one for the stronger version of the same reason: a nil

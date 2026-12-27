@@ -7,7 +7,7 @@ import (
 	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
 	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
 
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

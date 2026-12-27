@@ -9,10 +9,10 @@ import (
 	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
 	mediaregistrymock "github.com/primandproper/platform-go/v15/mediaregistry/mock"
 
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

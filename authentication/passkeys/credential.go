@@ -5,10 +5,10 @@ import (
 	"math"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/go-webauthn/webauthn/protocol"
 )

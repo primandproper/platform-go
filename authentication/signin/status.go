@@ -5,8 +5,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/identity"
 
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // GetAuthStatus reports where a signed-in caller stands: who they are, which

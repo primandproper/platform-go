@@ -6,9 +6,9 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/passkeys"
 	"github.com/primandproper/platform-go/v15/authentication/passkeys/migrations"
 
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

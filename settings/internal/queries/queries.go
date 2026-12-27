@@ -3,9 +3,9 @@ package queries
 import (
 	"strings"
 
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/querygen"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/querygen"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The tables this package owns, at their canonical spelling — what the emitted

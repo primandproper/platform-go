@@ -5,9 +5,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/notifications/notificationspb"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	filteringgrpc "github.com/primandproper/primitives-go/v2/filtering/grpc"
+	"github.com/primandproper/primitives-go/v3/database"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	filteringgrpc "github.com/primandproper/primitives-go/v3/filtering/grpc"
 
 	"google.golang.org/grpc/codes"
 )

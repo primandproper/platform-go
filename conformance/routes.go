@@ -13,7 +13,7 @@ import (
 	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
 	operationshttp "github.com/primandproper/platform-go/v15/operations/http"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
+	"github.com/primandproper/primitives-go/v3/authorization"
 )
 
 // httpRoster is every route this module's HTTP surfaces mount, as the key

@@ -8,9 +8,9 @@ import (
 	"github.com/primandproper/platform-go/v15/links"
 	"github.com/primandproper/platform-go/v15/waitlists"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"google.golang.org/grpc/codes"
 )

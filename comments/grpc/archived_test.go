@@ -8,9 +8,9 @@ import (
 	"github.com/primandproper/platform-go/v15/comments/commentspb"
 	commentsgrpc "github.com/primandproper/platform-go/v15/comments/grpc"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

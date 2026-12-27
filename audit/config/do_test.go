@@ -7,9 +7,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/audit"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"

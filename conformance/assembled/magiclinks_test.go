@@ -6,8 +6,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // magicLinkMailbox is this harness's signin.MagicLinkMailer: the seam a

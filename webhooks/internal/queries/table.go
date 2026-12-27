@@ -3,7 +3,7 @@ package queries
 import (
 	"slices"
 
-	"github.com/primandproper/primitives-go/v2/database/querygen"
+	"github.com/primandproper/primitives-go/v3/database/querygen"
 )
 
 // Table is one webhooks table's shape.

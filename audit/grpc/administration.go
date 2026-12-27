@@ -9,12 +9,12 @@ import (
 	"github.com/primandproper/platform-go/v15/audit/auditpb"
 	"github.com/primandproper/platform-go/v15/callers"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	filteringgrpc "github.com/primandproper/primitives-go/v2/filtering/grpc"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	filteringgrpc "github.com/primandproper/primitives-go/v3/filtering/grpc"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"

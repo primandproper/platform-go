@@ -3,7 +3,7 @@ package callers
 import (
 	"context"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Principal is who is calling, as the consumer's authentication interceptor put
@@ -44,7 +44,7 @@ import (
 // one whose does not keeps compiling and takes the branch that does not need it
 // — which is the part the base interface cannot offer, since every method it
 // declares is one every implementation owes. The precedent is
-// [github.com/primandproper/primitives-go/v2/notifications/async.ConnectionAcceptor]
+// [github.com/primandproper/primitives-go/v3/notifications/async.ConnectionAcceptor]
 // and the standard library's http.Flusher; neither is a method the interface
 // beside it grew.
 //

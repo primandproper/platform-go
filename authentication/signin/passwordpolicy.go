@@ -5,7 +5,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/identity"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // PasswordPolicy decides whether a password a caller has chosen may be written.

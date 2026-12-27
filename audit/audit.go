@@ -7,9 +7,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/audit/internal/queries"
 
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // serviceName names the loggers, spans, and metrics this package emits.

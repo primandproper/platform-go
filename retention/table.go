@@ -7,9 +7,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/audit"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // DefaultKeyColumn is the column a batch is bounded by when a Table does not

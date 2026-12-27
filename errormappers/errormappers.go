@@ -27,8 +27,8 @@ import (
 	"github.com/primandproper/platform-go/v15/waitlists"
 	"github.com/primandproper/platform-go/v15/webhooks"
 
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	httperrors "github.com/primandproper/primitives-go/v2/errors/http"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	httperrors "github.com/primandproper/primitives-go/v3/errors/http"
 )
 
 // Register installs the transport mappings for every package in this module

@@ -6,8 +6,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/outbox"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // DefaultEventTopic is the outbox topic lifecycle events are published to when

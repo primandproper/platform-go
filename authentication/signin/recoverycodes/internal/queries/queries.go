@@ -1,8 +1,8 @@
 package queries
 
 import (
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/querygen"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/querygen"
 )
 
 // CodesTable is the recovery code table at its canonical, unprefixed spelling —

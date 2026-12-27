@@ -6,13 +6,13 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore"
 	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	oauth2servercfg "github.com/primandproper/primitives-go/v2/authentication/oauth2server/config"
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	oauth2servercfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

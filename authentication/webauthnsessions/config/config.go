@@ -6,12 +6,12 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions"
 
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	webauthncfg "github.com/primandproper/primitives-go/v2/authentication/webauthn/config"
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	webauthncfg "github.com/primandproper/primitives-go/v3/authentication/webauthn/config"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

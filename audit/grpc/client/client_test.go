@@ -6,7 +6,7 @@ import (
 	"github.com/primandproper/platform-go/v15/audit/auditpb"
 	auditclient "github.com/primandproper/platform-go/v15/audit/grpc/client"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

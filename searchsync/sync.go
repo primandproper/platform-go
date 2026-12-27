@@ -6,7 +6,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/outbox"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // serviceName names this package's loggers, spans, and metrics.

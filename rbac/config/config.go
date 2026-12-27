@@ -6,12 +6,12 @@ import (
 
 	"github.com/primandproper/platform-go/v15/rbac"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authorizationcfg "github.com/primandproper/primitives-go/v2/authorization/config"
-	"github.com/primandproper/primitives-go/v2/cache"
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authorizationcfg "github.com/primandproper/primitives-go/v3/authorization/config"
+	"github.com/primandproper/primitives-go/v3/cache"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

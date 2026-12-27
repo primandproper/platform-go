@@ -3,7 +3,7 @@ package audit
 import (
 	"github.com/primandproper/platform-go/v15/callers"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
+	"github.com/primandproper/primitives-go/v3/authorization"
 )
 
 // The metadata keys an [EventOperatorBypass] entry carries.

@@ -8,8 +8,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/links"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/database"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

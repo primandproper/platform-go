@@ -8,8 +8,8 @@ import (
 	auditmigrations "github.com/primandproper/platform-go/v15/audit/migrations"
 	"github.com/primandproper/platform-go/v15/callers"
 
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

@@ -39,8 +39,8 @@ import (
 	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
 	"github.com/primandproper/platform-go/v15/webhooks/webhookspb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
 
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"

@@ -5,9 +5,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/audit/internal/auditdb"
 
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // newQuerier builds the generated querier for a dialect at a table prefix.

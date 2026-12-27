@@ -5,7 +5,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/identity"
 
-	"github.com/primandproper/primitives-go/v2/capitalism"
+	"github.com/primandproper/primitives-go/v3/capitalism"
 
 	"github.com/shoenig/test"
 )

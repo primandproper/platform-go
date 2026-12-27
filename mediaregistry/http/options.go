@@ -5,11 +5,11 @@ import (
 
 	"github.com/primandproper/platform-go/v15/mediaregistry"
 
-	authzhttp "github.com/primandproper/primitives-go/v2/authorization/http"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // ErrNilCallerResolver indicates a handler built without a CallerResolver.

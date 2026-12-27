@@ -9,8 +9,8 @@ import (
 	"github.com/primandproper/platform-go/v15/webhooks"
 	"github.com/primandproper/platform-go/v15/webhooks/recordinghooks"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"github.com/samber/do/v2"
 )

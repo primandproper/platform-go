@@ -13,9 +13,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/dataprivacy"
 
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/routing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/routing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/swaggest/openapi-go/openapi3"
 )

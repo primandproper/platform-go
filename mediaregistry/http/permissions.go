@@ -5,8 +5,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/internal/routeguard"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authzhttp "github.com/primandproper/primitives-go/v2/authorization/http"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
 )
 
 // PermissionReadObjects covers fetching a stored object's bytes, and is the

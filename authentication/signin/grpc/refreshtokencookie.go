@@ -13,11 +13,11 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
 
-	"github.com/primandproper/primitives-go/v2/cookies"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"

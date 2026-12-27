@@ -10,11 +10,11 @@ import (
 	recordingcfg "github.com/primandproper/platform-go/v15/recording/config"
 	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
 
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	messagequeuecfg "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	secretscfg "github.com/primandproper/primitives-go/v2/secrets/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	messagequeuecfg "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	secretscfg "github.com/primandproper/primitives-go/v3/secrets/config"
 
 	"github.com/caarlos0/env/v11"
 	"github.com/shoenig/test"

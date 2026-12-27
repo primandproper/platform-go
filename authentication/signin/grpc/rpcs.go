@@ -8,9 +8,9 @@ import (
 	"github.com/primandproper/platform-go/v15/callers"
 	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
 
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/idempotency"
-	idempotencygrpc "github.com/primandproper/primitives-go/v2/idempotency/grpc"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/idempotency"
+	idempotencygrpc "github.com/primandproper/primitives-go/v3/idempotency/grpc"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"

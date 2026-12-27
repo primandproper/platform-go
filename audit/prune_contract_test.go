@@ -7,7 +7,7 @@ import (
 	"github.com/primandproper/platform-go/v15/audit"
 	"github.com/primandproper/platform-go/v15/retention"
 
-	"github.com/primandproper/primitives-go/v2/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
 
 	"github.com/shoenig/test"
 )

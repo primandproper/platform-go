@@ -2,7 +2,7 @@
 Package sync reconciles a payment processor's deliveries into the billing store:
 the webhook handler every consumer writes, with the two things they get wrong.
 
-[github.com/primandproper/primitives-go/v2/capitalism] hands a verified webhook
+[github.com/primandproper/primitives-go/v3/capitalism] hands a verified webhook
 endpoint a [capitalism.Event], and
 [github.com/primandproper/platform-go/v15/billing] stores a
 [billing.Subscription]. Joining the two is a couple of hundred lines — look the

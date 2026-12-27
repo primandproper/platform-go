@@ -1,7 +1,7 @@
 package callers
 
 import (
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // ErrTargetNotPermitted indicates a caller who may make this call and may not

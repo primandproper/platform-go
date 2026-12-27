@@ -7,7 +7,7 @@ import (
 	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
 	"github.com/primandproper/platform-go/v15/identity/identitypb"
 
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

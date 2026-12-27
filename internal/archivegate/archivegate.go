@@ -3,12 +3,12 @@ package archivegate
 import (
 	"context"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
-	filteringgrpc "github.com/primandproper/primitives-go/v2/filtering/grpc"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
+	filteringgrpc "github.com/primandproper/primitives-go/v3/filtering/grpc"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"google.golang.org/grpc/codes"
 )

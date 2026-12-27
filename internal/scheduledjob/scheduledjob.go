@@ -19,8 +19,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 )
 
 // EnsureDefaults gives job a frequency and a lease when the deployment named

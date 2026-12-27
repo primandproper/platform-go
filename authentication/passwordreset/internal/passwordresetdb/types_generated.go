@@ -8,7 +8,7 @@ package passwordresetdb
 import (
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // DeleteTokensForUserParams are the arguments to DeleteTokensForUser.

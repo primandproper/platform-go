@@ -17,8 +17,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/google/jsonschema-go/jsonschema"
 )
@@ -94,10 +94,10 @@ func reflectSchema(t reflect.Type, docs Docs, types map[reflect.Type]*jsonschema
 // here, and it is kept to fields whose meaning is their type's: a field
 // documented upstream later is extracted into fieldDocs and wins over this.
 var undocumented = Docs{
-	"github.com/primandproper/primitives-go/v2/filtering.QueryFilteredResult": {
+	"github.com/primandproper/primitives-go/v3/filtering.QueryFilteredResult": {
 		"data": "Data is the rows on this page, in the order the filter asked for.",
 	},
-	"github.com/primandproper/primitives-go/v2/filtering.Pagination": {
+	"github.com/primandproper/primitives-go/v3/filtering.Pagination": {
 		"totalCount":      "TotalCount is how many rows were in scope regardless of the filter. It means nothing unless countsKnown is set.",
 		"maxResponseSize": "MaxResponseSize is the page size this page was answered with, after the default and the ceiling were applied.",
 	},

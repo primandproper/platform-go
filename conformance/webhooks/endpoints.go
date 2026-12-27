@@ -7,8 +7,8 @@ import (
 	domain "github.com/primandproper/platform-go/v15/webhooks"
 	"github.com/primandproper/platform-go/v15/webhooks/webhookspb"
 
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
-	"github.com/primandproper/primitives-go/v2/identifiers"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/identifiers"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

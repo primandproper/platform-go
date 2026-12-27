@@ -6,7 +6,7 @@ import (
 	waitlistsclient "github.com/primandproper/platform-go/v15/waitlists/grpc/client"
 	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

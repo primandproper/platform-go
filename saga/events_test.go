@@ -8,10 +8,10 @@ import (
 	"github.com/primandproper/platform-go/v15/outbox"
 	outboxmigrations "github.com/primandproper/platform-go/v15/outbox/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/retry"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/retry"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

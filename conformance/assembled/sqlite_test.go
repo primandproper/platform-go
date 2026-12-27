@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
 )
 
 // TestConformance_AssembledSQLite boots a service over SQLite.

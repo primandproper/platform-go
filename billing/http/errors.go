@@ -1,7 +1,7 @@
 package http
 
 import (
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The sentinels this package returns. All of them are construction refusals: a

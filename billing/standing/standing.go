@@ -2,7 +2,7 @@
 Package standing maps what a payment processor reported onto the standing an
 account is stored with.
 
-[github.com/primandproper/primitives-go/v2/capitalism] hands a webhook handler a
+[github.com/primandproper/primitives-go/v3/capitalism] hands a webhook handler a
 [capitalism.SubscriptionStatus], and
 [github.com/primandproper/platform-go/v15/identity] stores an
 [identity.BillingStatus]. Nothing joined the two, so every consumer wiring a
@@ -71,7 +71,7 @@ package standing
 import (
 	"github.com/primandproper/platform-go/v15/identity"
 
-	"github.com/primandproper/primitives-go/v2/capitalism"
+	"github.com/primandproper/primitives-go/v3/capitalism"
 )
 
 // Classify decides what a reported subscription status means for an account's

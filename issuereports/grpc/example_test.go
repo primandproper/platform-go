@@ -9,12 +9,12 @@ import (
 	issuereportscfg "github.com/primandproper/platform-go/v15/issuereports/config"
 	issuereportsgrpc "github.com/primandproper/platform-go/v15/issuereports/grpc"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
-	"github.com/primandproper/primitives-go/v2/database"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/observability"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
+	"github.com/primandproper/primitives-go/v3/database"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/observability"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
 
 	"google.golang.org/grpc"
 )

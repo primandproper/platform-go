@@ -8,10 +8,10 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes"
 	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 )
 
 // Directory is the service's directory and its verifications in one value,

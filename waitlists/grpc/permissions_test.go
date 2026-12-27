@@ -9,8 +9,8 @@ import (
 	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
 	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

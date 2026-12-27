@@ -6,8 +6,8 @@ import (
 	"github.com/primandproper/platform-go/v15/settings"
 	"github.com/primandproper/platform-go/v15/settings/settingspb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

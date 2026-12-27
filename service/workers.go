@@ -13,8 +13,8 @@ import (
 	"github.com/primandproper/platform-go/v15/searchsync"
 	sessionscfg "github.com/primandproper/platform-go/v15/sessions/config"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/jobs"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/jobs"
 
 	"github.com/samber/do/v2"
 )

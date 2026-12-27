@@ -37,9 +37,9 @@ import (
 	"github.com/primandproper/platform-go/v15/waitlists"
 	waitlistsprivacy "github.com/primandproper/platform-go/v15/waitlists/privacy"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // IdentityStore is the directory reach registering identity/privacy needs.

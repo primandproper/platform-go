@@ -9,9 +9,9 @@ import (
 	"github.com/primandproper/platform-go/v15/recording"
 	"github.com/primandproper/platform-go/v15/webhooks"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // ResourceTypeReport is what an audit entry about a Report names. It is

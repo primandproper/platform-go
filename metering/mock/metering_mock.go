@@ -10,8 +10,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/metering"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Ensure, that StoreMock does implement metering.Store.

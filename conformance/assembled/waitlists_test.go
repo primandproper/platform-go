@@ -12,8 +12,8 @@ import (
 	linksdatabase "github.com/primandproper/platform-go/v15/links/database"
 	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // waitlistConfirmation says whether an assembled service runs the waitlist

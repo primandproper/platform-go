@@ -7,10 +7,10 @@ import (
 	"github.com/primandproper/platform-go/v15/sessions"
 	sessionshttp "github.com/primandproper/platform-go/v15/sessions/http"
 
-	"github.com/primandproper/primitives-go/v2/cookies"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"

@@ -7,8 +7,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/timers/internal/timerssplitdb"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // This file is the set on MySQL and SQLite: the statements of

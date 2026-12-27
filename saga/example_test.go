@@ -6,7 +6,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/saga"
 
-	"github.com/primandproper/primitives-go/v2/retry"
+	"github.com/primandproper/primitives-go/v3/retry"
 )
 
 // Booking is the state one order-placement saga carries between its steps.

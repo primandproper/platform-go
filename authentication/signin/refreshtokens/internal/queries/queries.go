@@ -3,8 +3,8 @@ package queries
 import (
 	"strings"
 
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/querygen"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/querygen"
 )
 
 // TokensTable is the refresh token table at its canonical, unprefixed spelling

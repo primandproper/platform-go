@@ -7,8 +7,8 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/oauth2clientspb"
 	"github.com/primandproper/platform-go/v15/internal/archivegate"
 
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	filteringgrpc "github.com/primandproper/primitives-go/v2/filtering/grpc"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	filteringgrpc "github.com/primandproper/primitives-go/v3/filtering/grpc"
 
 	"google.golang.org/grpc/codes"
 )
