@@ -115,6 +115,8 @@ func buildTestRelay(
 			InitialDelay: config.Duration(time.Second),
 			MaxDelay:     config.Duration(time.Minute),
 			Multiplier:   2,
+			// SQLite keeps whole seconds, so a jittered first delay can round down to now.
+			Jitter: retrycfg.JitterNone,
 		},
 	}
 	for _, mutate := range mutators {
