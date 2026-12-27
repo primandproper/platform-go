@@ -58,7 +58,7 @@ func registerHealth(i do.Injector) {
 		if err = adopt(i, registry, func(c database.Client) (healthcheck.Checker, error) {
 			ready, ok := c.(healthcheck.DatabaseReadyChecker)
 			if !ok {
-				return nil, nil
+				return nil, nil //nolint:nilnil // nothing to check, which adopt skips
 			}
 
 			return healthcheck.NewDatabaseChecker(databaseCheckerName, ready)

@@ -80,7 +80,7 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.Provider = ProviderDatabase
 	}
 
-	cfg.Config = cfg.Config.WithDefaults()
+	cfg.Config = cfg.WithDefaults()
 
 	if cfg.provider() == ProviderDatabase {
 		cfg.SweepInterval = cfgnorm.EnsureSweepInterval(cfg.SweepInterval, DefaultSweepInterval)

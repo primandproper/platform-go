@@ -37,6 +37,8 @@ func base(t *testing.T, cfg *Config) do.Injector {
 
 // withApplication registers the two things only the application can supply.
 func withApplication(tb testing.TB, i do.Injector) do.Injector {
+	tb.Helper()
+
 	do.ProvideValue[passwordreset.Mailer](i, &recordingMailer{})
 	do.ProvideValue[authentication.Authenticator](i, newArgon2(tb))
 

@@ -52,6 +52,8 @@ func base(t *testing.T, cfg *Config) do.Injector {
 
 // withAuthenticator registers the one thing the application always supplies.
 func withAuthenticator(tb testing.TB, i do.Injector) do.Injector {
+	tb.Helper()
+
 	do.ProvideValue[authentication.Authenticator](i, newArgon2(tb))
 
 	return i

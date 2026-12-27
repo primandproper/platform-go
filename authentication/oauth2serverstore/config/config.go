@@ -67,7 +67,7 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.Provider = ProviderDatabase
 	}
 
-	cfg.Config = cfg.Config.WithDefaults()
+	cfg.Config = cfg.WithDefaults()
 
 	scheduledjob.EnsureDefaults(&cfg.SweepJob, oauth2server.DefaultSweepInterval, DefaultSweepJobLeaseTTL)
 }

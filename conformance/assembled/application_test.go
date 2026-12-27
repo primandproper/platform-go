@@ -68,6 +68,8 @@ import (
 // resolvable, which is service.RegisterTransports' absence rule doing its job —
 // a surface over half a service is not a surface.
 func registerApplication(tb testing.TB, i do.Injector, prefix string, commentable *things, people *directories) {
+	tb.Helper()
+
 	// The declarations. Which kinds of thing accept comments, and which events
 	// an application publishes, are the application's to say.
 	do.ProvideValue(i, comments.Targets{thingType: commentable.definition()})

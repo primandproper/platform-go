@@ -292,7 +292,7 @@ func (s *Store) RedeemAuthorizationCode(
 			return codeFromRow(&row)
 		},
 		standing: func(c *oauth2server.AuthorizationCode) standing {
-			return standing{familyID: c.FamilyID, redeemedAt: c.RedeemedAt, expiresAt: c.ExpiresAt}
+			return standing{familyID: c.FamilyID, redeemedAt: c.RedeemedAt}
 		},
 		unredeemed: func(c *oauth2server.AuthorizationCode) *oauth2server.AuthorizationCode {
 			presented := c.Clone()
@@ -410,7 +410,7 @@ func (s *Store) RotateRefreshToken(
 			return refreshTokenFromRow(&row)
 		},
 		standing: func(t *oauth2server.RefreshToken) standing {
-			return standing{familyID: t.FamilyID, redeemedAt: t.RedeemedAt, expiresAt: t.ExpiresAt}
+			return standing{familyID: t.FamilyID, redeemedAt: t.RedeemedAt}
 		},
 		unredeemed: func(t *oauth2server.RefreshToken) *oauth2server.RefreshToken {
 			presented := t.Clone()

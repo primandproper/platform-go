@@ -167,7 +167,7 @@ const (
 	ConsumeRefreshTokenQuery       = "ConsumeRefreshToken"
 	RevokeRefreshTokenFamilyQuery  = "RevokeRefreshTokenFamily"
 	RevokeRefreshTokenSubjectQuery = "RevokeRefreshTokenSubject"
-	RevokeClientRefreshTokensQuery = "RevokeClientRefreshTokens"
+	RevokeClientRefreshTokensQuery = "RevokeClientRefreshTokens" //nolint:gosec // a statement name, not a credential
 	ListClientRefreshFamiliesQuery = "ListClientRefreshFamilies"
 	SweepRefreshTokensQuery        = "SweepRefreshTokens"
 

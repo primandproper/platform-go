@@ -40,7 +40,6 @@ type credential[T any] struct {
 // standing is what a stored credential says about whether it can be exchanged.
 type standing struct {
 	redeemedAt time.Time
-	expiresAt  time.Time
 	familyID   string
 }
 
