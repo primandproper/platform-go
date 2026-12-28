@@ -2,6 +2,8 @@ package oauth2serverstore
 
 import (
 	"context"
+	"fmt"
+	"sync"
 	"testing"
 	"time"
 
@@ -82,6 +84,45 @@ func runDialectSuite(t *testing.T, client database.Client, d dialect.Dialect) {
 
 	store, err := NewStore(&Config{}, client)
 	must.NoError(t, err)
+
+	// Every loser of a race for a stolen refresh token revokes the family, all at
+	// once, and one that fails has left the thief's tokens alive. Only an engine
+	// with row locks can deadlock them against each other.
+	t.Run("revoking one family from many places at once always succeeds", func(t *testing.T) {
+		const families, contenders = 40, 12
+
+		now := time.Now().UTC().Truncate(time.Microsecond)
+
+		for i := range families {
+			family := fmt.Sprintf("contended_%s_%d", d, i)
+			storeAccessToken(t, store, &oauth2server.AccessToken{
+				IssuedAt: now, ExpiresAt: now.Add(time.Hour),
+				Hash: oauth2server.Hash(family + "_access"), ClientID: "x", FamilyID: family,
+			})
+			storeRefreshToken(t, store, &oauth2server.RefreshToken{
+				IssuedAt: now, ExpiresAt: now.Add(time.Hour),
+				Hash: oauth2server.Hash(family + "_refresh"), ClientID: "x", FamilyID: family,
+			})
+
+			var wg sync.WaitGroup
+
+			start, errs := make(chan struct{}), make([]error, contenders)
+			for j := range contenders {
+				wg.Go(func() {
+					<-start
+
+					_, errs[j] = store.RevokeFamily(ctx, family, now.Add(time.Duration(j+1)*time.Hour))
+				})
+			}
+
+			close(start)
+			wg.Wait()
+
+			for _, err := range errs {
+				test.NoError(t, err)
+			}
+		}
+	})
 
 	// The insert-ignore clause is spelled differently in each dialect, and it is
 	// what turns a duplicate primary key into zero rows affected rather than a

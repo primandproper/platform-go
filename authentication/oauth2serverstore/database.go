@@ -496,10 +496,10 @@ func (s *Store) RevokeFamily(ctx context.Context, familyID string, until time.Ti
 	var revoked int64
 
 	if err := s.db.WithTransaction(ctx, func(q database.Tx) error {
-		if recordErr := s.recordRevoked(ctx, q, familyID, until); recordErr != nil {
-			return recordErr
-		}
-
+		// The token rows come first because they are what queues two of these for one
+		// family behind each other. Recording first deadlocks them on MySQL, where the
+		// insert that finds the family already recorded holds a shared lock on it that
+		// the extension then has to upgrade.
 		now := stamp(s.now())
 
 		access, execErr := s.q.RevokeAccessTokenFamily(ctx, q, oauth2serverdb.RevokeAccessTokenFamilyParams{
@@ -516,6 +516,10 @@ func (s *Store) RevokeFamily(ctx context.Context, familyID string, until time.Ti
 		})
 		if execErr != nil {
 			return platformerrors.Wrap(execErr, "revoking refresh token family")
+		}
+
+		if recordErr := s.recordRevoked(ctx, q, familyID, until); recordErr != nil {
+			return recordErr
 		}
 
 		revoked = access + refresh
