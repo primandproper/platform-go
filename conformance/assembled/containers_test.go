@@ -91,5 +91,7 @@ func mysqlConnection(t *testing.T, dsn string) databasecfg.ConnectionDetails {
 		Database: parsed.DBName,
 		Host:     host,
 		Port:     uint16(port),
+		// The container serves a self-signed certificate, which verify-full refuses.
+		SSLMode: databasecfg.SSLModeDisable,
 	}
 }
