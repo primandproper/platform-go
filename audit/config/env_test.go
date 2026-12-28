@@ -43,7 +43,7 @@ func TestConfigEnvironmentNames(T *testing.T) {
 
 		test.EqOp(t, "app", cfg.TablePrefix)
 		test.EqOp(t, "a regulation names it", cfg.Retention.Basis)
-		test.EqOp(t, 720*time.Hour, cfg.Retention.Retention)
+		test.EqOp(t, 720*time.Hour, cfg.Retention.Retention.Duration())
 		test.EqOp(t, 250, cfg.Retention.BatchSize)
 		test.EqOp(t, 7, cfg.Retention.ScopePageSize)
 		test.True(t, cfg.CredentialRedactionDisabled)

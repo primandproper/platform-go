@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/primandproper/primitives-go/v3/clock"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
@@ -355,7 +356,7 @@ func TestNew_RejectsAConfigThatSurvivesDefaulting(T *testing.T) {
 	T.Parallel()
 
 	_, err := New[string](T.Context(),
-		&Config{Name: "trials", MinWakeInterval: time.Nanosecond}, postgresClient())
+		&Config{Name: "trials", MinWakeInterval: primitivesconfig.Duration(time.Nanosecond)}, postgresClient())
 
 	must.Error(T, err)
 	test.StrContains(T, err.Error(), "validating timers config")

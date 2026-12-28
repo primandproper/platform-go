@@ -14,6 +14,7 @@ import (
 
 	"github.com/primandproper/primitives-go/v3/circuitbreaking"
 	cbnoop "github.com/primandproper/primitives-go/v3/circuitbreaking/noop"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cryptography/requestsigning"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/retry"
@@ -88,8 +89,8 @@ func TestNewWorker(T *testing.T) {
 		t.Parallel()
 
 		_, err := NewWorker(t.Context(), &WorkerConfig{
-			RequestTimeout: 30 * time.Second,
-			LeaseDuration:  10 * time.Second,
+			RequestTimeout: primitivesconfig.Duration(30 * time.Second),
+			LeaseDuration:  primitivesconfig.Duration(10 * time.Second),
 		}, &fakeStore{})
 
 		// Asserted on the rendering rather than with errors.Is: ozzo's
@@ -425,7 +426,7 @@ func TestWorker_circuitBreaking(T *testing.T) {
 		// And it waits on the breaker's timescale, not an exponential backoff
 		// that would outlast the outage.
 		test.True(t, gotNextAttempt.After(time.Now()))
-		test.True(t, gotNextAttempt.Before(time.Now().Add(2*w.cfg.CircuitOpenRetryDelay)))
+		test.True(t, gotNextAttempt.Before(time.Now().Add(2*w.cfg.CircuitOpenRetryDelay.Duration())))
 	})
 
 	T.Run("records success and failure against the breaker", func(t *testing.T) {
@@ -819,7 +820,7 @@ func TestWorker_RunAndClose(T *testing.T) {
 		// Set after construction: the config is already valid, and this test is
 		// about the loop rather than the bounds. A one-second poll would
 		// otherwise dominate its runtime.
-		w.cfg.PollInterval = time.Millisecond
+		w.cfg.PollInterval = primitivesconfig.Duration(time.Millisecond)
 
 		go w.Run()
 
@@ -976,7 +977,7 @@ func TestWorker_reap(T *testing.T) {
 
 		// The cutoff is one retention window in the past, so anything delivered
 		// more recently survives.
-		expected := time.Now().Add(-w.cfg.Retention)
+		expected := time.Now().Add(-w.cfg.Retention.Duration())
 		test.True(t, gotBefore.Sub(expected).Abs() < time.Minute)
 	})
 

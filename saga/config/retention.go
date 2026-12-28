@@ -9,6 +9,7 @@ import (
 	"github.com/primandproper/platform-go/v15/retention"
 	"github.com/primandproper/platform-go/v15/saga"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/injection"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/errors"
@@ -74,11 +75,11 @@ type RetentionConfig struct {
 
 	// Completed is how long a completed instance is kept after it completed.
 	// Defaults to saga.DefaultCompletedRetention.
-	Completed time.Duration `env:"COMPLETED" json:"completed,omitempty" yaml:"completed,omitempty"`
+	Completed primitivesconfig.Duration `env:"COMPLETED" json:"completed,omitempty" yaml:"completed,omitempty"`
 
 	// Compensated is how long a compensated instance is kept after it
 	// finished unwinding. Defaults to saga.DefaultCompensatedRetention.
-	Compensated time.Duration `env:"COMPENSATED" json:"compensated,omitempty" yaml:"compensated,omitempty"`
+	Compensated primitivesconfig.Duration `env:"COMPENSATED" json:"compensated,omitempty" yaml:"compensated,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*RetentionConfig)(nil)
@@ -86,11 +87,11 @@ var _ validation.ValidatableWithContext = (*RetentionConfig)(nil)
 // EnsureDefaults fills in zero fields.
 func (cfg *RetentionConfig) EnsureDefaults() {
 	if cfg.Completed <= 0 {
-		cfg.Completed = saga.DefaultCompletedRetention
+		cfg.Completed = primitivesconfig.Duration(saga.DefaultCompletedRetention)
 	}
 
 	if cfg.Compensated <= 0 {
-		cfg.Compensated = saga.DefaultCompensatedRetention
+		cfg.Compensated = primitivesconfig.Duration(saga.DefaultCompensatedRetention)
 	}
 
 	cfg.Sweeper.EnsureDefaults()
@@ -134,14 +135,14 @@ func NewRetentionPolicies(cfg *Config) ([]retention.Policy, error) {
 			Target: saga.RetentionTarget{TablePrefix: cfg.TablePrefix, Status: saga.StatusCompleted},
 			Basis:  completedBasis,
 			Scope:  tenancy.Global(),
-			Age:    cfg.Retention.Completed,
+			Age:    cfg.Retention.Completed.Duration(),
 		},
 		{
 			Name:   CompensatedRetentionPolicyName,
 			Target: saga.RetentionTarget{TablePrefix: cfg.TablePrefix, Status: saga.StatusCompensated},
 			Basis:  compensatedBasis,
 			Scope:  tenancy.Global(),
-			Age:    cfg.Retention.Compensated,
+			Age:    cfg.Retention.Compensated.Duration(),
 		},
 	}, nil
 }

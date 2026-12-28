@@ -544,7 +544,7 @@ func (t *Timers[K]) sleepFor(ctx context.Context, poll time.Duration) time.Durat
 		sleep = min(sleep, next)
 	}
 
-	return max(sleep, t.cfg.MinWakeInterval)
+	return max(sleep, t.cfg.MinWakeInterval.Duration())
 }
 
 // sleep parks for d, returning early on a wakeup or a cancelled context.
@@ -981,7 +981,7 @@ func (t *Timers[K]) Reap(ctx context.Context) (int64, error) {
 
 		affected, execErr = t.q.ReapFiredTimers(ctx, t.client.Writer(), timersdb.ReapFiredTimersParams{
 			TimerSet:              t.cfg.Name,
-			RetentionMicroseconds: t.cfg.Retention.Microseconds(),
+			RetentionMicroseconds: t.cfg.Retention.Duration().Microseconds(),
 			ReapLimit:             int64(t.cfg.ReapBatchSize),
 		})
 		if execErr != nil {

@@ -180,7 +180,7 @@ func (s *Sweeper) Sweep(ctx context.Context) (*SweepResult, error) {
 	}
 
 	if !s.cfg.DisableReap {
-		reaped, reapErr := s.store.Reap(ctx, now.Add(-s.cfg.RequestRetention), s.cfg.BatchSize)
+		reaped, reapErr := s.store.Reap(ctx, now.Add(-s.cfg.RequestRetention.Duration()), s.cfg.BatchSize)
 		if reapErr != nil {
 			errs = append(errs, platformerrors.Wrap(reapErr, "reaping dataprivacy requests"))
 		} else if reaped > 0 {

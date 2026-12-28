@@ -79,10 +79,10 @@ func everyBlock() *Config {
 		MagicLinks: &MagicLinksConfig{
 			TablePrefix:   "app",
 			SweepInterval: pointer.To(config.Duration(0)),
-			RequestFloor:  time.Millisecond,
+			RequestFloor:  config.Duration(time.Millisecond),
 		},
 		RecoveryCodes: RecoveryCodesConfig{TablePrefix: "app"},
-		Registration:  RegistrationConfig{VerificationLinkTTL: time.Hour},
+		Registration:  RegistrationConfig{VerificationLinkTTL: config.Duration(time.Hour)},
 	}
 }
 
@@ -135,15 +135,15 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 	T.Run("refuses a negative lifetime", func(t *testing.T) {
 		t.Parallel()
 
-		test.Error(t, (&Config{DefaultOwnerRoles: ownerRoles, TokenTTL: -time.Second}).ValidateWithContext(t.Context()))
-		test.Error(t, (&Config{DefaultOwnerRoles: ownerRoles, ImpersonationTokenTTL: -time.Second}).ValidateWithContext(t.Context()))
+		test.Error(t, (&Config{DefaultOwnerRoles: ownerRoles, TokenTTL: config.Duration(-time.Second)}).ValidateWithContext(t.Context()))
+		test.Error(t, (&Config{DefaultOwnerRoles: ownerRoles, ImpersonationTokenTTL: config.Duration(-time.Second)}).ValidateWithContext(t.Context()))
 		test.Error(t, (&Config{
 			DefaultOwnerRoles: ownerRoles,
-			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", AdminTTL: -time.Second},
+			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", AdminTTL: config.Duration(-time.Second)},
 		}).ValidateWithContext(t.Context()))
 		test.Error(t, (&Config{
 			DefaultOwnerRoles: ownerRoles,
-			Registration:      RegistrationConfig{VerificationLinkTTL: -time.Second},
+			Registration:      RegistrationConfig{VerificationLinkTTL: config.Duration(-time.Second)},
 		}).ValidateWithContext(t.Context()))
 	})
 
@@ -152,9 +152,9 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 
 		test.Error(t, (&Config{
 			DefaultOwnerRoles: ownerRoles,
-			MagicLinks:        &MagicLinksConfig{TablePrefix: "app", RequestFloor: -time.Second},
+			MagicLinks:        &MagicLinksConfig{TablePrefix: "app", RequestFloor: config.Duration(-time.Second)},
 		}).ValidateWithContext(t.Context()))
-		test.Error(t, (&Config{DefaultOwnerRoles: ownerRoles, HandleReminderFloor: -time.Second}).ValidateWithContext(t.Context()))
+		test.Error(t, (&Config{DefaultOwnerRoles: ownerRoles, HandleReminderFloor: config.Duration(-time.Second)}).ValidateWithContext(t.Context()))
 		test.Error(t, (&Config{
 			DefaultOwnerRoles: ownerRoles,
 			RecoveryCodes:     RecoveryCodesConfig{TablePrefix: "app", Count: -1},
@@ -233,11 +233,11 @@ func TestConfig_FromTheEnvironment(T *testing.T) {
 		must.NotNil(t, cfg.MagicLinks)
 		test.EqOp(t, "app", cfg.MagicLinks.TablePrefix)
 		test.EqOp(t, "app", cfg.RefreshTokens.TablePrefix)
-		test.EqOp(t, 24*time.Hour, cfg.Registration.VerificationLinkTTL)
+		test.EqOp(t, 24*time.Hour, cfg.Registration.VerificationLinkTTL.Duration())
 		test.EqOp(t, "Example", cfg.TOTPIssuer)
 		test.Eq(t, []string{"service_admin", "operator"}, cfg.AdminServiceRoles)
 		test.True(t, cfg.RefreshTokens.RefuseSupersededTokens)
-		test.EqOp(t, 5*time.Minute, cfg.ImpersonationTokenTTL)
+		test.EqOp(t, 5*time.Minute, cfg.ImpersonationTokenTTL.Duration())
 	})
 
 	T.Run("registration is closed by name", func(t *testing.T) {
@@ -351,7 +351,7 @@ func TestNewService(T *testing.T) {
 		t.Parallel()
 
 		cfg := noSweepers()
-		cfg.HandleReminderFloor = time.Millisecond
+		cfg.HandleReminderFloor = config.Duration(time.Millisecond)
 
 		off, err := build(t, cfg)
 		must.NoError(t, err)
@@ -434,8 +434,8 @@ func TestNewService(T *testing.T) {
 
 		cfg := &Config{
 			DefaultOwnerRoles: ownerRoles,
-			TokenTTL:          time.Hour,
-			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", TTL: time.Minute, SweepInterval: pointer.To(config.Duration(0))},
+			TokenTTL:          config.Duration(time.Hour),
+			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", TTL: config.Duration(time.Minute), SweepInterval: pointer.To(config.Duration(0))},
 		}
 
 		svc, err := build(t, cfg)
@@ -472,8 +472,8 @@ func TestNewService(T *testing.T) {
 		// short, which only works if the explicit one is applied last.
 		cfg := &Config{
 			DefaultOwnerRoles: ownerRoles,
-			TokenTTL:          time.Hour,
-			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", TTL: time.Minute, SweepInterval: pointer.To(config.Duration(0))},
+			TokenTTL:          config.Duration(time.Hour),
+			RefreshTokens:     RefreshTokensConfig{TablePrefix: "app", TTL: config.Duration(time.Minute), SweepInterval: pointer.To(config.Duration(0))},
 		}
 
 		svc, err := build(t, cfg, WithServiceOptions(signin.WithTokenTTL(time.Second)))

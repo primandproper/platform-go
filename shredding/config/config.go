@@ -22,6 +22,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/shredding"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/errors"
@@ -51,7 +52,7 @@ type Config struct {
 	// This is the number a deployment promises a subject when it says erasure
 	// completes within N minutes. Treat a change to it as a change to that
 	// promise rather than as cache tuning.
-	KeyTTL time.Duration `env:"KEY_TTL" json:"keyTTL,omitempty" yaml:"keyTTL,omitempty"`
+	KeyTTL primitivesconfig.Duration `env:"KEY_TTL" json:"keyTTL,omitempty" yaml:"keyTTL,omitempty"`
 
 	// MaxCachedKeys bounds how many plaintext data keys a process holds at
 	// once. Defaults to shredding.DefaultMaxCachedKeys.
@@ -75,7 +76,7 @@ func (cfg *Config) EnsureDefaults() {
 	}
 
 	if cfg.KeyTTL == 0 {
-		cfg.KeyTTL = shredding.DefaultKeyTTL
+		cfg.KeyTTL = primitivesconfig.Duration(shredding.DefaultKeyTTL)
 	}
 
 	if cfg.MaxCachedKeys == 0 {
@@ -185,7 +186,7 @@ func NewKeys(
 	o := newOptions(opts)
 
 	keysOpts := []shredding.Option{
-		shredding.WithKeyTTL(cfg.KeyTTL),
+		shredding.WithKeyTTL(cfg.KeyTTL.Duration()),
 		shredding.WithMaxCachedKeys(cfg.MaxCachedKeys),
 		shredding.WithLogger(o.logger),
 		shredding.WithTracerProvider(o.tracerProvider),

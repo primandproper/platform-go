@@ -15,6 +15,7 @@ import (
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/encoding"
 	"github.com/primandproper/primitives-go/v3/filtering"
 	"github.com/primandproper/primitives-go/v3/routing"
@@ -93,8 +94,8 @@ func watching(t *testing.T) *operations.Watcher {
 	t.Helper()
 
 	watcher, err := operations.NewWatcher(t.Context(), &operations.WatcherConfig{
-		Poll:            100 * time.Millisecond,
-		MinReadInterval: time.Millisecond,
+		Poll:            primitivesconfig.Duration(100 * time.Millisecond),
+		MinReadInterval: primitivesconfig.Duration(time.Millisecond),
 	}, stubClient{}, newStreamingStore("op1", tenancy.Of("u1")))
 	must.NoError(t, err)
 

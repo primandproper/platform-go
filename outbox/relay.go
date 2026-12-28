@@ -289,10 +289,10 @@ func (r *Relay) Run() {
 
 	ctx := context.Background()
 
-	pollTicker := r.clock.NewTicker(r.cfg.PollInterval)
+	pollTicker := r.clock.NewTicker(r.cfg.PollInterval.Duration())
 	defer pollTicker.Stop()
 
-	reapTicker := r.clock.NewTicker(r.cfg.ReapInterval)
+	reapTicker := r.clock.NewTicker(r.cfg.ReapInterval.Duration())
 	defer reapTicker.Stop()
 
 	// lastCycle anchors the wake floor. It starts at the zero time so the first
@@ -310,7 +310,7 @@ func (r *Relay) Run() {
 	// rather than a query: an idle relay with a wakeup issues strictly fewer
 	// statements than one without, which is the point.
 	if r.wakeup != nil {
-		floorTicker := r.clock.NewTicker(r.cfg.MinWakeInterval)
+		floorTicker := r.clock.NewTicker(r.cfg.MinWakeInterval.Duration())
 		defer floorTicker.Stop()
 
 		wakeFloor = floorTicker.Chan()
@@ -333,7 +333,7 @@ func (r *Relay) Run() {
 			// more queries under load than polling, which is the opposite of
 			// what a wakeup is for. Deferring instead of dropping is what keeps
 			// the last enqueue of a burst from waiting out the poll interval.
-			if r.clock.Since(lastCycle) < r.cfg.MinWakeInterval {
+			if r.clock.Since(lastCycle) < r.cfg.MinWakeInterval.Duration() {
 				wakePending = true
 
 				continue
@@ -537,7 +537,7 @@ func (r *Relay) claim(ctx context.Context) ([]claimedMessage, error) {
 			return nil
 		}
 
-		leaseUntil := now.Add(r.cfg.LeaseDuration)
+		leaseUntil := now.Add(r.cfg.LeaseDuration.Duration())
 
 		// The horizon this claim writes and the horizon it tests against are
 		// the two ends of one lease, bound from the one clock read above: a
@@ -769,7 +769,7 @@ func (r *Relay) reapPublished(ctx context.Context) {
 	ctx, op := r.o11y.Begin(ctx)
 	defer op.End()
 
-	before := r.clock.Now().UTC().Add(-r.cfg.Retention)
+	before := r.clock.Now().UTC().Add(-r.cfg.Retention.Duration())
 
 	op.Set(retentionCutoffKey, before)
 
@@ -816,7 +816,7 @@ func (r *Relay) reapQuarantined(ctx context.Context) {
 	ctx, op := r.o11y.Begin(ctx)
 	defer op.End()
 
-	before := r.clock.Now().UTC().Add(-r.cfg.QuarantineRetention)
+	before := r.clock.Now().UTC().Add(-r.cfg.QuarantineRetention.Duration())
 	limit := int64(r.cfg.ReapBatchSize)
 
 	op.Set(retentionCutoffKey, before)

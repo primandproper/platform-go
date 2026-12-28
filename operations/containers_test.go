@@ -13,6 +13,7 @@ import (
 	"github.com/primandproper/platform-go/v15/workqueue"
 	workqueuemigrations "github.com/primandproper/platform-go/v15/workqueue/migrations"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/database/mysql"
@@ -180,18 +181,18 @@ func newHarnessIn(t *testing.T, client database.Client, prefix string, register 
 
 	t.Cleanup(func() { _ = queue.Close(context.WithoutCancel(t.Context())) })
 
-	cfg := &Config{QueueName: name, TablePrefix: prefix, RecoverAfter: time.Second}
+	cfg := &Config{QueueName: name, TablePrefix: prefix, RecoverAfter: primitivesconfig.Duration(time.Second)}
 
 	svc, err := NewService(t.Context(), cfg, client, store, queue, registry)
 	must.NoError(t, err)
 
 	workerCfg := &WorkerConfig{
-		Lease:            10 * time.Second,
-		ProgressInterval: 100 * time.Millisecond,
+		Lease:            primitivesconfig.Duration(10 * time.Second),
+		ProgressInterval: primitivesconfig.Duration(100 * time.Millisecond),
 		Batch:            4,
 		Concurrency:      2,
 		MaxAttempts:      2,
-		RetryDelay:       10 * time.Millisecond,
+		RetryDelay:       primitivesconfig.Duration(10 * time.Millisecond),
 	}
 
 	worker, err := NewWorker(t.Context(), workerCfg, store, queue, registry)
@@ -1310,8 +1311,8 @@ func runOperationsSuite(t *testing.T, client database.Client) {
 		})
 
 		watcher, err := NewWatcher(t.Context(), &WatcherConfig{
-			Poll:            100 * time.Millisecond,
-			MinReadInterval: time.Millisecond,
+			Poll:            primitivesconfig.Duration(100 * time.Millisecond),
+			MinReadInterval: primitivesconfig.Duration(time.Millisecond),
 		}, client, h.store)
 		must.NoError(t, err)
 

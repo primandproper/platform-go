@@ -16,6 +16,7 @@ import (
 	"github.com/primandproper/platform-go/v15/workqueue"
 
 	capitalismmock "github.com/primandproper/primitives-go/v3/capitalism/mock"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
@@ -164,7 +165,7 @@ func lifecycleInjector(t *testing.T, j *journal, srv httpserver.Server) do.Injec
 
 	i := do.New()
 	do.ProvideValue[context.Context](i, t.Context())
-	do.ProvideValue(i, &Config{Name: "example", ShutdownTimeout: time.Minute})
+	do.ProvideValue(i, &Config{Name: "example", ShutdownTimeout: primitivesconfig.Duration(time.Minute)})
 
 	do.ProvideValue[database.Client](i, &databasemock.ClientMock{
 		CloseFunc: func() error {

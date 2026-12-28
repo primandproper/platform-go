@@ -32,6 +32,7 @@ import (
 	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
 	"github.com/primandproper/platform-go/v15/identity/migrations"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/errors"
 
@@ -53,7 +54,7 @@ type Config struct {
 	// differs by deployment — a consumer-facing product and an internal tool
 	// disagree — and it is here rather than left to the client because a link
 	// that never expires is the answer a client gets by omitting a field.
-	InvitationTTL time.Duration `env:"INVITATION_TTL" json:"invitationTTL,omitempty" yaml:"invitationTTL,omitempty"`
+	InvitationTTL primitivesconfig.Duration `env:"INVITATION_TTL" json:"invitationTTL,omitempty" yaml:"invitationTTL,omitempty"`
 
 	// MaxInvitationTTL is the furthest ahead any invitation may expire, whether
 	// the client named the expiry or the default above supplied it. Defaults to
@@ -61,7 +62,7 @@ type Config struct {
 	//
 	// Without a ceiling the field above is only a default, and a client that
 	// names its own expiry is the way around it.
-	MaxInvitationTTL time.Duration `env:"MAX_INVITATION_TTL" json:"maxInvitationTTL,omitempty" yaml:"maxInvitationTTL,omitempty"`
+	MaxInvitationTTL primitivesconfig.Duration `env:"MAX_INVITATION_TTL" json:"maxInvitationTTL,omitempty" yaml:"maxInvitationTTL,omitempty"`
 
 	// ReturnInvitationToken hands an invitation's token back to its sender on
 	// the response to Invite, so they can copy the link and pass it on
@@ -79,11 +80,11 @@ func (cfg *Config) EnsureDefaults() {
 	}
 
 	if cfg.InvitationTTL == 0 {
-		cfg.InvitationTTL = identitygrpc.DefaultInvitationTTL
+		cfg.InvitationTTL = primitivesconfig.Duration(identitygrpc.DefaultInvitationTTL)
 	}
 
 	if cfg.MaxInvitationTTL == 0 {
-		cfg.MaxInvitationTTL = identitygrpc.DefaultMaxInvitationTTL
+		cfg.MaxInvitationTTL = primitivesconfig.Duration(identitygrpc.DefaultMaxInvitationTTL)
 	}
 }
 
@@ -212,8 +213,8 @@ func NewService(
 // its own defaults.
 func (cfg *Config) ServerOptions() []identitygrpc.Option {
 	opts := []identitygrpc.Option{
-		identitygrpc.WithInvitationTTL(cfg.InvitationTTL),
-		identitygrpc.WithMaxInvitationTTL(cfg.MaxInvitationTTL),
+		identitygrpc.WithInvitationTTL(cfg.InvitationTTL.Duration()),
+		identitygrpc.WithMaxInvitationTTL(cfg.MaxInvitationTTL.Duration()),
 	}
 
 	if cfg.ReturnInvitationToken {

@@ -38,6 +38,7 @@ import (
 	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
 	circuitbreakingcfg "github.com/primandproper/primitives-go/v3/circuitbreaking/config"
 	partitionedcfg "github.com/primandproper/primitives-go/v3/circuitbreaking/partitioned/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
 	"github.com/primandproper/primitives-go/v3/cookies"
 	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
@@ -184,7 +185,7 @@ type Config struct {
 	// — and per-phase timeouts that sum to more than it are timeouts nobody
 	// honors. The phases therefore compete for it, which is a second reason the
 	// shutdown order is what it is.
-	ShutdownTimeout time.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"30s" json:"shutdownTimeout,omitzero" yaml:"shutdownTimeout,omitempty"`
+	ShutdownTimeout primitivesconfig.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"30s" json:"shutdownTimeout,omitzero" yaml:"shutdownTimeout,omitempty"`
 }
 
 // DefaultShutdownTimeout is the budget Service.Shutdown gets when the config
@@ -204,7 +205,7 @@ func (cfg *Config) EnsureDefaults() {
 	// code never goes through env parsing, and an unset budget would otherwise
 	// make every shutdown an expired deadline.
 	if cfg.ShutdownTimeout == 0 {
-		cfg.ShutdownTimeout = DefaultShutdownTimeout
+		cfg.ShutdownTimeout = primitivesconfig.Duration(DefaultShutdownTimeout)
 	}
 
 	if cfg.Name == "" {

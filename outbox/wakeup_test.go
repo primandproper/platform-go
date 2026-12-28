@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/primandproper/primitives-go/v3/clock"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
@@ -125,17 +126,17 @@ func TestRelayConfig_wakeFields(T *testing.T) {
 		cfg := &RelayConfig{ClaimMode: ClaimLease}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultMinWakeInterval, cfg.MinWakeInterval)
+		test.EqOp(t, DefaultMinWakeInterval, cfg.MinWakeInterval.Duration())
 		test.EqOp(t, "", cfg.NotifyChannel)
 	})
 
 	T.Run("EnsureDefaults leaves a set wake floor alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &RelayConfig{ClaimMode: ClaimLease, MinWakeInterval: time.Second}
+		cfg := &RelayConfig{ClaimMode: ClaimLease, MinWakeInterval: primitivesconfig.Duration(time.Second)}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Second, cfg.MinWakeInterval)
+		test.EqOp(t, time.Second, cfg.MinWakeInterval.Duration())
 	})
 
 	T.Run("rejects a wake floor below a millisecond", func(t *testing.T) {
@@ -143,7 +144,7 @@ func TestRelayConfig_wakeFields(T *testing.T) {
 
 		cfg := &RelayConfig{ClaimMode: ClaimLease}
 		cfg.EnsureDefaults()
-		cfg.MinWakeInterval = time.Microsecond
+		cfg.MinWakeInterval = primitivesconfig.Duration(time.Microsecond)
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -245,9 +246,9 @@ func newWakeRelay(t *testing.T, wakeup <-chan struct{}, mutate func(*RelayConfig
 	// wakeup caused.
 	cfg := &RelayConfig{
 		ClaimMode:       ClaimLease,
-		PollInterval:    time.Hour,
-		ReapInterval:    time.Hour,
-		MinWakeInterval: 100 * time.Millisecond,
+		PollInterval:    primitivesconfig.Duration(time.Hour),
+		ReapInterval:    primitivesconfig.Duration(time.Hour),
+		MinWakeInterval: primitivesconfig.Duration(100 * time.Millisecond),
 	}
 	if mutate != nil {
 		mutate(cfg)
@@ -319,7 +320,7 @@ func TestRelay_wakeup(T *testing.T) {
 		)
 
 		wakeup := make(chan struct{})
-		r, cycles := newWakeRelay(t, wakeup, func(cfg *RelayConfig) { cfg.MinWakeInterval = floor })
+		r, cycles := newWakeRelay(t, wakeup, func(cfg *RelayConfig) { cfg.MinWakeInterval = primitivesconfig.Duration(floor) })
 
 		go r.Run()
 
@@ -354,7 +355,7 @@ func TestRelay_wakeup(T *testing.T) {
 
 		wakeup := make(chan struct{})
 		r, cycles := newWakeRelay(t, wakeup, func(cfg *RelayConfig) {
-			cfg.MinWakeInterval = 100 * time.Millisecond
+			cfg.MinWakeInterval = primitivesconfig.Duration(100 * time.Millisecond)
 		})
 
 		go r.Run()

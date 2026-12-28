@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 
 	"github.com/shoenig/test"
@@ -17,7 +18,7 @@ func newWakeQueue(t *testing.T, wakeup <-chan struct{}, mutate func(*Config)) *Q
 	t.Helper()
 
 	cfg := validConfig()
-	cfg.MinWakeInterval = 100 * time.Millisecond
+	cfg.MinWakeInterval = primitivesconfig.Duration(100 * time.Millisecond)
 
 	if mutate != nil {
 		mutate(cfg)
@@ -99,7 +100,7 @@ func TestConfig_wakeFields(T *testing.T) {
 		cfg := validConfig()
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultMinWakeInterval, cfg.MinWakeInterval)
+		test.EqOp(t, DefaultMinWakeInterval, cfg.MinWakeInterval.Duration())
 		test.EqOp(t, "", cfg.NotifyChannel)
 	})
 
@@ -107,10 +108,10 @@ func TestConfig_wakeFields(T *testing.T) {
 		t.Parallel()
 
 		cfg := validConfig()
-		cfg.MinWakeInterval = time.Second
+		cfg.MinWakeInterval = primitivesconfig.Duration(time.Second)
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Second, cfg.MinWakeInterval)
+		test.EqOp(t, time.Second, cfg.MinWakeInterval.Duration())
 	})
 
 	T.Run("rejects a wake floor below a millisecond", func(t *testing.T) {
@@ -118,7 +119,7 @@ func TestConfig_wakeFields(T *testing.T) {
 
 		cfg := validConfig()
 		cfg.EnsureDefaults()
-		cfg.MinWakeInterval = time.Microsecond
+		cfg.MinWakeInterval = primitivesconfig.Duration(time.Microsecond)
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -154,7 +155,7 @@ func TestQueue_Wait(T *testing.T) {
 		t.Parallel()
 
 		wakeup := make(chan struct{}, 1)
-		q := newWakeQueue(t, wakeup, func(cfg *Config) { cfg.MinWakeInterval = time.Millisecond })
+		q := newWakeQueue(t, wakeup, func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(time.Millisecond) })
 
 		wakeup <- struct{}{}
 
@@ -201,7 +202,7 @@ func TestQueue_Wait(T *testing.T) {
 			}
 		}()
 
-		q := newWakeQueue(t, wakeup, func(cfg *Config) { cfg.MinWakeInterval = floor })
+		q := newWakeQueue(t, wakeup, func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(floor) })
 
 		startTime := time.Now()
 
@@ -222,7 +223,7 @@ func TestQueue_Wait(T *testing.T) {
 		const floor = 100 * time.Millisecond
 
 		wakeup := make(chan struct{}, 1)
-		q := newWakeQueue(t, wakeup, func(cfg *Config) { cfg.MinWakeInterval = floor })
+		q := newWakeQueue(t, wakeup, func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(floor) })
 
 		wakeup <- struct{}{}
 		must.NoError(t, q.Wait(t.Context(), time.Minute))
@@ -244,7 +245,7 @@ func TestQueue_Wait(T *testing.T) {
 		t.Parallel()
 
 		wakeup := make(chan struct{}, 1)
-		q := newWakeQueue(t, wakeup, func(cfg *Config) { cfg.MinWakeInterval = time.Hour })
+		q := newWakeQueue(t, wakeup, func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(time.Hour) })
 
 		wakeup <- struct{}{}
 		must.NoError(t, q.Wait(t.Context(), time.Minute))

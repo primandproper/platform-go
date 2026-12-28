@@ -12,6 +12,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/workqueue/migrations"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/database/mysql"
@@ -576,7 +577,7 @@ func runQueueSuite(t *testing.T, client database.Client) {
 	t.Run("reap removes completed items past retention", func(t *testing.T) {
 		t.Parallel()
 
-		q := newQueue(t, client, func(cfg *Config) { cfg.Retention = time.Second })
+		q := newQueue(t, client, func(cfg *Config) { cfg.Retention = primitivesconfig.Duration(time.Second) })
 
 		must.NoError(t, q.EnqueueKeys(t.Context(), "old"))
 		claimed, err := q.Claim(t.Context(), 10, time.Hour)
@@ -1155,9 +1156,9 @@ func runRunnerUnderASlowHandler(t *testing.T, client database.Client) {
 	// one writer: an extension has been seen to wait 951ms for the lock, which
 	// against a one-second lease is a lapse the extension could not prevent.
 	cfg := &RunnerConfig{
-		Poll:           50 * time.Millisecond,
-		Lease:          2 * time.Second,
-		ExtendInterval: 400 * time.Millisecond,
+		Poll:           primitivesconfig.Duration(50 * time.Millisecond),
+		Lease:          primitivesconfig.Duration(2 * time.Second),
+		ExtendInterval: primitivesconfig.Duration(400 * time.Millisecond),
 		Batch:          10,
 		Concurrency:    1,
 	}

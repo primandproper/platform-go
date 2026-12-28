@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/primandproper/primitives-go/v3/clock"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/distributedlock"
 	"github.com/primandproper/primitives-go/v3/distributedlock/memory"
@@ -50,9 +51,9 @@ func TestWorkerConfig(T *testing.T) {
 		cfg.EnsureDefaults()
 
 		must.NoError(t, cfg.ValidateWithContext(t.Context()))
-		test.EqOp(t, DefaultHorizon, cfg.Horizon)
-		test.EqOp(t, time.Duration(0), cfg.Refill)
-		test.EqOp(t, DefaultPollInterval, cfg.PollInterval)
+		test.EqOp(t, DefaultHorizon, cfg.Horizon.Duration())
+		test.EqOp(t, time.Duration(0), cfg.Refill.Duration())
+		test.EqOp(t, DefaultPollInterval, cfg.PollInterval.Duration())
 		test.EqOp(t, DefaultBatchSize, cfg.BatchSize)
 		test.EqOp(t, DefaultLockKey, cfg.LockKey)
 	})
@@ -60,24 +61,24 @@ func TestWorkerConfig(T *testing.T) {
 	T.Run("refill must be less than the horizon", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &WorkerConfig{Horizon: time.Hour, Refill: time.Hour}
+		cfg := &WorkerConfig{Horizon: primitivesconfig.Duration(time.Hour), Refill: primitivesconfig.Duration(time.Hour)}
 		cfg.EnsureDefaults()
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 
-		cfg.Refill = time.Hour - time.Minute
+		cfg.Refill = primitivesconfig.Duration(time.Hour - time.Minute)
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
 
 	T.Run("the horizon may not pass the write-ahead limit", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &WorkerConfig{Horizon: MaxWriteAhead + time.Hour}
+		cfg := &WorkerConfig{Horizon: primitivesconfig.Duration(MaxWriteAhead + time.Hour)}
 		cfg.EnsureDefaults()
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 
-		cfg.Horizon = MaxWriteAhead
+		cfg.Horizon = primitivesconfig.Duration(MaxWriteAhead)
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
 }
@@ -125,7 +126,7 @@ func TestWorker_RunOnce(T *testing.T) {
 		mine := env.mustCreate(t, store, testScope, weeklyUTC())
 		theirs := env.mustCreate(t, store, otherScope, weeklyUTC())
 
-		worker, err := NewWorker(t.Context(), &WorkerConfig{Horizon: 4 * 7 * 24 * time.Hour}, env.client, store, locker,
+		worker, err := NewWorker(t.Context(), &WorkerConfig{Horizon: primitivesconfig.Duration(4 * 7 * 24 * time.Hour)}, env.client, store, locker,
 			WithWorkerClock(fixedClock{now: now}))
 		must.NoError(t, err)
 
@@ -157,7 +158,7 @@ func TestWorker_RunOnce(T *testing.T) {
 
 		created := env.mustCreate(t, store, testScope, weeklyUTC())
 
-		cfg := &WorkerConfig{Horizon: 4 * 7 * 24 * time.Hour, Refill: 2 * 7 * 24 * time.Hour}
+		cfg := &WorkerConfig{Horizon: primitivesconfig.Duration(4 * 7 * 24 * time.Hour), Refill: primitivesconfig.Duration(2 * 7 * 24 * time.Hour)}
 
 		first, err := NewWorker(t.Context(), cfg, env.client, store, locker, WithWorkerClock(fixedClock{now: now}))
 		must.NoError(t, err)
@@ -219,7 +220,7 @@ func TestWorker_RunOnce(T *testing.T) {
 
 		failing := &failingStore{Store: store, failID: broken.ID}
 
-		worker, err := NewWorker(t.Context(), &WorkerConfig{Horizon: 2 * 7 * 24 * time.Hour}, env.client, failing, locker,
+		worker, err := NewWorker(t.Context(), &WorkerConfig{Horizon: primitivesconfig.Duration(2 * 7 * 24 * time.Hour)}, env.client, failing, locker,
 			WithWorkerClock(fixedClock{now: now}))
 		must.NoError(t, err)
 
@@ -253,7 +254,7 @@ func TestWorker_RunAndClose(T *testing.T) {
 		env := newSQLiteEnv(t)
 		_, locker := newLockers(t)
 
-		worker, err := NewWorker(t.Context(), &WorkerConfig{PollInterval: time.Second}, env.client, env.newStore(t), locker)
+		worker, err := NewWorker(t.Context(), &WorkerConfig{PollInterval: primitivesconfig.Duration(time.Second)}, env.client, env.newStore(t), locker)
 		must.NoError(t, err)
 
 		go worker.Run()

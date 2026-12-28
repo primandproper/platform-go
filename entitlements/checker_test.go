@@ -12,6 +12,7 @@ import (
 	"github.com/primandproper/primitives-go/v3/authorization"
 	"github.com/primandproper/primitives-go/v3/cache"
 	cachemock "github.com/primandproper/primitives-go/v3/cache/mock"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/featureflags"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
@@ -30,7 +31,7 @@ func TestNewPlanChecker(T *testing.T) {
 		c := newChecker(t, staticPlans(planPro))
 
 		test.NotNil(t, c)
-		test.EqOp(t, DefaultCacheTTL, c.cfg.CacheTTL)
+		test.EqOp(t, DefaultCacheTTL, c.cfg.CacheTTL.Duration())
 		test.EqOp(t, DefaultCachePrefix, c.cfg.CachePrefix)
 	})
 
@@ -102,7 +103,7 @@ func TestNewPlanChecker(T *testing.T) {
 	T.Run("rejects a TTL past the maximum", func(t *testing.T) {
 		t.Parallel()
 
-		_, err := NewPlanChecker(t.Context(), &CheckerConfig{CacheTTL: MaxCacheTTL + time.Second},
+		_, err := NewPlanChecker(t.Context(), &CheckerConfig{CacheTTL: primitivesconfig.Duration(MaxCacheTTL + time.Second)},
 			newBooleanCatalog(t), staticPlans(planPro))
 
 		test.Error(t, err)

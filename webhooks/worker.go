@@ -147,7 +147,7 @@ func NewWorker(ctx context.Context, cfg *WorkerConfig, store Store, opts ...Work
 
 	if w.client == nil {
 		client, err := httpclient.NewHTTPClient(
-			httpclient.WithTimeout(w.cfg.RequestTimeout),
+			httpclient.WithTimeout(w.cfg.RequestTimeout.Duration()),
 			httpclient.WithTracing(true),
 			httpclient.WithLogger(w.o11y.Logger()),
 			httpclient.WithTracerProvider(w.tracerProvider),
@@ -227,10 +227,10 @@ func (w *Worker) Run() {
 
 	ctx := context.Background()
 
-	pollTicker := w.clock.NewTicker(w.cfg.PollInterval)
+	pollTicker := w.clock.NewTicker(w.cfg.PollInterval.Duration())
 	defer pollTicker.Stop()
 
-	reapTicker := w.clock.NewTicker(w.cfg.ReapInterval)
+	reapTicker := w.clock.NewTicker(w.cfg.ReapInterval.Duration())
 	defer reapTicker.Stop()
 
 	for {
@@ -291,7 +291,7 @@ func (w *Worker) cycle(ctx context.Context) {
 
 	now := w.clock.Now().UTC()
 
-	claimed, err := w.store.Claim(ctx, now, w.cfg.BatchSize, now.Add(w.cfg.LeaseDuration))
+	claimed, err := w.store.Claim(ctx, now, w.cfg.BatchSize, now.Add(w.cfg.LeaseDuration.Duration()))
 	if err != nil {
 		w.claimErrCounter.Add(ctx, 1)
 		w.o11y.Logger().Error("claiming webhook dispatches", err)
@@ -570,7 +570,7 @@ func (w *Worker) recordFailure(ctx context.Context, dispatch *ClaimedDispatch, c
 		// Retried on the breaker's own timescale rather than the delivery's:
 		// backing off exponentially against an open circuit means the first
 		// delivery after recovery can wait far longer than the outage did.
-		nextAttempt = w.clock.Now().UTC().Add(w.cfg.CircuitOpenRetryDelay)
+		nextAttempt = w.clock.Now().UTC().Add(w.cfg.CircuitOpenRetryDelay.Duration())
 	}
 
 	logger := w.o11y.Logger().WithValues(map[string]any{
@@ -665,7 +665,7 @@ func (w *Worker) reap(ctx context.Context) {
 	ctx, op := w.o11y.Begin(ctx)
 	defer op.End()
 
-	before := w.clock.Now().UTC().Add(-w.cfg.Retention)
+	before := w.clock.Now().UTC().Add(-w.cfg.Retention.Duration())
 
 	reaped, err := w.store.Reap(ctx, before, w.cfg.ReapBatchSize)
 	if err != nil {

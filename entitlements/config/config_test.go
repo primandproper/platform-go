@@ -10,6 +10,7 @@ import (
 
 	"github.com/primandproper/primitives-go/v3/cache"
 	"github.com/primandproper/primitives-go/v3/cache/memory"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/featureflags"
@@ -117,7 +118,7 @@ func TestConfig(T *testing.T) {
 		cfg := &Config{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, entitlements.DefaultCacheTTL, cfg.Checker.CacheTTL)
+		test.EqOp(t, entitlements.DefaultCacheTTL, cfg.Checker.CacheTTL.Duration())
 	})
 
 	T.Run("validates the nested checker config", func(t *testing.T) {
@@ -126,7 +127,7 @@ func TestConfig(T *testing.T) {
 		// ozzo dereferences a struct-value field before checking
 		// ValidatableWithContext, so this is the assertion that the By closure is
 		// doing its job.
-		cfg := &Config{Checker: entitlements.CheckerConfig{CacheTTL: entitlements.MaxCacheTTL + time.Second}}
+		cfg := &Config{Checker: entitlements.CheckerConfig{CacheTTL: primitivesconfig.Duration(entitlements.MaxCacheTTL + time.Second)}}
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})

@@ -8,6 +8,7 @@ import (
 
 	"github.com/primandproper/primitives-go/v3/capitalism"
 	capitalismnoop "github.com/primandproper/primitives-go/v3/capitalism/noop"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/jobs"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
@@ -116,8 +117,8 @@ func TestNewFlusher(T *testing.T) {
 		// lease, and two flushers posting the same total concurrently is the
 		// duplicate charge no idempotency key can undo.
 		_, err := NewFlusher(t.Context(), &FlusherConfig{
-			FlushTimeout:  time.Minute,
-			LeaseDuration: time.Second,
+			FlushTimeout:  primitivesconfig.Duration(time.Minute),
+			LeaseDuration: primitivesconfig.Duration(time.Second),
 		}, store, mapper, &recordingReporter{})
 
 		test.Error(t, err)

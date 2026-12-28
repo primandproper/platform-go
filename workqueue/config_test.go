@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
 )
@@ -22,7 +24,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		cfg := validConfig()
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultRetention, cfg.Retention)
+		test.EqOp(t, DefaultRetention, cfg.Retention.Duration())
 		test.EqOp(t, DefaultMaxClaimBatch, cfg.MaxClaimBatch)
 		test.EqOp(t, DefaultReapBatchSize, cfg.ReapBatchSize)
 		test.EqOp(t, uint(DefaultWriteAttempts), cfg.WriteAttempts)
@@ -33,11 +35,11 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		t.Parallel()
 
 		cfg := validConfig()
-		cfg.Retention = time.Hour
+		cfg.Retention = primitivesconfig.Duration(time.Hour)
 		cfg.MaxClaimBatch = 7
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Hour, cfg.Retention)
+		test.EqOp(t, time.Hour, cfg.Retention.Duration())
 		test.EqOp(t, 7, cfg.MaxClaimBatch)
 	})
 
@@ -103,7 +105,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		t.Parallel()
 
 		for name, mutate := range map[string]func(*Config){
-			"sub-second retention":     func(cfg *Config) { cfg.Retention = time.Millisecond },
+			"sub-second retention":     func(cfg *Config) { cfg.Retention = primitivesconfig.Duration(time.Millisecond) },
 			"negative attempt ceiling": func(cfg *Config) { cfg.MaxAttempts = -1 },
 			"empty claim batch":        func(cfg *Config) { cfg.MaxClaimBatch = -1 },
 			"empty reap batch":         func(cfg *Config) { cfg.ReapBatchSize = -1 },

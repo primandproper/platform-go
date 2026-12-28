@@ -362,7 +362,7 @@ func (s *StoreService) Recover(ctx context.Context) (int, error) {
 	ctx, span := s.o11y.Begin(ctx)
 	defer span.End()
 
-	stranded, err := s.store.Stranded(ctx, s.cfg.RecoverAfter, s.cfg.RecoverBatchSize)
+	stranded, err := s.store.Stranded(ctx, s.cfg.RecoverAfter.Duration(), s.cfg.RecoverBatchSize)
 	if err != nil {
 		return 0, span.Error(err, "reading stranded operations")
 	}
@@ -422,7 +422,7 @@ func (s *StoreService) Reap(ctx context.Context) (int64, error) {
 	ctx, span := s.o11y.Begin(ctx)
 	defer span.End()
 
-	reaped, err := s.store.Reap(ctx, s.cfg.Retention, s.cfg.ReapBatchSize)
+	reaped, err := s.store.Reap(ctx, s.cfg.Retention.Duration(), s.cfg.ReapBatchSize)
 	if err != nil {
 		return 0, span.Error(err, "reaping operations")
 	}

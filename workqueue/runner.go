@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
@@ -92,7 +93,7 @@ type RunnerConfig struct {
 	// information. It is a backstop: with a wakeup wired through WithWakeup, a
 	// freshly enqueued item is claimed in milliseconds, and this only bounds how
 	// long a lost notification can delay one.
-	Poll time.Duration `env:"POLL" json:"poll,omitempty" yaml:"poll,omitempty"`
+	Poll primitivesconfig.Duration `env:"POLL" json:"poll,omitempty" yaml:"poll,omitempty"`
 
 	// Lease is how long a claimed batch is held before the fleet may take it
 	// back, and also how far each extension pushes that horizon out.
@@ -102,7 +103,7 @@ type RunnerConfig struct {
 	// running has its lease extended every ExtendInterval. What it has to cover
 	// is a missed extension or two — a runner that is briefly unable to reach the
 	// database keeps its claims for this long and no longer.
-	Lease time.Duration `env:"LEASE" json:"lease,omitempty" yaml:"lease,omitempty"`
+	Lease primitivesconfig.Duration `env:"LEASE" json:"lease,omitempty" yaml:"lease,omitempty"`
 
 	// ExtendInterval is how often the leases on the items currently being
 	// handled are pushed out. It defaults to Lease divided by
@@ -111,11 +112,11 @@ type RunnerConfig struct {
 	// One statement per interval covers every item in flight, whatever the
 	// concurrency: the batch is extended together, because it was claimed
 	// together.
-	ExtendInterval time.Duration `env:"EXTEND_INTERVAL" json:"extendInterval,omitempty" yaml:"extendInterval,omitempty"`
+	ExtendInterval primitivesconfig.Duration `env:"EXTEND_INTERVAL" json:"extendInterval,omitempty" yaml:"extendInterval,omitempty"`
 
 	// RetryDelay is how long an item whose handler failed is held back before it
 	// becomes claimable again.
-	RetryDelay time.Duration `env:"RETRY_DELAY" json:"retryDelay,omitempty" yaml:"retryDelay,omitempty"`
+	RetryDelay primitivesconfig.Duration `env:"RETRY_DELAY" json:"retryDelay,omitempty" yaml:"retryDelay,omitempty"`
 
 	// Batch is how many items one pass claims.
 	//
@@ -141,16 +142,16 @@ var _ validation.ValidatableWithContext = (*RunnerConfig)(nil)
 // an interval that divides into the lease it will actually be extending.
 func (cfg *RunnerConfig) EnsureDefaults() {
 	if cfg.Poll <= 0 {
-		cfg.Poll = DefaultRunnerPoll
+		cfg.Poll = primitivesconfig.Duration(DefaultRunnerPoll)
 	}
 	if cfg.Lease <= 0 {
-		cfg.Lease = DefaultRunnerLease
+		cfg.Lease = primitivesconfig.Duration(DefaultRunnerLease)
 	}
 	if cfg.ExtendInterval <= 0 {
 		cfg.ExtendInterval = cfg.Lease / DefaultRunnerExtendDivisor
 	}
 	if cfg.RetryDelay <= 0 {
-		cfg.RetryDelay = DefaultRunnerRetryDelay
+		cfg.RetryDelay = primitivesconfig.Duration(DefaultRunnerRetryDelay)
 	}
 	if cfg.Batch <= 0 {
 		cfg.Batch = DefaultRunnerBatch
@@ -361,7 +362,7 @@ func (r *Runner[K]) Run(ctx context.Context) error {
 			continue
 		}
 
-		if waitErr := r.queue.Wait(ctx, r.cfg.Poll); waitErr != nil {
+		if waitErr := r.queue.Wait(ctx, r.cfg.Poll.Duration()); waitErr != nil {
 			return platformerrors.Wrap(waitErr, "running the work queue runner")
 		}
 	}
@@ -369,7 +370,7 @@ func (r *Runner[K]) Run(ctx context.Context) error {
 
 // pass claims one batch and works it, reporting how many items it claimed.
 func (r *Runner[K]) pass(ctx context.Context) (int, error) {
-	items, err := r.queue.Claim(ctx, r.batch, r.cfg.Lease)
+	items, err := r.queue.Claim(ctx, r.batch, r.cfg.Lease.Duration())
 	if err != nil {
 		return 0, err
 	}
@@ -405,7 +406,7 @@ func (r *Runner[K]) pass(ctx context.Context) (int, error) {
 	// the lease they were taken under has expired. That is the clearest reason
 	// the fence is the claim's name rather than the lease's liveness: a horizon
 	// test would refuse exactly the write this context exists to preserve.
-	writeCtx, cancelWrites := context.WithTimeout(context.WithoutCancel(ctx), r.cfg.Lease)
+	writeCtx, cancelWrites := context.WithTimeout(context.WithoutCancel(ctx), r.cfg.Lease.Duration())
 	defer cancelWrites()
 
 	r.record(writeCtx, handled, failed, undispatched)
@@ -429,7 +430,7 @@ func (r *Runner[K]) record(ctx context.Context, handled []Item[K], failed []fail
 	}
 
 	for i := range failed {
-		if err := r.queue.Release(ctx, r.cfg.RetryDelay, failed[i].cause, failed[i].items...); err != nil {
+		if err := r.queue.Release(ctx, r.cfg.RetryDelay.Duration(), failed[i].cause, failed[i].items...); err != nil {
 			r.logKeys(failed[i].items).Error("releasing failed work queue items", err)
 		}
 
@@ -469,7 +470,7 @@ func (r *Runner[K]) extendWhileRunning(ctx context.Context, running *inFlight[K]
 	go func() {
 		defer close(done)
 
-		ticker := time.NewTicker(r.cfg.ExtendInterval)
+		ticker := time.NewTicker(r.cfg.ExtendInterval.Duration())
 		defer ticker.Stop()
 
 		for {
@@ -502,10 +503,10 @@ func (r *Runner[K]) extend(ctx context.Context, running []Item[K]) {
 	// Bounded by the lease it is extending, because an extension that is still
 	// in flight when the horizon it was pushing out has passed is a statement
 	// with nothing left to preserve — and the next tick will ask again.
-	ctx, cancel := context.WithTimeout(ctx, r.cfg.Lease)
+	ctx, cancel := context.WithTimeout(ctx, r.cfg.Lease.Duration())
 	defer cancel()
 
-	held, err := r.queue.Extend(ctx, r.cfg.Lease, running...)
+	held, err := r.queue.Extend(ctx, r.cfg.Lease.Duration(), running...)
 	if err != nil {
 		// A cancellation is the heartbeat being stopped with a tick already in
 		// flight, which is what happens when the last handler returns while this

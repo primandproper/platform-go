@@ -7,6 +7,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/operations"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 
@@ -23,13 +24,13 @@ func TestServiceConfig(T *testing.T) {
 		cfg := &ServiceConfig{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultResponseWindow, cfg.ExportResponseWindow)
-		test.EqOp(t, DefaultResponseWindow, cfg.ErasureResponseWindow)
-		test.EqOp(t, DefaultSignedURLTTL, cfg.SignedURLTTL)
+		test.EqOp(t, DefaultResponseWindow, cfg.ExportResponseWindow.Duration())
+		test.EqOp(t, DefaultResponseWindow, cfg.ErasureResponseWindow.Duration())
+		test.EqOp(t, DefaultSignedURLTTL, cfg.SignedURLTTL.Duration())
 
 		// Zero by default: erasures are queued on submission and Confirm is
 		// never needed unless an operator asks for it.
-		test.EqOp(t, time.Duration(0), cfg.ConfirmationWindow)
+		test.EqOp(t, time.Duration(0), cfg.ConfirmationWindow.Duration())
 
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -38,23 +39,23 @@ func TestServiceConfig(T *testing.T) {
 		t.Parallel()
 
 		cfg := &ServiceConfig{
-			ExportResponseWindow:  time.Hour,
-			ErasureResponseWindow: 2 * time.Hour,
-			SignedURLTTL:          time.Minute,
-			ConfirmationWindow:    72 * time.Hour,
+			ExportResponseWindow:  primitivesconfig.Duration(time.Hour),
+			ErasureResponseWindow: primitivesconfig.Duration(2 * time.Hour),
+			SignedURLTTL:          primitivesconfig.Duration(time.Minute),
+			ConfirmationWindow:    primitivesconfig.Duration(72 * time.Hour),
 		}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Hour, cfg.ExportResponseWindow)
-		test.EqOp(t, 2*time.Hour, cfg.ErasureResponseWindow)
-		test.EqOp(t, time.Minute, cfg.SignedURLTTL)
-		test.EqOp(t, 72*time.Hour, cfg.ConfirmationWindow)
+		test.EqOp(t, time.Hour, cfg.ExportResponseWindow.Duration())
+		test.EqOp(t, 2*time.Hour, cfg.ErasureResponseWindow.Duration())
+		test.EqOp(t, time.Minute, cfg.SignedURLTTL.Duration())
+		test.EqOp(t, 72*time.Hour, cfg.ConfirmationWindow.Duration())
 	})
 
 	T.Run("selects the window per request type", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &ServiceConfig{ExportResponseWindow: time.Hour, ErasureResponseWindow: 2 * time.Hour}
+		cfg := &ServiceConfig{ExportResponseWindow: primitivesconfig.Duration(time.Hour), ErasureResponseWindow: primitivesconfig.Duration(2 * time.Hour)}
 
 		test.EqOp(t, time.Hour, cfg.responseWindow(RequestExport))
 		test.EqOp(t, 2*time.Hour, cfg.responseWindow(RequestErasure))
@@ -71,10 +72,10 @@ func TestFulfillerConfig(T *testing.T) {
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, DefaultCollectorConcurrency, cfg.CollectorConcurrency)
-		test.EqOp(t, DefaultCollectorTimeout, cfg.CollectorTimeout)
-		test.EqOp(t, DefaultFulfillmentTimeout, cfg.FulfillmentTimeout)
+		test.EqOp(t, DefaultCollectorTimeout, cfg.CollectorTimeout.Duration())
+		test.EqOp(t, DefaultFulfillmentTimeout, cfg.FulfillmentTimeout.Duration())
 		test.EqOp(t, DefaultMaxAttempts, cfg.MaxAttempts)
-		test.EqOp(t, DefaultArtifactTTL, cfg.ArtifactTTL)
+		test.EqOp(t, DefaultArtifactTTL, cfg.ArtifactTTL.Duration())
 		test.EqOp(t, DefaultArtifactPathPrefix, cfg.ArtifactPathPrefix)
 		test.EqOp(t, DefaultMaxDocumentBytes, cfg.MaxDocumentBytes)
 
@@ -106,7 +107,7 @@ func TestFulfillerConfig(T *testing.T) {
 	T.Run("rejects a collector timeout that outlasts the whole attempt", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &FulfillerConfig{FulfillmentTimeout: time.Minute, CollectorTimeout: time.Hour}
+		cfg := &FulfillerConfig{FulfillmentTimeout: primitivesconfig.Duration(time.Minute), CollectorTimeout: primitivesconfig.Duration(time.Hour)}
 		cfg.EnsureDefaults()
 
 		err := cfg.ValidateWithContext(t.Context())
@@ -124,7 +125,7 @@ func TestSweeperConfig(T *testing.T) {
 		cfg := &SweeperConfig{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultRequestRetention, cfg.RequestRetention)
+		test.EqOp(t, DefaultRequestRetention, cfg.RequestRetention.Duration())
 		test.EqOp(t, DefaultSweepBatchSize, cfg.BatchSize)
 		test.False(t, cfg.DisableReap)
 

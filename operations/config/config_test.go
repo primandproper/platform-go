@@ -6,6 +6,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/operations"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
 )
@@ -21,7 +23,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 
 		test.EqOp(t, operations.DefaultQueueName, cfg.Operations.QueueName)
 		test.EqOp(t, operations.DefaultWorkerBatch, cfg.Worker.Batch)
-		test.EqOp(t, operations.DefaultWatcherPoll, cfg.Watcher.Poll)
+		test.EqOp(t, operations.DefaultWatcherPoll, cfg.Watcher.Poll.Duration())
 
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -59,9 +61,9 @@ func TestConfig_Validate(T *testing.T) {
 	// ValidatableWithContext, so it would otherwise be skipped entirely — which
 	// is the failure mode this test exists to catch.
 	for name, mutate := range map[string]func(*Config){
-		"a bad operations config": func(c *Config) { c.Operations.Retention = time.Millisecond },
+		"a bad operations config": func(c *Config) { c.Operations.Retention = primitivesconfig.Duration(time.Millisecond) },
 		"a bad worker config":     func(c *Config) { c.Worker.Batch = -1 },
-		"a bad watcher config":    func(c *Config) { c.Watcher.Poll = time.Millisecond },
+		"a bad watcher config":    func(c *Config) { c.Watcher.Poll = primitivesconfig.Duration(time.Millisecond) },
 		"a bad queue config":      func(c *Config) { c.Queue.Name = "" },
 	} {
 		T.Run(name, func(t *testing.T) {

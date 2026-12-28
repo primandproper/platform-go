@@ -11,6 +11,7 @@ import (
 	"github.com/primandproper/platform-go/v15/saga/migrations"
 
 	cachememory "github.com/primandproper/primitives-go/v3/cache/memory"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/database/sqlite"
@@ -80,7 +81,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 
 		test.EqOp(t, saga.DefaultTablePrefix, cfg.TablePrefix)
 		test.EqOp(t, saga.DefaultEventTopic, cfg.EventTopic)
-		test.EqOp(t, saga.DefaultPollInterval, cfg.Worker.PollInterval)
+		test.EqOp(t, saga.DefaultPollInterval, cfg.Worker.PollInterval.Duration())
 	})
 
 	T.Run("leaves set values alone", func(t *testing.T) {
@@ -110,8 +111,8 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		t.Parallel()
 
 		cfg := validConfig()
-		cfg.Worker.StepTimeout = time.Hour
-		cfg.Worker.AdvanceTimeout = time.Second
+		cfg.Worker.StepTimeout = primitivesconfig.Duration(time.Hour)
+		cfg.Worker.AdvanceTimeout = primitivesconfig.Duration(time.Second)
 
 		err := cfg.ValidateWithContext(t.Context())
 		must.Error(t, err)
@@ -125,7 +126,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		t.Parallel()
 
 		cfg := validConfig()
-		cfg.Worker.LeaseDuration = time.Second
+		cfg.Worker.LeaseDuration = primitivesconfig.Duration(time.Second)
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -153,8 +154,8 @@ func TestNewStore(T *testing.T) {
 		t.Parallel()
 
 		cfg := validConfig()
-		cfg.Worker.StepTimeout = time.Hour
-		cfg.Worker.AdvanceTimeout = time.Second
+		cfg.Worker.StepTimeout = primitivesconfig.Duration(time.Hour)
+		cfg.Worker.AdvanceTimeout = primitivesconfig.Duration(time.Second)
 
 		_, err := NewStore(t.Context(), cfg, newClient(t))
 		test.Error(t, err)
@@ -240,8 +241,8 @@ func TestNewWorker(T *testing.T) {
 		must.NoError(t, err)
 
 		cfg := validConfig()
-		cfg.Worker.StepTimeout = time.Hour
-		cfg.Worker.AdvanceTimeout = time.Second
+		cfg.Worker.StepTimeout = primitivesconfig.Duration(time.Hour)
+		cfg.Worker.AdvanceTimeout = primitivesconfig.Duration(time.Second)
 
 		_, err = NewWorker(t.Context(), cfg, client, store, registry(t), newLocker(t))
 		test.Error(t, err)
@@ -273,7 +274,7 @@ func TestNewWorker(T *testing.T) {
 		migrate(t, client, saga.DefaultTablePrefix)
 
 		cfg := validConfig()
-		cfg.Worker.PollInterval = time.Millisecond
+		cfg.Worker.PollInterval = primitivesconfig.Duration(time.Millisecond)
 
 		store, err := NewStore(t.Context(), cfg, client)
 		must.NoError(t, err)

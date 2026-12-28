@@ -882,8 +882,8 @@ func TestRelay_lifecycle(T *testing.T) {
 		relay, rec := newTestRelay(t, client, c, func(cfg *RelayConfig) {
 			// Long enough that no tick fires: anything published here was
 			// published by a cycle Close started, and Close starts none.
-			cfg.PollInterval = time.Hour
-			cfg.ReapInterval = time.Hour
+			cfg.PollInterval = config.Duration(time.Hour)
+			cfg.ReapInterval = config.Duration(time.Hour)
 		})
 
 		enqueue(t, client, newTestWriter(t, c), Message{Topic: "orders", Payload: map[string]any{"id": "a"}})

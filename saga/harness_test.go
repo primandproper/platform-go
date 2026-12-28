@@ -282,7 +282,7 @@ func testWorkerConfig() *WorkerConfig {
 	cfg := &WorkerConfig{}
 	cfg.EnsureDefaults()
 
-	cfg.PollInterval = time.Millisecond
+	cfg.PollInterval = config.Duration(time.Millisecond)
 	cfg.Backoff.MaxAttempts = 2
 	cfg.Backoff.InitialDelay = config.Duration(time.Millisecond)
 	cfg.Backoff.MaxDelay = config.Duration(time.Millisecond)

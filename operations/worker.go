@@ -165,7 +165,7 @@ func (w *Worker) Run(ctx context.Context) error {
 			continue
 		}
 
-		if waitErr := w.queue.Wait(ctx, w.cfg.Poll); waitErr != nil {
+		if waitErr := w.queue.Wait(ctx, w.cfg.Poll.Duration()); waitErr != nil {
 			return platformerrors.Wrap(waitErr, "running the operations worker")
 		}
 	}
@@ -178,7 +178,7 @@ func (w *Worker) pass(ctx context.Context) (int, error) {
 	// to have both taken away, but nothing rests on the two agreeing: the row's
 	// guarded Begin is what decides who runs an operation, and a queue lease that
 	// lapses early costs a wasted claim rather than a second execution.
-	items, err := w.queue.Claim(ctx, w.cfg.Batch, w.cfg.Lease)
+	items, err := w.queue.Claim(ctx, w.cfg.Batch, w.cfg.Lease.Duration())
 	if err != nil {
 		return 0, err
 	}
@@ -250,10 +250,10 @@ func (w *Worker) execute(ctx context.Context, item workqueue.Item[string]) {
 	// clean deploy would leave every in-flight operation to be reclaimed and run
 	// again by whoever comes back up — turning the ordinary case into the
 	// duplicate-execution case.
-	writeCtx, cancelWrites := context.WithTimeout(context.WithoutCancel(ctx), w.cfg.Lease)
+	writeCtx, cancelWrites := context.WithTimeout(context.WithoutCancel(ctx), w.cfg.Lease.Duration())
 	defer cancelWrites()
 
-	op, err := w.store.Begin(writeCtx, item.Key, item.Attempts, w.cfg.Lease)
+	op, err := w.store.Begin(writeCtx, item.Key, item.Attempts, w.cfg.Lease.Duration())
 	if err != nil {
 		// Not ours to run: finished by somebody else, cancelled, or still leased
 		// by a worker that has not given it up. The queue item is completed
@@ -285,7 +285,7 @@ func (w *Worker) execute(ctx context.Context, item workqueue.Item[string]) {
 			span.Acknowledge(err, "releasing operation for retry")
 		}
 
-		if err = w.queue.Release(writeCtx, w.cfg.RetryDelay, errorOf(result.opErr), item); err != nil {
+		if err = w.queue.Release(writeCtx, w.cfg.RetryDelay.Duration(), errorOf(result.opErr), item); err != nil {
 			span.Acknowledge(err, "releasing operation queue item")
 		}
 
@@ -335,7 +335,7 @@ func (w *Worker) run(
 	// item.Attempts is the queue's count, incremented by the claim before this
 	// attempt began — so it is how many attempts have been made, this one
 	// included, which is the same number the retry decision below compares.
-	rep := newReporter(w.store, w.o11y.Logger(), op, w.cfg.Lease, w.cfg.ProgressInterval, Attempt{
+	rep := newReporter(w.store, w.o11y.Logger(), op, w.cfg.Lease.Duration(), w.cfg.ProgressInterval.Duration(), Attempt{
 		ID:     op.ID,
 		Number: item.Attempts,
 		Final:  item.Attempts >= w.maxAttempts(bound),

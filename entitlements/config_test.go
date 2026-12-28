@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	"github.com/shoenig/test"
 )
 
@@ -16,27 +18,27 @@ func TestCheckerConfig_EnsureDefaults(T *testing.T) {
 		cfg := &CheckerConfig{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultCacheTTL, cfg.CacheTTL)
+		test.EqOp(t, DefaultCacheTTL, cfg.CacheTTL.Duration())
 		test.EqOp(t, DefaultCachePrefix, cfg.CachePrefix)
 	})
 
 	T.Run("leaves set knobs alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &CheckerConfig{CacheTTL: time.Minute, CachePrefix: "ent:"}
+		cfg := &CheckerConfig{CacheTTL: primitivesconfig.Duration(time.Minute), CachePrefix: "ent:"}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Minute, cfg.CacheTTL)
+		test.EqOp(t, time.Minute, cfg.CacheTTL.Duration())
 		test.EqOp(t, "ent:", cfg.CachePrefix)
 	})
 
 	T.Run("a non-positive TTL falls back to the default", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &CheckerConfig{CacheTTL: -time.Second}
+		cfg := &CheckerConfig{CacheTTL: primitivesconfig.Duration(-time.Second)}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultCacheTTL, cfg.CacheTTL)
+		test.EqOp(t, DefaultCacheTTL, cfg.CacheTTL.Duration())
 	})
 }
 
@@ -63,7 +65,7 @@ func TestCheckerConfig_ValidateWithContext(T *testing.T) {
 
 		// Past this the cache is not accelerating the plan lookup, it is deciding
 		// entitlements.
-		cfg := &CheckerConfig{CacheTTL: MaxCacheTTL + time.Second}
+		cfg := &CheckerConfig{CacheTTL: primitivesconfig.Duration(MaxCacheTTL + time.Second)}
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -71,7 +73,7 @@ func TestCheckerConfig_ValidateWithContext(T *testing.T) {
 	T.Run("accepts the maximum exactly", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &CheckerConfig{CacheTTL: MaxCacheTTL}
+		cfg := &CheckerConfig{CacheTTL: primitivesconfig.Duration(MaxCacheTTL)}
 
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -81,7 +83,7 @@ func TestCheckerConfig_ValidateWithContext(T *testing.T) {
 
 		// Whether it names a real plan is a question only the Catalog can answer,
 		// and NewPlanChecker asks it there.
-		cfg := &CheckerConfig{CacheTTL: time.Second, FallbackPlan: "not_a_plan"}
+		cfg := &CheckerConfig{CacheTTL: primitivesconfig.Duration(time.Second), FallbackPlan: "not_a_plan"}
 
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})

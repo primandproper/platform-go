@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
 )
@@ -55,7 +57,7 @@ func TestNewWorker(T *testing.T) {
 		w := newTestWorker(t, nil, func(context.Context, Due[string]) error { return nil })
 
 		test.EqOp(t, DefaultWorkerBatch, w.cfg.Batch)
-		test.EqOp(t, DefaultWorkerLease, w.cfg.Lease)
+		test.EqOp(t, DefaultWorkerLease, w.cfg.Lease.Duration())
 	})
 
 	// A worker with nothing to call would claim every timer and mark it fired,
@@ -249,7 +251,7 @@ func TestNewWorker_RejectsAnInvalidConfig(T *testing.T) {
 	set, err := New[string](T.Context(), validConfig(), postgresClient())
 	must.NoError(T, err)
 
-	_, err = NewWorker(T.Context(), &WorkerConfig{Poll: time.Nanosecond}, set,
+	_, err = NewWorker(T.Context(), &WorkerConfig{Poll: primitivesconfig.Duration(time.Nanosecond)}, set,
 		func(context.Context, Due[string]) error { return nil })
 
 	test.Error(T, err)
@@ -266,7 +268,7 @@ func TestWorker_RidesOutAFailingDatabase(T *testing.T) {
 	set, err := New[string](T.Context(), validConfig(), failingClient(sentinel))
 	must.NoError(T, err)
 
-	w, err := NewWorker(T.Context(), &WorkerConfig{Poll: 10 * time.Millisecond}, set,
+	w, err := NewWorker(T.Context(), &WorkerConfig{Poll: primitivesconfig.Duration(10 * time.Millisecond)}, set,
 		func(context.Context, Due[string]) error { return nil })
 	must.NoError(T, err)
 

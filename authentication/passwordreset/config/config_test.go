@@ -87,9 +87,9 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, passwordreset.DefaultTablePrefix, cfg.TablePrefix)
-		test.EqOp(t, passwordreset.DefaultTokenLifetime, cfg.TokenLifetime)
+		test.EqOp(t, passwordreset.DefaultTokenLifetime, cfg.TokenLifetime.Duration())
 		must.NotNil(t, cfg.RequestFloor)
-		test.EqOp(t, passwordreset.DefaultRequestFloor, *cfg.RequestFloor)
+		test.EqOp(t, passwordreset.DefaultRequestFloor, cfg.RequestFloor.Duration())
 		must.NotNil(t, cfg.SweepInterval)
 		test.EqOp(t, DefaultSweepInterval, cfg.SweepInterval.Duration())
 	})
@@ -102,15 +102,15 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		// would take the answer away.
 		cfg := &Config{
 			TablePrefix:   "app",
-			TokenLifetime: 15 * time.Minute,
-			RequestFloor:  pointer.To(time.Duration(0)),
+			TokenLifetime: config.Duration(15 * time.Minute),
+			RequestFloor:  pointer.To(config.Duration(0)),
 			SweepInterval: pointer.To(config.Duration(0)),
 		}
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, "app", cfg.TablePrefix)
-		test.EqOp(t, 15*time.Minute, cfg.TokenLifetime)
-		test.EqOp(t, time.Duration(0), *cfg.RequestFloor)
+		test.EqOp(t, 15*time.Minute, cfg.TokenLifetime.Duration())
+		test.EqOp(t, time.Duration(0), cfg.RequestFloor.Duration())
 		test.EqOp(t, time.Duration(0), cfg.SweepInterval.Duration())
 	})
 }
@@ -124,8 +124,8 @@ func TestConfig_Validate(T *testing.T) {
 		must.NoError(t, (&Config{}).ValidateWithContext(t.Context()))
 		must.NoError(t, (&Config{
 			TablePrefix:   "app",
-			TokenLifetime: time.Minute,
-			RequestFloor:  pointer.To(time.Second),
+			TokenLifetime: config.Duration(time.Minute),
+			RequestFloor:  pointer.To(config.Duration(time.Second)),
 			SweepInterval: pointer.To(config.Duration(time.Minute)),
 		}).ValidateWithContext(t.Context()))
 	})
@@ -140,13 +140,13 @@ func TestConfig_Validate(T *testing.T) {
 	T.Run("refuses a negative lifetime", func(t *testing.T) {
 		t.Parallel()
 
-		must.Error(t, (&Config{TokenLifetime: -time.Minute}).ValidateWithContext(t.Context()))
+		must.Error(t, (&Config{TokenLifetime: config.Duration(-time.Minute)}).ValidateWithContext(t.Context()))
 	})
 
 	T.Run("refuses a negative floor", func(t *testing.T) {
 		t.Parallel()
 
-		err := (&Config{RequestFloor: pointer.To(-time.Second)}).ValidateWithContext(t.Context())
+		err := (&Config{RequestFloor: pointer.To(config.Duration(-time.Second))}).ValidateWithContext(t.Context())
 		must.Error(t, err)
 		test.StrContains(t, err.Error(), "requestFloor")
 	})
@@ -271,7 +271,7 @@ func TestNewService(T *testing.T) {
 
 		mailer := &recordingMailer{}
 		svc, err := NewService(t.Context(),
-			&Config{TokenLifetime: 7 * time.Minute, RequestFloor: pointer.To(time.Duration(0))},
+			&Config{TokenLifetime: config.Duration(7 * time.Minute), RequestFloor: pointer.To(config.Duration(0))},
 			testDBClient(t), issuing(&ttls), knownDirectory{}, newArgon2(t), mailer)
 		must.NoError(t, err)
 
@@ -286,7 +286,7 @@ func TestNewService(T *testing.T) {
 		var ttls []time.Duration
 
 		svc, err := NewService(t.Context(),
-			&Config{TokenLifetime: 7 * time.Minute, RequestFloor: pointer.To(time.Duration(0))},
+			&Config{TokenLifetime: config.Duration(7 * time.Minute), RequestFloor: pointer.To(config.Duration(0))},
 			testDBClient(t), issuing(&ttls), knownDirectory{}, newArgon2(t), &recordingMailer{},
 			WithServiceOptions(passwordreset.WithTokenLifetime(3*time.Minute)))
 		must.NoError(t, err)
@@ -307,7 +307,7 @@ func TestNewService(T *testing.T) {
 	T.Run("refuses an invalid config", func(t *testing.T) {
 		t.Parallel()
 
-		svc, err := NewService(t.Context(), &Config{TokenLifetime: -time.Minute}, testDBClient(t),
+		svc, err := NewService(t.Context(), &Config{TokenLifetime: config.Duration(-time.Minute)}, testDBClient(t),
 			&passwordresetmock.StoreMock{}, knownDirectory{}, newArgon2(t), &recordingMailer{})
 		test.Error(t, err)
 		test.Nil(t, svc)

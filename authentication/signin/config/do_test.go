@@ -195,7 +195,7 @@ func TestRegisterService(T *testing.T) {
 		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, MagicLinks: &MagicLinksConfig{
 			TablePrefix:   "app",
 			SweepInterval: pointer.To(config.Duration(0)),
-			RequestFloor:  time.Millisecond,
+			RequestFloor:  config.Duration(time.Millisecond),
 		}})))
 		do.ProvideValue[signin.MagicLinkMailer](i, discardingMailer{})
 		RegisterService(i)
@@ -211,7 +211,7 @@ func TestRegisterService(T *testing.T) {
 		cfg := &Config{
 			DefaultOwnerRoles:   ownerRoles,
 			RefreshTokens:       RefreshTokensConfig{SweepInterval: pointer.To(config.Duration(0))},
-			HandleReminderFloor: time.Millisecond,
+			HandleReminderFloor: config.Duration(time.Millisecond),
 		}
 
 		i := withRegistrar(withAuthenticator(t, base(t, cfg)))
@@ -277,7 +277,7 @@ func TestRegisterService(T *testing.T) {
 
 		refused := errors.New("too short")
 
-		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{VerificationLinkTTL: time.Hour}})))
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{VerificationLinkTTL: config.Duration(time.Hour)}})))
 		do.ProvideValue(i, signin.PasswordPolicy(func(context.Context, string) error { return refused }))
 		RegisterService(i)
 
@@ -330,7 +330,7 @@ func TestRegisterService(T *testing.T) {
 
 		refused := errors.New("accept the terms")
 
-		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{VerificationLinkTTL: time.Hour}})))
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{VerificationLinkTTL: config.Duration(time.Hour)}})))
 		do.ProvideValue(i, signin.RegistrationPolicy(func(context.Context, *signin.Registration) error { return refused }))
 		RegisterService(i)
 

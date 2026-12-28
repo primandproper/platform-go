@@ -89,8 +89,8 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, ProviderCache, cfg.Provider)
-		test.EqOp(t, sessions.DefaultAbsoluteTimeout, cfg.AbsoluteTimeout)
-		test.EqOp(t, sessions.DefaultIdleTimeout, pointer.Dereference(cfg.IdleTimeout))
+		test.EqOp(t, sessions.DefaultAbsoluteTimeout, cfg.AbsoluteTimeout.Duration())
+		test.EqOp(t, sessions.DefaultIdleTimeout, pointer.Dereference(cfg.IdleTimeout).Duration())
 		test.EqOp(t, sessionshttp.DefaultCookieName, cfg.CookieName)
 	})
 
@@ -99,16 +99,16 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 
 		cfg := &Config{
 			Provider:        ProviderDatabase,
-			AbsoluteTimeout: time.Hour,
-			IdleTimeout:     pointer.To(time.Minute),
+			AbsoluteTimeout: config.Duration(time.Hour),
+			IdleTimeout:     pointer.To(config.Duration(time.Minute)),
 			CookieName:      "sid",
 			SweepInterval:   pointer.To(config.Duration(time.Second)),
 		}
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, ProviderDatabase, cfg.Provider)
-		test.EqOp(t, time.Hour, cfg.AbsoluteTimeout)
-		test.EqOp(t, time.Minute, pointer.Dereference(cfg.IdleTimeout))
+		test.EqOp(t, time.Hour, cfg.AbsoluteTimeout.Duration())
+		test.EqOp(t, time.Minute, pointer.Dereference(cfg.IdleTimeout).Duration())
 		test.EqOp(t, "sid", cfg.CookieName)
 		test.EqOp(t, time.Second, pointer.Dereference(cfg.SweepInterval).Duration())
 	})
@@ -144,10 +144,10 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 	T.Run("leaves a spelled zero idle timeout alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{IdleTimeout: pointer.To(time.Duration(0))}
+		cfg := &Config{IdleTimeout: pointer.To(config.Duration(0))}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Duration(0), pointer.Dereference(cfg.IdleTimeout))
+		test.EqOp(t, time.Duration(0), pointer.Dereference(cfg.IdleTimeout).Duration())
 	})
 
 	// TouchInterval is the one field this method leaves alone either way: the
@@ -210,7 +210,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		t.Parallel()
 
 		cfg := memoryConfig()
-		cfg.IdleTimeout = pointer.To(-time.Minute)
+		cfg.IdleTimeout = pointer.To(config.Duration(-time.Minute))
 
 		must.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -255,8 +255,8 @@ func TestConfig_SweepInterval(T *testing.T) {
 
 			store, err := NewStore[principal](t.Context(), &Config{
 				Provider:        ProviderDatabase,
-				AbsoluteTimeout: time.Minute,
-				IdleTimeout:     pointer.To(time.Minute),
+				AbsoluteTimeout: config.Duration(time.Minute),
+				IdleTimeout:     pointer.To(config.Duration(time.Minute)),
 				SweepInterval:   pointer.To(config.Duration(0)),
 			}, client)
 			must.NoError(t, err)
@@ -287,8 +287,8 @@ func TestConfig_SweepInterval(T *testing.T) {
 
 			store, err := NewStore[principal](t.Context(), &Config{
 				Provider:        ProviderDatabase,
-				AbsoluteTimeout: time.Minute,
-				IdleTimeout:     pointer.To(time.Minute),
+				AbsoluteTimeout: config.Duration(time.Minute),
+				IdleTimeout:     pointer.To(config.Duration(time.Minute)),
 			}, client)
 			must.NoError(t, err)
 
@@ -317,8 +317,8 @@ func TestConfig_IdleTimeout(T *testing.T) {
 		c := newStubClock()
 
 		cfg := memoryConfig()
-		cfg.AbsoluteTimeout = 24 * time.Hour
-		cfg.IdleTimeout = pointer.To(time.Duration(0))
+		cfg.AbsoluteTimeout = config.Duration(24 * time.Hour)
+		cfg.IdleTimeout = pointer.To(config.Duration(0))
 
 		store, err := NewStore[principal](t.Context(), cfg, nil,
 			WithStoreOptions(sessions.WithClock(c)))
@@ -346,7 +346,7 @@ func TestConfig_IdleTimeout(T *testing.T) {
 		c := newStubClock()
 
 		cfg := memoryConfig()
-		cfg.AbsoluteTimeout = 24 * time.Hour
+		cfg.AbsoluteTimeout = config.Duration(24 * time.Hour)
 
 		store, err := NewStore[principal](t.Context(), cfg, nil,
 			WithStoreOptions(sessions.WithClock(c)))
@@ -377,8 +377,8 @@ func TestConfig_TouchInterval(T *testing.T) {
 		c := newStubClock()
 
 		cfg := memoryConfig()
-		cfg.IdleTimeout = pointer.To(30 * time.Minute)
-		cfg.TouchInterval = pointer.To(time.Duration(0))
+		cfg.IdleTimeout = pointer.To(config.Duration(30 * time.Minute))
+		cfg.TouchInterval = pointer.To(config.Duration(0))
 
 		store, err := NewStore[principal](t.Context(), cfg, nil,
 			WithStoreOptions(sessions.WithClock(c)))
@@ -407,7 +407,7 @@ func TestConfig_TouchInterval(T *testing.T) {
 		c := newStubClock()
 
 		cfg := memoryConfig()
-		cfg.IdleTimeout = pointer.To(30 * time.Minute)
+		cfg.IdleTimeout = pointer.To(config.Duration(30 * time.Minute))
 
 		store, err := NewStore[principal](t.Context(), cfg, nil,
 			WithStoreOptions(sessions.WithClock(c)))
@@ -432,7 +432,7 @@ func TestConfig_TouchInterval(T *testing.T) {
 		t.Parallel()
 
 		cfg := memoryConfig()
-		cfg.IdleTimeout = pointer.To(30 * time.Second)
+		cfg.IdleTimeout = pointer.To(config.Duration(30 * time.Second))
 
 		store, err := NewStore[principal](t.Context(), cfg, nil)
 		must.NoError(t, err)
@@ -569,9 +569,9 @@ func TestNewStore(T *testing.T) {
 		t.Parallel()
 
 		cfg := memoryConfig()
-		cfg.AbsoluteTimeout = 2 * time.Hour
-		cfg.IdleTimeout = pointer.To(20 * time.Minute)
-		cfg.TouchInterval = pointer.To(30 * time.Second)
+		cfg.AbsoluteTimeout = config.Duration(2 * time.Hour)
+		cfg.IdleTimeout = pointer.To(config.Duration(20 * time.Minute))
+		cfg.TouchInterval = pointer.To(config.Duration(30 * time.Second))
 
 		store, err := NewStore[principal](t.Context(), cfg, nil)
 		must.NoError(t, err)
@@ -600,7 +600,7 @@ func TestNewStore(T *testing.T) {
 		t.Parallel()
 
 		cfg := memoryConfig()
-		cfg.IdleTimeout = pointer.To(20 * time.Minute)
+		cfg.IdleTimeout = pointer.To(config.Duration(20 * time.Minute))
 
 		store, err := NewStore[principal](t.Context(), cfg, nil,
 			WithStoreOptions(sessions.WithIdleTimeout(5*time.Minute)))
@@ -613,7 +613,7 @@ func TestNewStore(T *testing.T) {
 		t.Parallel()
 
 		cfg := memoryConfig()
-		cfg.TouchInterval = pointer.To(-time.Second)
+		cfg.TouchInterval = pointer.To(config.Duration(-time.Second))
 
 		_, err := NewStore[principal](t.Context(), cfg, nil)
 		must.Error(t, err)

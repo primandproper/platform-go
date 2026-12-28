@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
@@ -72,7 +73,7 @@ type WorkerConfig struct {
 	// information. It is a backstop, not a schedule: a worker sleeps until the
 	// nearest outstanding timer is owed, so this only bounds how long a lost
 	// wakeup or a failed next-due read can delay a firing.
-	Poll time.Duration `env:"POLL" json:"poll,omitempty" yaml:"poll,omitempty"`
+	Poll primitivesconfig.Duration `env:"POLL" json:"poll,omitempty" yaml:"poll,omitempty"`
 
 	// Lease is how long a claimed batch is held before the fleet may take it
 	// back.
@@ -84,13 +85,13 @@ type WorkerConfig struct {
 	// first worker is still running it. Validation cannot check this — it does
 	// not know how long a handler takes — so it is the one knob worth doing
 	// arithmetic on.
-	Lease time.Duration `env:"LEASE" json:"lease,omitempty" yaml:"lease,omitempty"`
+	Lease primitivesconfig.Duration `env:"LEASE" json:"lease,omitempty" yaml:"lease,omitempty"`
 
 	// RetryDelay is how long a firing whose handler failed is pushed out before
 	// it becomes due again. It is a flat delay rather than a backoff curve
 	// because Config.MaxAttempts is what bounds a failing timer; a caller who
 	// wants a curve calls Release directly from their own loop.
-	RetryDelay time.Duration `env:"RETRY_DELAY" json:"retryDelay,omitempty" yaml:"retryDelay,omitempty"`
+	RetryDelay primitivesconfig.Duration `env:"RETRY_DELAY" json:"retryDelay,omitempty" yaml:"retryDelay,omitempty"`
 
 	// Batch is how many due timers one pass claims.
 	Batch int `env:"BATCH" json:"batch,omitempty" yaml:"batch,omitempty"`
@@ -105,13 +106,13 @@ var _ validation.ValidatableWithContext = (*WorkerConfig)(nil)
 // EnsureDefaults fills unset knobs with the package defaults.
 func (cfg *WorkerConfig) EnsureDefaults() {
 	if cfg.Poll <= 0 {
-		cfg.Poll = DefaultWorkerPoll
+		cfg.Poll = primitivesconfig.Duration(DefaultWorkerPoll)
 	}
 	if cfg.Lease <= 0 {
-		cfg.Lease = DefaultWorkerLease
+		cfg.Lease = primitivesconfig.Duration(DefaultWorkerLease)
 	}
 	if cfg.RetryDelay <= 0 {
-		cfg.RetryDelay = DefaultWorkerRetryDelay
+		cfg.RetryDelay = primitivesconfig.Duration(DefaultWorkerRetryDelay)
 	}
 	if cfg.Batch <= 0 {
 		cfg.Batch = DefaultWorkerBatch
@@ -218,7 +219,7 @@ func (w *Worker[K]) Run(ctx context.Context) error {
 			continue
 		}
 
-		if waitErr := w.timers.Wait(ctx, w.cfg.Poll); waitErr != nil {
+		if waitErr := w.timers.Wait(ctx, w.cfg.Poll.Duration()); waitErr != nil {
 			return platformerrors.Wrap(waitErr, "running the timer worker")
 		}
 	}
@@ -226,7 +227,7 @@ func (w *Worker[K]) Run(ctx context.Context) error {
 
 // pass claims one batch and fires it, reporting how many timers it claimed.
 func (w *Worker[K]) pass(ctx context.Context) (int, error) {
-	due, err := w.timers.Claim(ctx, w.cfg.Batch, w.cfg.Lease)
+	due, err := w.timers.Claim(ctx, w.cfg.Batch, w.cfg.Lease.Duration())
 	if err != nil {
 		return 0, err
 	}
@@ -250,7 +251,7 @@ func (w *Worker[K]) pass(ctx context.Context) (int, error) {
 	// context exists to preserve. The name still says this worker holds the
 	// firing right up until somebody else takes it, which is the only moment the
 	// write should stop landing.
-	writeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), w.cfg.Lease)
+	writeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), w.cfg.Lease.Duration())
 	defer cancel()
 
 	if len(fired) > 0 {
@@ -264,7 +265,7 @@ func (w *Worker[K]) pass(ctx context.Context) (int, error) {
 
 	for i := range failed {
 		if releaseErr := w.timers.
-			Release(writeCtx, w.cfg.RetryDelay, failed[i].cause, failed[i].due...); releaseErr != nil {
+			Release(writeCtx, w.cfg.RetryDelay.Duration(), failed[i].cause, failed[i].due...); releaseErr != nil {
 			w.logKeys(failed[i].due).Error("releasing failed timers", releaseErr)
 		}
 	}

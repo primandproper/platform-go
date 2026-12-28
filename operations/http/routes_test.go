@@ -12,6 +12,7 @@ import (
 	"github.com/primandproper/platform-go/v15/operations"
 	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/encoding"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/eventstream/sse"
@@ -612,8 +613,8 @@ func TestHandlers_stream(T *testing.T) {
 		store := newStreamingStore("op1", tenancy.Of("u1"))
 
 		watcher, err := operations.NewWatcher(t.Context(), &operations.WatcherConfig{
-			Poll:            100 * time.Millisecond,
-			MinReadInterval: time.Millisecond,
+			Poll:            primitivesconfig.Duration(100 * time.Millisecond),
+			MinReadInterval: primitivesconfig.Duration(time.Millisecond),
 		}, stubClient{}, store)
 		must.NoError(t, err)
 
@@ -651,8 +652,8 @@ func TestHandlers_stream(T *testing.T) {
 		store := newStreamingStore("op1", tenancy.Of("u1"))
 
 		watcher, err := operations.NewWatcher(t.Context(), &operations.WatcherConfig{
-			Poll:            100 * time.Millisecond,
-			MinReadInterval: time.Millisecond,
+			Poll:            primitivesconfig.Duration(100 * time.Millisecond),
+			MinReadInterval: primitivesconfig.Duration(time.Millisecond),
 		}, stubClient{}, store)
 		must.NoError(t, err)
 
@@ -695,8 +696,8 @@ func TestHandlers_stream(T *testing.T) {
 		store := newStreamingStore("op1", tenancy.Of("u1"))
 
 		watcher, err := operations.NewWatcher(t.Context(), &operations.WatcherConfig{
-			Poll:            100 * time.Millisecond,
-			MinReadInterval: time.Millisecond,
+			Poll:            primitivesconfig.Duration(100 * time.Millisecond),
+			MinReadInterval: primitivesconfig.Duration(time.Millisecond),
 		}, stubClient{}, store)
 		must.NoError(t, err)
 

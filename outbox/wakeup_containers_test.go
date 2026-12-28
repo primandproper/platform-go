@@ -56,8 +56,8 @@ func liveRelay(t *testing.T, client database.Client, table string, opts ...Relay
 	cfg := &RelayConfig{
 		TablePrefix:  table,
 		ClaimMode:    ClaimSkipLocked,
-		PollInterval: pollFloor,
-		ReapInterval: pollFloor,
+		PollInterval: config.Duration(pollFloor),
+		ReapInterval: config.Duration(pollFloor),
 	}
 
 	relay, err := NewRelay(t.Context(), cfg, client, provider, opts...)

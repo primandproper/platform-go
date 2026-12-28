@@ -321,7 +321,7 @@ func NewWorker(
 	// third party and is the single most useful span this package emits.
 	client, err := httpclient.NewHTTPClient(append(
 		cfg.HTTPClient.Options(),
-		httpclient.WithTimeout(cfg.Worker.RequestTimeout),
+		httpclient.WithTimeout(cfg.Worker.RequestTimeout.Duration()),
 		httpclient.WithTracing(true),
 		httpclient.WithLogger(logger),
 		httpclient.WithTracerProvider(tracerProvider),
@@ -389,7 +389,7 @@ func EnsureHTTPClient(cfg *Config) (*http.Client, error) {
 
 	return httpclient.NewHTTPClient(append(
 		cfg.HTTPClient.Options(),
-		httpclient.WithTimeout(cfg.Worker.RequestTimeout),
+		httpclient.WithTimeout(cfg.Worker.RequestTimeout.Duration()),
 		httpclient.WithTracing(true),
 	)...)
 }

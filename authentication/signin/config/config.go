@@ -157,22 +157,22 @@ type Config struct {
 
 	// TokenTTL is how long an ordinary sign-in's token lives. Unset takes
 	// signin.DefaultTokenTTL.
-	TokenTTL time.Duration `env:"TOKEN_TTL" json:"tokenTTL,omitempty" yaml:"tokenTTL,omitempty"`
+	TokenTTL config.Duration `env:"TOKEN_TTL" json:"tokenTTL,omitempty" yaml:"tokenTTL,omitempty"`
 
 	// AdminTokenTTL is how long an administrative sign-in's token lives. Unset
 	// takes signin.DefaultAdminTokenTTL.
-	AdminTokenTTL time.Duration `env:"ADMIN_TOKEN_TTL" json:"adminTokenTTL,omitempty" yaml:"adminTokenTTL,omitempty"`
+	AdminTokenTTL config.Duration `env:"ADMIN_TOKEN_TTL" json:"adminTokenTTL,omitempty" yaml:"adminTokenTTL,omitempty"`
 
 	// ImpersonationTokenTTL is how long an impersonation token lives. Unset
 	// takes signin.DefaultImpersonationTokenTTL. It does nothing without a
 	// registered signin.ImpersonationPolicy, which is what opens the door.
-	ImpersonationTokenTTL time.Duration `env:"IMPERSONATION_TOKEN_TTL" json:"impersonationTokenTTL,omitempty" yaml:"impersonationTokenTTL,omitempty"`
+	ImpersonationTokenTTL config.Duration `env:"IMPERSONATION_TOKEN_TTL" json:"impersonationTokenTTL,omitempty" yaml:"impersonationTokenTTL,omitempty"`
 
 	// HandleReminderFloor is the minimum time Service.RequestHandleReminder
 	// takes. Unset takes signin.DefaultHandleReminderFloor. Set it above the
 	// slowest mail send the deployment makes, as signin.WithHandleReminderFloor
 	// explains.
-	HandleReminderFloor time.Duration `env:"HANDLE_REMINDER_FLOOR" json:"handleReminderFloor,omitempty" yaml:"handleReminderFloor,omitempty"`
+	HandleReminderFloor config.Duration `env:"HANDLE_REMINDER_FLOOR" json:"handleReminderFloor,omitempty" yaml:"handleReminderFloor,omitempty"`
 }
 
 // RefreshTokensConfig is refresh-token rotation's block.
@@ -199,11 +199,11 @@ type RefreshTokensConfig struct {
 
 	// TTL is how long an ordinary sign-in lasts. Unset takes
 	// signin.DefaultRefreshTokenTTL.
-	TTL time.Duration `env:"TTL" json:"ttl,omitempty" yaml:"ttl,omitempty"`
+	TTL config.Duration `env:"TTL" json:"ttl,omitempty" yaml:"ttl,omitempty"`
 
 	// AdminTTL is how long an administrative sign-in lasts. Unset takes
 	// signin.DefaultAdminRefreshTokenTTL.
-	AdminTTL time.Duration `env:"ADMIN_TTL" json:"adminTTL,omitempty" yaml:"adminTTL,omitempty"`
+	AdminTTL config.Duration `env:"ADMIN_TTL" json:"adminTTL,omitempty" yaml:"adminTTL,omitempty"`
 
 	// RefuseSupersededTokens makes signin.Service.CheckSignIn refuse an access
 	// token its login has since replaced, as signin.WithSupersededTokenRefusal
@@ -228,12 +228,12 @@ type MagicLinksConfig struct {
 
 	// TTL is how long a sign-in link stays redeemable. Unset takes
 	// signin.DefaultMagicLinkTTL.
-	TTL time.Duration `env:"TTL" json:"ttl,omitempty" yaml:"ttl,omitempty"`
+	TTL config.Duration `env:"TTL" json:"ttl,omitempty" yaml:"ttl,omitempty"`
 
 	// RequestFloor is the minimum time Service.RequestMagicLink takes. Unset
 	// takes signin.DefaultMagicLinkRequestFloor. Set it above the slowest mail
 	// send the deployment makes. signin.WithMagicLinkRequestFloor explains why.
-	RequestFloor time.Duration `env:"REQUEST_FLOOR" json:"requestFloor,omitempty" yaml:"requestFloor,omitempty"`
+	RequestFloor config.Duration `env:"REQUEST_FLOOR" json:"requestFloor,omitempty" yaml:"requestFloor,omitempty"`
 }
 
 // RecoveryCodesConfig is the recovery codes block.
@@ -271,7 +271,7 @@ type RegistrationConfig struct {
 
 	// VerificationLinkTTL is how long the link minted at registration stays
 	// answerable. Unset takes signin.DefaultVerificationLinkTTL.
-	VerificationLinkTTL time.Duration `env:"VERIFICATION_LINK_TTL" json:"verificationLinkTTL,omitempty" yaml:"verificationLinkTTL,omitempty"`
+	VerificationLinkTTL config.Duration `env:"VERIFICATION_LINK_TTL" json:"verificationLinkTTL,omitempty" yaml:"verificationLinkTTL,omitempty"`
 }
 
 var (

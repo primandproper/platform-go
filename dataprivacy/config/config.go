@@ -333,7 +333,7 @@ func NewFulfiller(
 		base = append(base,
 			dataprivacy.WithFulfillerUploadManager(uploader),
 			dataprivacy.WithFulfillerURLSigner(dataprivacy.NewArtifactURLSigner(
-				uploader, cfg.Service.SignedURLTTL, o.encryptor != nil, o.urlSigner...,
+				uploader, cfg.Service.SignedURLTTL.Duration(), o.encryptor != nil, o.urlSigner...,
 			)),
 		)
 	}

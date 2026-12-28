@@ -10,6 +10,7 @@ import (
 	"github.com/primandproper/platform-go/v15/webhooks"
 	"github.com/primandproper/platform-go/v15/webhooks/migrations"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/database/sqlite"
@@ -66,7 +67,7 @@ func validConfig() *Config {
 func invalidConfig() *Config {
 	cfg := &Config{}
 	cfg.EnsureDefaults()
-	cfg.Worker.Retention = time.Second
+	cfg.Worker.Retention = primitivesconfig.Duration(time.Second)
 
 	return cfg
 }
@@ -366,7 +367,7 @@ func TestEnsureHTTPClient(T *testing.T) {
 
 		cfg := validConfig()
 		cfg.EnsureDefaults()
-		cfg.Worker.RequestTimeout = 3 * time.Second
+		cfg.Worker.RequestTimeout = primitivesconfig.Duration(3 * time.Second)
 
 		client, err := EnsureHTTPClient(cfg)
 		must.NoError(t, err)

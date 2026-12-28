@@ -97,7 +97,7 @@ func TestNewQuotaEnforcer(T *testing.T) {
 			WithEnforcerLogger(nil), WithEnforcerTracerProvider(nil), WithEnforcerMetricsProvider(nil))
 		must.NoError(t, err)
 
-		test.EqOp(t, DefaultStaleness, enforcer.cfg.Staleness)
+		test.EqOp(t, DefaultStaleness, enforcer.cfg.Staleness.Duration())
 		test.EqOp(t, DefaultCachePrefix, enforcer.cfg.CachePrefix)
 		test.NotNil(t, enforcer.clock)
 		test.NotNil(t, enforcer.quotas)

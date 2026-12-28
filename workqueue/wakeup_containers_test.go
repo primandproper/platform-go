@@ -73,7 +73,7 @@ func TestWorkQueue_NotifyWakeup_Containers(T *testing.T) {
 			q := newQueue(t, client, func(cfg *Config) {
 				cfg.TablePrefix = "wakeup"
 				cfg.NotifyChannel = channel
-				cfg.MinWakeInterval = time.Millisecond
+				cfg.MinWakeInterval = config.Duration(time.Millisecond)
 			})
 
 			// The Queue under test does the enqueueing as well as the waiting,
@@ -84,7 +84,7 @@ func TestWorkQueue_NotifyWakeup_Containers(T *testing.T) {
 			waiter, waiterErr := New[string](t.Context(), &Config{
 				Name:            q.Name(),
 				TablePrefix:     "wakeup",
-				MinWakeInterval: time.Millisecond,
+				MinWakeInterval: config.Duration(time.Millisecond),
 			}, client, WithWakeup(listener.Signal()))
 			must.NoError(t, waiterErr)
 			t.Cleanup(func() { _ = waiter.Close(context.WithoutCancel(t.Context())) })
@@ -117,7 +117,7 @@ func TestWorkQueue_NotifyWakeup_Containers(T *testing.T) {
 
 			q := newQueue(t, client, func(cfg *Config) {
 				cfg.TablePrefix = "wakeup"
-				cfg.MinWakeInterval = time.Millisecond
+				cfg.MinWakeInterval = config.Duration(time.Millisecond)
 			})
 
 			must.NoError(t, q.EnqueueKeys(t.Context(), "b"))
@@ -125,7 +125,7 @@ func TestWorkQueue_NotifyWakeup_Containers(T *testing.T) {
 			waiter, waiterErr := New[string](t.Context(), &Config{
 				Name:            q.Name(),
 				TablePrefix:     "wakeup",
-				MinWakeInterval: time.Millisecond,
+				MinWakeInterval: config.Duration(time.Millisecond),
 			}, client, WithWakeup(listener.Signal()))
 			must.NoError(t, waiterErr)
 			t.Cleanup(func() { _ = waiter.Close(context.WithoutCancel(t.Context())) })

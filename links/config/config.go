@@ -87,7 +87,7 @@ type Config struct {
 
 	// Retention is how long a resolved link stays in the store after it stops
 	// working, and so how long redemption can still say why it failed.
-	Retention time.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
+	Retention config.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
 
 	// TokenBytes is how many random bytes a token carries before encoding.
 	TokenBytes int `env:"TOKEN_BYTES" json:"tokenBytes,omitempty" yaml:"tokenBytes,omitempty"`
@@ -115,7 +115,7 @@ var _ validation.ValidatableWithContext = (*Config)(nil)
 // sweeper and is left alone.
 func (cfg *Config) EnsureDefaults() {
 	if cfg.Retention == 0 {
-		cfg.Retention = links.DefaultRetention
+		cfg.Retention = config.Duration(links.DefaultRetention)
 	}
 	if cfg.TokenBytes == 0 {
 		cfg.TokenBytes = links.DefaultTokenBytes
@@ -196,7 +196,7 @@ func NewMinter(
 
 	minterOpts := []links.Option{
 		links.WithActions(cfg.Actions),
-		links.WithRetention(cfg.Retention),
+		links.WithRetention(cfg.Retention.Duration()),
 		links.WithTokenBytes(cfg.TokenBytes),
 		links.WithMaxTokenLength(cfg.MaxTokenLength),
 		links.WithLogger(o.logger),

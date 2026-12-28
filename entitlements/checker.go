@@ -516,7 +516,7 @@ func (c *PlanChecker) resolvePlan(
 	}
 
 	if c.cache != nil {
-		if err = c.cache.Set(ctx, key, &Assignment{Plan: resolved}, cache.WithExpiry(c.cfg.CacheTTL)); err != nil {
+		if err = c.cache.Set(ctx, key, &Assignment{Plan: resolved}, cache.WithExpiry(c.cfg.CacheTTL.Duration())); err != nil {
 			// The answer is already correct; failing to memoize it is not a
 			// reason to fail the caller. It is a reason to count it: a write that
 			// keeps failing turns every request into a plan lookup, which reads

@@ -239,7 +239,7 @@ func (s *StoreService) Submit(
 	held := t == RequestErasure && s.cfg.ConfirmationWindow > 0
 	if held {
 		req.Status = StatusAwaitingConfirmation
-		req.ExpiresAt = now.Add(s.cfg.ConfirmationWindow)
+		req.ExpiresAt = now.Add(s.cfg.ConfirmationWindow.Duration())
 	}
 
 	op.Set(requestIDKey, req.ID).Set(statusKey, string(req.Status))
@@ -536,7 +536,7 @@ func (s *StoreService) Download(ctx context.Context, scope *tenancy.Scope, reque
 
 	url, err := signer.SignedURL(ctx, req.ArtifactRef, &uploads.SignedURLOptions{
 		Method: "GET",
-		Expiry: s.cfg.SignedURLTTL,
+		Expiry: s.cfg.SignedURLTTL.Duration(),
 	})
 	if err != nil {
 		// Implementing URLSigner is not being able to sign. objectstorage's

@@ -9,6 +9,7 @@ import (
 	"github.com/primandproper/platform-go/v15/workqueue"
 	workqueuecfg "github.com/primandproper/platform-go/v15/workqueue/config"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
@@ -767,7 +768,7 @@ func TestRegister_failingObservabilityIsAnError(T *testing.T) {
 // operations.Config requires.
 func invalidConfig() *Config {
 	cfg := &Config{}
-	cfg.Operations.Retention = time.Second
+	cfg.Operations.Retention = primitivesconfig.Duration(time.Second)
 
 	return cfg
 }

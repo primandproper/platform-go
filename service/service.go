@@ -131,7 +131,7 @@ func New(i do.Injector, opts ...Option) (*Service, error) {
 	svc := &Service{
 		logger:          logging.NewNamedLogger(pillars.Logger, cfg.Name),
 		pillars:         pillars,
-		shutdownTimeout: cfg.ShutdownTimeout,
+		shutdownTimeout: cfg.ShutdownTimeout.Duration(),
 	}
 
 	// A Config that was validated has a timeout; one assembled in code and

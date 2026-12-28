@@ -34,9 +34,9 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 
 		test.EqOp(t, phonecodes.DefaultTablePrefix, cfg.TablePrefix)
 		test.EqOp(t, phonecodes.DefaultCodeLength, cfg.CodeLength)
-		test.EqOp(t, phonecodes.DefaultLifetime, cfg.Lifetime)
+		test.EqOp(t, phonecodes.DefaultLifetime, cfg.Lifetime.Duration())
 		test.EqOp(t, phonecodes.DefaultMaxAttempts, cfg.MaxAttempts)
-		test.EqOp(t, phonecodes.DefaultRetention, cfg.Retention)
+		test.EqOp(t, phonecodes.DefaultRetention, cfg.Retention.Duration())
 		must.NotNil(t, cfg.SweepInterval)
 		test.EqOp(t, DefaultSweepInterval, cfg.SweepInterval.Duration())
 	})
@@ -47,18 +47,18 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		cfg := &Config{
 			TablePrefix:   "app",
 			CodeLength:    8,
-			Lifetime:      time.Minute,
+			Lifetime:      config.Duration(time.Minute),
 			MaxAttempts:   3,
-			Retention:     time.Hour,
+			Retention:     config.Duration(time.Hour),
 			SweepInterval: pointer.To(config.Duration(0)),
 		}
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, "app", cfg.TablePrefix)
 		test.EqOp(t, 8, cfg.CodeLength)
-		test.EqOp(t, time.Minute, cfg.Lifetime)
+		test.EqOp(t, time.Minute, cfg.Lifetime.Duration())
 		test.EqOp(t, 3, cfg.MaxAttempts)
-		test.EqOp(t, time.Hour, cfg.Retention)
+		test.EqOp(t, time.Hour, cfg.Retention.Duration())
 		test.EqOp(t, time.Duration(0), cfg.SweepInterval.Duration())
 	})
 }
@@ -79,8 +79,8 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 			"a prefix that cannot render": {TablePrefix: "trailing_"},
 			"a code too short":            {CodeLength: phonecodes.MinCodeLength - 1},
 			"a code too long":             {CodeLength: phonecodes.MaxCodeLength + 1},
-			"a negative lifetime":         {Lifetime: -time.Second},
-			"a negative retention":        {Retention: -time.Second},
+			"a negative lifetime":         {Lifetime: config.Duration(-time.Second)},
+			"a negative retention":        {Retention: config.Duration(-time.Second)},
 			"a negative attempt limit":    {MaxAttempts: -1},
 			"an attempt limit too high":   {MaxAttempts: phonecodes.MaxAttemptsCeiling + 1},
 			"a negative sweep interval":   {SweepInterval: pointer.To(config.Duration(-time.Second))},

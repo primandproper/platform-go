@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/identifiers"
@@ -183,7 +184,7 @@ func TestSweeper_Reap(T *testing.T) {
 	T.Run("deletes terminal records past retention", func(t *testing.T) {
 		t.Parallel()
 
-		env := newSweeperEnv(t, &SweeperConfig{RequestRetention: 24 * time.Hour})
+		env := newSweeperEnv(t, &SweeperConfig{RequestRetention: primitivesconfig.Duration(24 * time.Hour)})
 
 		completedAt := baseTime.Add(-48 * time.Hour)
 
@@ -201,7 +202,7 @@ func TestSweeper_Reap(T *testing.T) {
 	T.Run("DisableReap leaves records alone", func(t *testing.T) {
 		t.Parallel()
 
-		env := newSweeperEnv(t, &SweeperConfig{RequestRetention: 24 * time.Hour, DisableReap: true})
+		env := newSweeperEnv(t, &SweeperConfig{RequestRetention: primitivesconfig.Duration(24 * time.Hour), DisableReap: true})
 
 		completedAt := baseTime.Add(-48 * time.Hour)
 

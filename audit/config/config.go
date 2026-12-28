@@ -252,7 +252,7 @@ func NewRetentionPolicy(ctx context.Context, cfg *Config) (retention.Policy, err
 	return retention.Policy{
 		Name:      audit.DefaultRetentionPolicyName,
 		Target:    target,
-		Age:       cfg.Retention.Retention,
+		Age:       cfg.Retention.Retention.Duration(),
 		Basis:     cfg.Retention.Basis,
 		Scope:     tenancy.Global(),
 		BatchSize: cfg.Retention.BatchSize,

@@ -37,7 +37,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		cfg := &Config{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, links.DefaultRetention, cfg.Retention)
+		test.EqOp(t, links.DefaultRetention, cfg.Retention.Duration())
 		test.EqOp(t, links.DefaultTokenBytes, cfg.TokenBytes)
 		test.EqOp(t, links.DefaultMaxTokenLength, cfg.MaxTokenLength)
 
@@ -76,14 +76,14 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		t.Parallel()
 
 		cfg := &Config{
-			Retention:      time.Hour,
+			Retention:      config.Duration(time.Hour),
 			TokenBytes:     64,
 			MaxTokenLength: 128,
 			SweepInterval:  pointer.To(config.Duration(time.Minute)),
 		}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Hour, cfg.Retention)
+		test.EqOp(t, time.Hour, cfg.Retention.Duration())
 		test.EqOp(t, 64, cfg.TokenBytes)
 		test.EqOp(t, 128, cfg.MaxTokenLength)
 		test.EqOp(t, time.Minute, cfg.SweepInterval.Duration())
@@ -168,7 +168,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		t.Parallel()
 
 		cfg := testConfig()
-		cfg.Retention = -time.Second
+		cfg.Retention = config.Duration(-time.Second)
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})

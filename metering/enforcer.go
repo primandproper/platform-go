@@ -584,7 +584,7 @@ func (e *QuotaEnforcer) writeThrough(
 
 	staleness := m.Staleness
 	if staleness <= 0 {
-		staleness = e.cfg.Staleness
+		staleness = e.cfg.Staleness.Duration()
 	}
 
 	// Never past the end of the period, and nothing at all for one that has

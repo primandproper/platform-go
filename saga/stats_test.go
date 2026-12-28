@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
 	"github.com/shoenig/test/wait"
@@ -28,7 +30,7 @@ func (e *storeEnv) newStatsWorker(
 	t.Helper()
 
 	cfg := testWorkerConfig()
-	cfg.StatsInterval = interval
+	cfg.StatsInterval = primitivesconfig.Duration(interval)
 
 	worker, err := NewWorker(t.Context(), cfg, e.client, store, NewRegistry(), newScopedLocker(t),
 		WithWorkerClock(newStubClock()), WithWorkerMetricsProvider(into.provider()))

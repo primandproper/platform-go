@@ -9,6 +9,7 @@ import (
 	"github.com/primandproper/platform-go/v15/shredding"
 	"github.com/primandproper/platform-go/v15/shredding/migrations"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption/kms/local"
@@ -83,19 +84,19 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 
 		test.EqOp(t, shredding.DefaultTablePrefix, cfg.TablePrefix)
 		test.EqOp(t, shredding.DefaultInvalidationTopic, cfg.InvalidationTopic)
-		test.EqOp(t, shredding.DefaultKeyTTL, cfg.KeyTTL)
+		test.EqOp(t, shredding.DefaultKeyTTL, cfg.KeyTTL.Duration())
 		test.EqOp(t, shredding.DefaultMaxCachedKeys, cfg.MaxCachedKeys)
 	})
 
 	T.Run("leaves what was set alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{TablePrefix: "app", InvalidationTopic: "shreds", KeyTTL: time.Minute, MaxCachedKeys: 8}
+		cfg := &Config{TablePrefix: "app", InvalidationTopic: "shreds", KeyTTL: primitivesconfig.Duration(time.Minute), MaxCachedKeys: 8}
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, "app", cfg.TablePrefix)
 		test.EqOp(t, "shreds", cfg.InvalidationTopic)
-		test.EqOp(t, time.Minute, cfg.KeyTTL)
+		test.EqOp(t, time.Minute, cfg.KeyTTL.Duration())
 		test.EqOp(t, 8, cfg.MaxCachedKeys)
 	})
 
@@ -124,7 +125,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 
 		// Zero is a legitimate setting that turns caching off. Negative would
 		// do the same while reading like it configured something.
-		cfg := &Config{InvalidationTopic: "shreds", KeyTTL: -time.Minute}
+		cfg := &Config{InvalidationTopic: "shreds", KeyTTL: primitivesconfig.Duration(-time.Minute)}
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})

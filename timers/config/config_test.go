@@ -8,6 +8,7 @@ import (
 	"github.com/primandproper/platform-go/v15/timers"
 
 	"github.com/primandproper/primitives-go/v3/clock"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
@@ -42,7 +43,7 @@ func TestConfig(T *testing.T) {
 		cfg := validConfig()
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, timers.DefaultRetention, cfg.Timers.Retention)
+		test.EqOp(t, timers.DefaultRetention, cfg.Timers.Retention.Duration())
 		test.EqOp(t, timers.DefaultWorkerBatch, cfg.Worker.Batch)
 
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
@@ -210,11 +211,11 @@ func TestNewWorker(T *testing.T) {
 		t.Parallel()
 
 		cfg := validConfig()
-		cfg.Worker.Poll = 5 * time.Second
+		cfg.Worker.Poll = primitivesconfig.Duration(5 * time.Second)
 
 		_, _, err := NewWorker(t.Context(), cfg, clientFor(dialect.Postgres), noopHandler)
 		must.NoError(t, err)
 
-		test.EqOp(t, 5*time.Second, cfg.Worker.Poll)
+		test.EqOp(t, 5*time.Second, cfg.Worker.Poll.Duration())
 	})
 }

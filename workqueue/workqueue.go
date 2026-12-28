@@ -506,7 +506,7 @@ func (q *Queue[K]) reserveWake() time.Duration {
 
 	now := time.Now()
 
-	if earliest := q.lastWake.Add(q.cfg.MinWakeInterval); now.Before(earliest) {
+	if earliest := q.lastWake.Add(q.cfg.MinWakeInterval.Duration()); now.Before(earliest) {
 		q.lastWake = earliest
 
 		return earliest.Sub(now)
@@ -982,7 +982,7 @@ func (q *Queue[K]) Reap(ctx context.Context) (int64, error) {
 
 		affected, execErr = q.q.ReapCompletedItems(ctx, q.client.Writer(), workqueuedb.ReapCompletedItemsParams{
 			QueueName:             q.cfg.Name,
-			RetentionMicroseconds: q.cfg.Retention.Microseconds(),
+			RetentionMicroseconds: q.cfg.Retention.Duration().Microseconds(),
 			ReapLimit:             int64(q.cfg.ReapBatchSize),
 		})
 		if execErr != nil {

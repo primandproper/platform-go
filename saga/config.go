@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
 
@@ -102,27 +103,27 @@ type WorkerConfig struct {
 	CompensationBackoff retrycfg.Config `env:",init" envPrefix:"COMPENSATION_BACKOFF_" json:"compensationBackoff,omitzero" yaml:"compensationBackoff,omitempty"`
 
 	// PollInterval is how often the Worker looks for instances to advance.
-	PollInterval time.Duration `env:"POLL_INTERVAL" json:"pollInterval,omitempty" yaml:"pollInterval,omitempty"`
+	PollInterval primitivesconfig.Duration `env:"POLL_INTERVAL" json:"pollInterval,omitempty" yaml:"pollInterval,omitempty"`
 
 	// StatsInterval is how often the Worker samples the stuck level onto
 	// saga_instances_stuck_depth. It is its own knob rather than a multiple of
 	// PollInterval because the two reads cost different things — see
 	// DefaultStatsInterval and Worker.Stats.
-	StatsInterval time.Duration `env:"STATS_INTERVAL" json:"statsInterval,omitempty" yaml:"statsInterval,omitempty"`
+	StatsInterval primitivesconfig.Duration `env:"STATS_INTERVAL" json:"statsInterval,omitempty" yaml:"statsInterval,omitempty"`
 
 	// LeaseDuration is how long a claimed instance stays leased. It must exceed
 	// AdvanceTimeout — see ValidateWithContext.
-	LeaseDuration time.Duration `env:"LEASE_DURATION" json:"leaseDuration,omitempty" yaml:"leaseDuration,omitempty"`
+	LeaseDuration primitivesconfig.Duration `env:"LEASE_DURATION" json:"leaseDuration,omitempty" yaml:"leaseDuration,omitempty"`
 
 	// LockTTL bounds the per-instance distributed lock. It must exceed
 	// AdvanceTimeout for the same reason the lease must.
-	LockTTL time.Duration `env:"LOCK_TTL" json:"lockTTL,omitempty" yaml:"lockTTL,omitempty"`
+	LockTTL primitivesconfig.Duration `env:"LOCK_TTL" json:"lockTTL,omitempty" yaml:"lockTTL,omitempty"`
 
 	// AdvanceTimeout bounds one pass over one instance.
-	AdvanceTimeout time.Duration `env:"ADVANCE_TIMEOUT" json:"advanceTimeout,omitempty" yaml:"advanceTimeout,omitempty"`
+	AdvanceTimeout primitivesconfig.Duration `env:"ADVANCE_TIMEOUT" json:"advanceTimeout,omitempty" yaml:"advanceTimeout,omitempty"`
 
 	// StepTimeout bounds one Do or one Undo.
-	StepTimeout time.Duration `env:"STEP_TIMEOUT" json:"stepTimeout,omitempty" yaml:"stepTimeout,omitempty"`
+	StepTimeout primitivesconfig.Duration `env:"STEP_TIMEOUT" json:"stepTimeout,omitempty" yaml:"stepTimeout,omitempty"`
 
 	// BatchSize is how many instances one cycle claims.
 	BatchSize int `env:"BATCH_SIZE" json:"batchSize,omitempty" yaml:"batchSize,omitempty"`
@@ -136,22 +137,22 @@ var _ validation.ValidatableWithContext = (*WorkerConfig)(nil)
 // EnsureDefaults fills unset knobs with the package defaults.
 func (cfg *WorkerConfig) EnsureDefaults() {
 	if cfg.PollInterval <= 0 {
-		cfg.PollInterval = DefaultPollInterval
+		cfg.PollInterval = primitivesconfig.Duration(DefaultPollInterval)
 	}
 	if cfg.StatsInterval <= 0 {
-		cfg.StatsInterval = DefaultStatsInterval
+		cfg.StatsInterval = primitivesconfig.Duration(DefaultStatsInterval)
 	}
 	if cfg.LeaseDuration <= 0 {
-		cfg.LeaseDuration = DefaultLeaseDuration
+		cfg.LeaseDuration = primitivesconfig.Duration(DefaultLeaseDuration)
 	}
 	if cfg.LockTTL <= 0 {
-		cfg.LockTTL = DefaultLockTTL
+		cfg.LockTTL = primitivesconfig.Duration(DefaultLockTTL)
 	}
 	if cfg.AdvanceTimeout <= 0 {
-		cfg.AdvanceTimeout = DefaultAdvanceTimeout
+		cfg.AdvanceTimeout = primitivesconfig.Duration(DefaultAdvanceTimeout)
 	}
 	if cfg.StepTimeout <= 0 {
-		cfg.StepTimeout = DefaultStepTimeout
+		cfg.StepTimeout = primitivesconfig.Duration(DefaultStepTimeout)
 	}
 	if cfg.BatchSize <= 0 {
 		cfg.BatchSize = DefaultBatchSize

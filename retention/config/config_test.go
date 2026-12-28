@@ -7,6 +7,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/retention"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/sqlite"
 	"github.com/primandproper/primitives-go/v3/errors"
@@ -102,7 +103,7 @@ func TestNewSweeper(T *testing.T) {
 	T.Run("carries the configured knobs through", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Sweeper: retention.SweeperConfig{BatchSize: 25, BatchPause: time.Second}}
+		cfg := &Config{Sweeper: retention.SweeperConfig{BatchSize: 25, BatchPause: primitivesconfig.Duration(time.Second)}}
 
 		sweeper, err := NewSweeper(t.Context(), cfg, newTestClient(t), testPolicies())
 		must.NoError(t, err)

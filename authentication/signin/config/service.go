@@ -79,18 +79,18 @@ func NewService(
 		signin.WithTOTPIssuer(cfg.TOTPIssuer),
 		signin.WithAdminServiceRoles(cfg.AdminServiceRoles...),
 		signin.WithSecondFactorPolicy(secondFactors[cfg.SecondFactor]),
-		signin.WithTokenTTL(cfg.TokenTTL),
-		signin.WithAdminTokenTTL(cfg.AdminTokenTTL),
-		signin.WithImpersonationTokenTTL(cfg.ImpersonationTokenTTL),
+		signin.WithTokenTTL(cfg.TokenTTL.Duration()),
+		signin.WithAdminTokenTTL(cfg.AdminTokenTTL.Duration()),
+		signin.WithImpersonationTokenTTL(cfg.ImpersonationTokenTTL.Duration()),
 		signin.WithHandleReminderMailer(options.handleReminderMailer),
 		signin.WithProfileUpdater(options.profileUpdater),
-		signin.WithHandleReminderFloor(cfg.HandleReminderFloor),
+		signin.WithHandleReminderFloor(cfg.HandleReminderFloor.Duration()),
 	}
 
 	if block := cfg.Registration; !block.Disabled {
 		serviceOpts = append(serviceOpts,
 			signin.WithRegistrar(options.registrar),
-			signin.WithVerificationLinkTTL(block.VerificationLinkTTL),
+			signin.WithVerificationLinkTTL(block.VerificationLinkTTL.Duration()),
 		)
 	}
 
@@ -119,8 +119,8 @@ func NewService(
 
 	serviceOpts = append(serviceOpts,
 		signin.WithRefreshTokenStore(refreshTokenStore),
-		signin.WithRefreshTokenTTL(cfg.RefreshTokens.TTL),
-		signin.WithAdminRefreshTokenTTL(cfg.RefreshTokens.AdminTTL),
+		signin.WithRefreshTokenTTL(cfg.RefreshTokens.TTL.Duration()),
+		signin.WithAdminRefreshTokenTTL(cfg.RefreshTokens.AdminTTL.Duration()),
 	)
 
 	if cfg.RefreshTokens.RefuseSupersededTokens {
@@ -142,8 +142,8 @@ func NewService(
 		serviceOpts = append(serviceOpts,
 			signin.WithMagicLinkStore(store),
 			signin.WithMagicLinkMailer(options.magicLinkMailer),
-			signin.WithMagicLinkTTL(block.TTL),
-			signin.WithMagicLinkRequestFloor(block.RequestFloor),
+			signin.WithMagicLinkTTL(block.TTL.Duration()),
+			signin.WithMagicLinkRequestFloor(block.RequestFloor.Duration()),
 		)
 	}
 

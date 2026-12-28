@@ -92,7 +92,7 @@ type Config struct {
 	// store, which already reads a non-positive idle timeout as disabled.
 	//
 	// In the environment that is an absent IDLE_TIMEOUT against IDLE_TIMEOUT=0.
-	IdleTimeout *time.Duration `env:"IDLE_TIMEOUT" json:"idleTimeout,omitempty" yaml:"idleTimeout,omitempty"`
+	IdleTimeout *config.Duration `env:"IDLE_TIMEOUT" json:"idleTimeout,omitempty" yaml:"idleTimeout,omitempty"`
 
 	// TouchInterval is how much of the idle window must elapse before a read
 	// refreshes the idle deadline. Unset leaves the store to pick one; zero
@@ -111,7 +111,7 @@ type Config struct {
 	//
 	// In the environment that is an absent TOUCH_INTERVAL against
 	// TOUCH_INTERVAL=0.
-	TouchInterval *time.Duration `env:"TOUCH_INTERVAL" json:"touchInterval,omitempty" yaml:"touchInterval,omitempty"`
+	TouchInterval *config.Duration `env:"TOUCH_INTERVAL" json:"touchInterval,omitempty" yaml:"touchInterval,omitempty"`
 
 	// Provider selects where sessions live: cache or database.
 	Provider string `env:"PROVIDER" json:"provider,omitempty" yaml:"provider,omitempty"`
@@ -142,7 +142,7 @@ type Config struct {
 	// deployment that wants it gone anyway says so to the store, through
 	// WithStoreOptions, where nothing can mistake it for an unset environment
 	// variable.
-	AbsoluteTimeout time.Duration `env:"ABSOLUTE_TIMEOUT" json:"absoluteTimeout,omitempty" yaml:"absoluteTimeout,omitempty"`
+	AbsoluteTimeout config.Duration `env:"ABSOLUTE_TIMEOUT" json:"absoluteTimeout,omitempty" yaml:"absoluteTimeout,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*Config)(nil)
@@ -166,10 +166,10 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.Provider = ProviderCache
 	}
 	if cfg.AbsoluteTimeout == 0 {
-		cfg.AbsoluteTimeout = sessions.DefaultAbsoluteTimeout
+		cfg.AbsoluteTimeout = config.Duration(sessions.DefaultAbsoluteTimeout)
 	}
 	if cfg.IdleTimeout == nil {
-		cfg.IdleTimeout = pointer.To(sessions.DefaultIdleTimeout)
+		cfg.IdleTimeout = pointer.To(config.Duration(sessions.DefaultIdleTimeout))
 	}
 	if cfg.CookieName == "" {
 		cfg.CookieName = sessionshttp.DefaultCookieName
@@ -217,11 +217,11 @@ func (cfg *Config) provider() string {
 // whatever the caller passed.
 func (cfg *Config) storeOptions(o *options) []sessions.Option {
 	opts := []sessions.Option{
-		sessions.WithAbsoluteTimeout(cfg.AbsoluteTimeout),
+		sessions.WithAbsoluteTimeout(cfg.AbsoluteTimeout.Duration()),
 		// Dereferenced after EnsureDefaults, so a nil here is a caller that
 		// reached this method some other way; zero is the disabled idle
 		// timeout, which is exactly what the store reads it as.
-		sessions.WithIdleTimeout(pointer.Dereference(cfg.IdleTimeout)),
+		sessions.WithIdleTimeout(time.Duration(pointer.Dereference(cfg.IdleTimeout))),
 		sessions.WithLogger(o.logger),
 		sessions.WithTracerProvider(o.tracerProvider),
 		sessions.WithMetricsProvider(o.metricsProvider),
@@ -233,7 +233,7 @@ func (cfg *Config) storeOptions(o *options) []sessions.Option {
 	// default, which it clamps to the idle window; passing a zero through is a
 	// deployment overriding that.
 	if cfg.TouchInterval != nil {
-		opts = append(opts, sessions.WithTouchInterval(*cfg.TouchInterval))
+		opts = append(opts, sessions.WithTouchInterval(time.Duration(*cfg.TouchInterval)))
 	}
 
 	return append(opts, o.store...)

@@ -54,11 +54,11 @@ type Config struct {
 
 	// Lifetime is how long a code stays redeemable. Unset takes
 	// phonecodes.DefaultLifetime.
-	Lifetime time.Duration `env:"LIFETIME" json:"lifetime,omitempty" yaml:"lifetime,omitempty"`
+	Lifetime config.Duration `env:"LIFETIME" json:"lifetime,omitempty" yaml:"lifetime,omitempty"`
 
 	// Retention is how long past its deadline a row is kept before the sweeper
 	// may collect it. Unset takes phonecodes.DefaultRetention.
-	Retention time.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
+	Retention config.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
 
 	// CodeLength is how many digits a code has, between phonecodes.MinCodeLength
 	// and phonecodes.MaxCodeLength. Unset takes phonecodes.DefaultCodeLength.
@@ -85,7 +85,7 @@ func (cfg *Config) EnsureDefaults() {
 	}
 
 	if cfg.Lifetime == 0 {
-		cfg.Lifetime = phonecodes.DefaultLifetime
+		cfg.Lifetime = config.Duration(phonecodes.DefaultLifetime)
 	}
 
 	if cfg.MaxAttempts == 0 {
@@ -93,7 +93,7 @@ func (cfg *Config) EnsureDefaults() {
 	}
 
 	if cfg.Retention == 0 {
-		cfg.Retention = phonecodes.DefaultRetention
+		cfg.Retention = config.Duration(phonecodes.DefaultRetention)
 	}
 
 	cfg.SweepInterval = cfgnorm.EnsureSweepInterval(cfg.SweepInterval, DefaultSweepInterval)
@@ -147,9 +147,9 @@ func NewStore(ctx context.Context, cfg *Config, client database.Client, opts ...
 	base := []phonecodes.Option{
 		phonecodes.WithTablePrefix(cfg.TablePrefix),
 		phonecodes.WithCodeLength(cfg.CodeLength),
-		phonecodes.WithLifetime(cfg.Lifetime),
+		phonecodes.WithLifetime(cfg.Lifetime.Duration()),
 		phonecodes.WithMaxAttempts(cfg.MaxAttempts),
-		phonecodes.WithRetention(cfg.Retention),
+		phonecodes.WithRetention(cfg.Retention.Duration()),
 		phonecodes.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 		phonecodes.WithLogger(options.logger),
 		phonecodes.WithTracerProvider(options.tracerProvider),

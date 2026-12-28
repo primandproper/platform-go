@@ -15,6 +15,7 @@ import (
 
 	"github.com/primandproper/platform-go/v15/timers/migrations"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/database/mysql"
@@ -846,8 +847,8 @@ func runTimerSuite(t *testing.T, client database.Client) {
 	t.Run("reap removes fired timers past their retention", func(t *testing.T) {
 		t.Parallel()
 
-		set := newSet(t, client, func(cfg *Config) { cfg.Retention = time.Second })
-		retained, err := New[string](t.Context(), &Config{Name: set.Name(), Retention: time.Hour}, client)
+		set := newSet(t, client, func(cfg *Config) { cfg.Retention = primitivesconfig.Duration(time.Second) })
+		retained, err := New[string](t.Context(), &Config{Name: set.Name(), Retention: primitivesconfig.Duration(time.Hour)}, client)
 		must.NoError(t, err)
 
 		must.NoError(t, commitScheduleAt(t.Context(), set, "old", past(), nil))
@@ -954,7 +955,7 @@ func runTimerSuite(t *testing.T, client database.Client) {
 	t.Run("wait returns when the next timer is nearer than the poll", func(t *testing.T) {
 		t.Parallel()
 
-		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = 10 * time.Millisecond })
+		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(10 * time.Millisecond) })
 		must.NoError(t, commitScheduleAt(t.Context(), set, "soon", time.Now().Add(300*time.Millisecond), nil))
 
 		start := time.Now()
@@ -973,7 +974,7 @@ func runTimerSuite(t *testing.T, client database.Client) {
 	t.Run("wait floors at the wake interval when something is already due", func(t *testing.T) {
 		t.Parallel()
 
-		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = 200 * time.Millisecond })
+		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(200 * time.Millisecond) })
 		must.NoError(t, commitScheduleAt(t.Context(), set, "due", past(), nil))
 
 		start := time.Now()
@@ -1279,13 +1280,13 @@ func runWorkerSuite(t *testing.T, client database.Client) {
 	t.Run("fires due timers and retires them", func(t *testing.T) {
 		t.Parallel()
 
-		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = 10 * time.Millisecond })
+		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(10 * time.Millisecond) })
 
 		handled := make(chan string, 4)
 
 		worker, err := NewWorker(t.Context(), &WorkerConfig{
-			Poll:  50 * time.Millisecond,
-			Lease: time.Minute,
+			Poll:  primitivesconfig.Duration(50 * time.Millisecond),
+			Lease: primitivesconfig.Duration(time.Minute),
 			Batch: 5,
 		}, set, func(_ context.Context, due Due[string]) error {
 			handled <- due.Key
@@ -1330,7 +1331,7 @@ func runWorkerSuite(t *testing.T, client database.Client) {
 
 		const backlog = 10
 
-		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = 10 * time.Second })
+		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(10 * time.Second) })
 
 		scheduled := make([]Timer[string], 0, backlog)
 		for i := range backlog {
@@ -1342,8 +1343,8 @@ func runWorkerSuite(t *testing.T, client database.Client) {
 		handled := make(chan string, backlog)
 
 		worker, err := NewWorker(t.Context(), &WorkerConfig{
-			Poll:  time.Minute,
-			Lease: time.Minute,
+			Poll:  primitivesconfig.Duration(time.Minute),
+			Lease: primitivesconfig.Duration(time.Minute),
 			Batch: 2,
 		}, set, func(_ context.Context, due Due[string]) error {
 			handled <- due.Key
@@ -1376,15 +1377,15 @@ func runWorkerSuite(t *testing.T, client database.Client) {
 	t.Run("a failing handler releases the firing with its cause", func(t *testing.T) {
 		t.Parallel()
 
-		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = 10 * time.Millisecond })
+		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(10 * time.Millisecond) })
 		must.NoError(t, commitScheduleAt(t.Context(), set, "fails", past(), nil))
 
 		attempts := make(chan int, 8)
 
 		worker, err := NewWorker(t.Context(), &WorkerConfig{
-			Poll:       50 * time.Millisecond,
-			Lease:      time.Minute,
-			RetryDelay: time.Hour,
+			Poll:       primitivesconfig.Duration(50 * time.Millisecond),
+			Lease:      primitivesconfig.Duration(time.Minute),
+			RetryDelay: primitivesconfig.Duration(time.Hour),
 			Batch:      5,
 		}, set, func(_ context.Context, due Due[string]) error {
 			attempts <- due.Attempts
@@ -1437,15 +1438,15 @@ func runWorkerSuite(t *testing.T, client database.Client) {
 	t.Run("a panicking handler is contained and the firing survives", func(t *testing.T) {
 		t.Parallel()
 
-		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = 10 * time.Millisecond })
+		set := newSet(t, client, func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(10 * time.Millisecond) })
 		must.NoError(t, commitScheduleAt(t.Context(), set, "explodes", past(), nil))
 
 		reached := make(chan struct{}, 4)
 
 		worker, err := NewWorker(t.Context(), &WorkerConfig{
-			Poll:       50 * time.Millisecond,
-			Lease:      time.Minute,
-			RetryDelay: time.Hour,
+			Poll:       primitivesconfig.Duration(50 * time.Millisecond),
+			Lease:      primitivesconfig.Duration(time.Minute),
+			RetryDelay: primitivesconfig.Duration(time.Hour),
 			Batch:      5,
 		}, set, func(context.Context, Due[string]) error {
 			reached <- struct{}{}

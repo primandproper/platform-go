@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
@@ -113,11 +114,11 @@ type RelayConfig struct {
 	// BatchSize is how many messages one cycle claims.
 	BatchSize int `env:"BATCH_SIZE" json:"batchSize,omitempty" yaml:"batchSize,omitempty"`
 	// PollInterval is how often the relay looks for work.
-	PollInterval time.Duration `env:"POLL_INTERVAL" json:"pollInterval,omitempty" yaml:"pollInterval,omitempty"`
+	PollInterval primitivesconfig.Duration `env:"POLL_INTERVAL" json:"pollInterval,omitempty" yaml:"pollInterval,omitempty"`
 	// LeaseDuration is how long a claim is held before it can be reclaimed.
-	LeaseDuration time.Duration `env:"LEASE_DURATION" json:"leaseDuration,omitempty" yaml:"leaseDuration,omitempty"`
+	LeaseDuration primitivesconfig.Duration `env:"LEASE_DURATION" json:"leaseDuration,omitempty" yaml:"leaseDuration,omitempty"`
 	// Retention is how long published rows are kept before reaping.
-	Retention time.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
+	Retention primitivesconfig.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
 	// QuarantineRetention is how long quarantined rows are kept before reaping.
 	//
 	// It is separate from Retention, and it is meant to be much longer: reaping
@@ -126,15 +127,15 @@ type RelayConfig struct {
 	// noise may say so — but a deployment that sets this below Retention has
 	// asked for its undelivered events to be destroyed before its delivered
 	// ones.
-	QuarantineRetention time.Duration `env:"QUARANTINE_RETENTION" json:"quarantineRetention,omitempty" yaml:"quarantineRetention,omitempty"`
+	QuarantineRetention primitivesconfig.Duration `env:"QUARANTINE_RETENTION" json:"quarantineRetention,omitempty" yaml:"quarantineRetention,omitempty"`
 	// ReapInterval is how often the reaper runs.
-	ReapInterval time.Duration `env:"REAP_INTERVAL" json:"reapInterval,omitempty" yaml:"reapInterval,omitempty"`
+	ReapInterval primitivesconfig.Duration `env:"REAP_INTERVAL" json:"reapInterval,omitempty" yaml:"reapInterval,omitempty"`
 	// ReapBatchSize caps how many rows one reap deletes.
 	ReapBatchSize int `env:"REAP_BATCH_SIZE" json:"reapBatchSize,omitempty" yaml:"reapBatchSize,omitempty"`
 	// MinWakeInterval floors the rate of wake-driven cycles, so that a table
 	// taking thousands of inserts a second cannot drive thousands of relay
 	// cycles a second. It is inert without WithRelayWakeup.
-	MinWakeInterval time.Duration `env:"MIN_WAKE_INTERVAL" json:"minWakeInterval,omitempty" yaml:"minWakeInterval,omitempty"`
+	MinWakeInterval primitivesconfig.Duration `env:"MIN_WAKE_INTERVAL" json:"minWakeInterval,omitempty" yaml:"minWakeInterval,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*RelayConfig)(nil)
@@ -153,25 +154,25 @@ func (cfg *RelayConfig) EnsureDefaults() {
 		cfg.BatchSize = DefaultBatchSize
 	}
 	if cfg.PollInterval <= 0 {
-		cfg.PollInterval = DefaultPollInterval
+		cfg.PollInterval = primitivesconfig.Duration(DefaultPollInterval)
 	}
 	if cfg.LeaseDuration <= 0 {
-		cfg.LeaseDuration = DefaultLeaseDuration
+		cfg.LeaseDuration = primitivesconfig.Duration(DefaultLeaseDuration)
 	}
 	if cfg.Retention <= 0 {
-		cfg.Retention = DefaultRetention
+		cfg.Retention = primitivesconfig.Duration(DefaultRetention)
 	}
 	if cfg.QuarantineRetention <= 0 {
-		cfg.QuarantineRetention = DefaultQuarantineRetention
+		cfg.QuarantineRetention = primitivesconfig.Duration(DefaultQuarantineRetention)
 	}
 	if cfg.ReapInterval <= 0 {
-		cfg.ReapInterval = DefaultReapInterval
+		cfg.ReapInterval = primitivesconfig.Duration(DefaultReapInterval)
 	}
 	if cfg.ReapBatchSize <= 0 {
 		cfg.ReapBatchSize = DefaultReapBatchSize
 	}
 	if cfg.MinWakeInterval <= 0 {
-		cfg.MinWakeInterval = DefaultMinWakeInterval
+		cfg.MinWakeInterval = primitivesconfig.Duration(DefaultMinWakeInterval)
 	}
 
 	cfg.Backoff = cfg.Backoff.WithDefaults()

@@ -10,6 +10,7 @@ import (
 	recordingcfg "github.com/primandproper/platform-go/v15/recording/config"
 	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/encoding"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
@@ -147,7 +148,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 
 		must.NoError(t, cfg.ValidateWithContext(t.Context()))
 
-		test.EqOp(t, DefaultShutdownTimeout, cfg.ShutdownTimeout)
+		test.EqOp(t, DefaultShutdownTimeout, cfg.ShutdownTimeout.Duration())
 	})
 
 	T.Run("rejects a negative shutdown budget", func(t *testing.T) {
@@ -155,7 +156,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 
 		// Zero is an operator who said nothing and gets the default; negative
 		// is an operator who said something impossible.
-		cfg := &Config{Name: "example", ShutdownTimeout: -time.Second}
+		cfg := &Config{Name: "example", ShutdownTimeout: primitivesconfig.Duration(-time.Second)}
 
 		err := cfg.ValidateWithContext(t.Context())
 		must.Error(t, err)

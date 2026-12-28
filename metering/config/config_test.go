@@ -14,6 +14,7 @@ import (
 	"github.com/primandproper/primitives-go/v3/cache"
 	cachemock "github.com/primandproper/primitives-go/v3/cache/mock"
 	capitalismnoop "github.com/primandproper/primitives-go/v3/capitalism/noop"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/database/sqlite"
@@ -76,8 +77,8 @@ func newValidConfig() *Config {
 func newInvalidConfig() *Config {
 	cfg := &Config{}
 	cfg.EnsureDefaults()
-	cfg.Flusher.FlushTimeout = time.Hour
-	cfg.Flusher.LeaseDuration = time.Second
+	cfg.Flusher.FlushTimeout = primitivesconfig.Duration(time.Hour)
+	cfg.Flusher.LeaseDuration = primitivesconfig.Duration(time.Second)
 
 	return cfg
 }
@@ -106,7 +107,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 
 	test.EqOp(T, metering.DefaultTablePrefix, cfg.TablePrefix)
 	test.EqOp(T, metering.DefaultBatchSize, cfg.Recorder.BatchSize)
-	test.EqOp(T, metering.DefaultStaleness, cfg.Enforcer.Staleness)
+	test.EqOp(T, metering.DefaultStaleness, cfg.Enforcer.Staleness.Duration())
 	test.EqOp(T, metering.DefaultFlushBatchSize, cfg.Flusher.BatchSize)
 
 	// Idempotent: running it twice must not overwrite what it filled in.
@@ -145,8 +146,8 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		// ValidatableWithContext, so they would otherwise be skipped entirely.
 		cfg := newValidConfig()
 		cfg.EnsureDefaults()
-		cfg.Flusher.LeaseDuration = time.Second
-		cfg.Flusher.FlushTimeout = time.Minute
+		cfg.Flusher.LeaseDuration = primitivesconfig.Duration(time.Second)
+		cfg.Flusher.FlushTimeout = primitivesconfig.Duration(time.Minute)
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})

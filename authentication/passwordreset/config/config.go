@@ -74,7 +74,7 @@ type Config struct {
 	// problem — a proxy that normalizes response times — and that has to be
 	// said rather than reached by leaving a field out. See
 	// passwordreset.WithRequestFloor, which says to set it from a measurement.
-	RequestFloor *time.Duration `env:"REQUEST_FLOOR" json:"requestFloor,omitempty" yaml:"requestFloor,omitempty"`
+	RequestFloor *config.Duration `env:"REQUEST_FLOOR" json:"requestFloor,omitempty" yaml:"requestFloor,omitempty"`
 
 	// SweepInterval is how often the store removes rows past their deadlines.
 	// Unset takes DefaultSweepInterval; zero starts no sweeper, which is right
@@ -98,7 +98,7 @@ type Config struct {
 
 	// TokenLifetime is how long a link Service.Request mints stays spendable.
 	// Unset takes passwordreset.DefaultTokenLifetime.
-	TokenLifetime time.Duration `env:"TOKEN_LIFETIME" json:"tokenLifetime,omitempty" yaml:"tokenLifetime,omitempty"`
+	TokenLifetime config.Duration `env:"TOKEN_LIFETIME" json:"tokenLifetime,omitempty" yaml:"tokenLifetime,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*Config)(nil)
@@ -112,11 +112,11 @@ func (cfg *Config) EnsureDefaults() {
 	}
 
 	if cfg.TokenLifetime == 0 {
-		cfg.TokenLifetime = passwordreset.DefaultTokenLifetime
+		cfg.TokenLifetime = config.Duration(passwordreset.DefaultTokenLifetime)
 	}
 
 	if cfg.RequestFloor == nil {
-		cfg.RequestFloor = pointer.To(passwordreset.DefaultRequestFloor)
+		cfg.RequestFloor = pointer.To(config.Duration(passwordreset.DefaultRequestFloor))
 	}
 
 	cfg.SweepInterval = cfgnorm.EnsureSweepInterval(cfg.SweepInterval, DefaultSweepInterval)
@@ -129,7 +129,7 @@ func (cfg *Config) EnsureDefaults() {
 // ambiguity, so a deployment that wrote one is describing a floor it will not
 // get.
 var requestFloorRule = validation.By(func(value any) error {
-	if floor, ok := value.(*time.Duration); ok && floor != nil && *floor < 0 {
+	if floor, ok := value.(*config.Duration); ok && floor != nil && *floor < 0 {
 		return errors.New("must be a non-negative duration; zero turns the padding off")
 	}
 
@@ -232,8 +232,8 @@ func NewService(
 	options := newOptions(opts)
 
 	base := []passwordreset.ServiceOption{
-		passwordreset.WithTokenLifetime(cfg.TokenLifetime),
-		passwordreset.WithRequestFloor(pointer.Dereference(cfg.RequestFloor)),
+		passwordreset.WithTokenLifetime(cfg.TokenLifetime.Duration()),
+		passwordreset.WithRequestFloor(time.Duration(pointer.Dereference(cfg.RequestFloor))),
 		passwordreset.WithServiceLogger(options.logger),
 		passwordreset.WithServiceTracerProvider(options.tracerProvider),
 		passwordreset.WithServiceMetricsProvider(options.metricsProvider),

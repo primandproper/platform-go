@@ -10,6 +10,7 @@ import (
 	"github.com/primandproper/platform-go/v15/audit"
 	auditmock "github.com/primandproper/platform-go/v15/audit/mock"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/filtering"
@@ -198,7 +199,7 @@ func TestService_AuditRecording(T *testing.T) {
 	T.Run("confirm and cancel are recorded with a reason", func(t *testing.T) {
 		t.Parallel()
 
-		env := newAuditServiceEnv(t, &ServiceConfig{ConfirmationWindow: 72 * time.Hour})
+		env := newAuditServiceEnv(t, &ServiceConfig{ConfirmationWindow: primitivesconfig.Duration(72 * time.Hour)})
 
 		confirmed, err := env.svc.Submit(t.Context(), testScope, testSubject, RequestErasure)
 		must.NoError(t, err)

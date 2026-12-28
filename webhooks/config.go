@@ -5,6 +5,7 @@ import (
 	"math"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
 
@@ -52,22 +53,22 @@ type WorkerConfig struct {
 	// the threshold past which a dispatch is marked dead.
 	Backoff retrycfg.Config `envPrefix:"BACKOFF_" json:"backoff,omitzero" yaml:"backoff,omitempty"`
 	// PollInterval is how often the worker looks for work.
-	PollInterval time.Duration `env:"POLL_INTERVAL" json:"pollInterval,omitempty" yaml:"pollInterval,omitempty"`
+	PollInterval primitivesconfig.Duration `env:"POLL_INTERVAL" json:"pollInterval,omitempty" yaml:"pollInterval,omitempty"`
 	// LeaseDuration is how long a claim is held before it can be reclaimed. It
 	// covers a whole batch rather than one delivery, so the bound is
 	// ceil(BatchSize/Concurrency) x RequestTimeout.
-	LeaseDuration time.Duration `env:"LEASE_DURATION" json:"leaseDuration,omitempty" yaml:"leaseDuration,omitempty"`
+	LeaseDuration primitivesconfig.Duration `env:"LEASE_DURATION" json:"leaseDuration,omitempty" yaml:"leaseDuration,omitempty"`
 	// RequestTimeout bounds one delivery request.
-	RequestTimeout time.Duration `env:"REQUEST_TIMEOUT" json:"requestTimeout,omitempty" yaml:"requestTimeout,omitempty"`
+	RequestTimeout primitivesconfig.Duration `env:"REQUEST_TIMEOUT" json:"requestTimeout,omitempty" yaml:"requestTimeout,omitempty"`
 	// CircuitOpenRetryDelay is how long a short-circuited dispatch waits before
 	// becoming claimable again. It is a flat delay rather than a backoff step,
 	// because backing off exponentially against an open circuit means the first
 	// delivery after recovery can wait far longer than the outage did.
-	CircuitOpenRetryDelay time.Duration `env:"CIRCUIT_OPEN_RETRY_DELAY" json:"circuitOpenRetryDelay,omitempty" yaml:"circuitOpenRetryDelay,omitempty"`
+	CircuitOpenRetryDelay primitivesconfig.Duration `env:"CIRCUIT_OPEN_RETRY_DELAY" json:"circuitOpenRetryDelay,omitempty" yaml:"circuitOpenRetryDelay,omitempty"`
 	// Retention is how long delivered dispatches are kept before reaping.
-	Retention time.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
+	Retention primitivesconfig.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
 	// ReapInterval is how often the reaper runs.
-	ReapInterval time.Duration `env:"REAP_INTERVAL" json:"reapInterval,omitempty" yaml:"reapInterval,omitempty"`
+	ReapInterval primitivesconfig.Duration `env:"REAP_INTERVAL" json:"reapInterval,omitempty" yaml:"reapInterval,omitempty"`
 	// BatchSize is how many dispatches one cycle claims.
 	BatchSize int `env:"BATCH_SIZE" json:"batchSize,omitempty" yaml:"batchSize,omitempty"`
 	// Concurrency is how many deliveries run at once within a batch.
@@ -91,22 +92,22 @@ func (cfg *WorkerConfig) EnsureDefaults() {
 		cfg.Concurrency = DefaultConcurrency
 	}
 	if cfg.PollInterval <= 0 {
-		cfg.PollInterval = DefaultPollInterval
+		cfg.PollInterval = primitivesconfig.Duration(DefaultPollInterval)
 	}
 	if cfg.RequestTimeout <= 0 {
-		cfg.RequestTimeout = DefaultRequestTimeout
+		cfg.RequestTimeout = primitivesconfig.Duration(DefaultRequestTimeout)
 	}
 	if cfg.LeaseDuration <= 0 {
-		cfg.LeaseDuration = DefaultLeaseDuration
+		cfg.LeaseDuration = primitivesconfig.Duration(DefaultLeaseDuration)
 	}
 	if cfg.CircuitOpenRetryDelay <= 0 {
-		cfg.CircuitOpenRetryDelay = DefaultCircuitOpenRetryDelay
+		cfg.CircuitOpenRetryDelay = primitivesconfig.Duration(DefaultCircuitOpenRetryDelay)
 	}
 	if cfg.Retention <= 0 {
-		cfg.Retention = DefaultRetention
+		cfg.Retention = primitivesconfig.Duration(DefaultRetention)
 	}
 	if cfg.ReapInterval <= 0 {
-		cfg.ReapInterval = DefaultReapInterval
+		cfg.ReapInterval = primitivesconfig.Duration(DefaultReapInterval)
 	}
 	if cfg.ReapBatchSize <= 0 {
 		cfg.ReapBatchSize = DefaultReapBatchSize
@@ -149,7 +150,7 @@ func (cfg *WorkerConfig) ValidateWithContext(ctx context.Context) error {
 				return nil
 			}
 
-			if cfg.LeaseDuration <= bound {
+			if cfg.LeaseDuration.Duration() <= bound {
 				return platformerrors.Wrapf(ErrLeaseTooShort, "lease %s, batch bound %s", cfg.LeaseDuration, bound)
 			}
 
@@ -183,5 +184,5 @@ func (cfg *WorkerConfig) batchBound() time.Duration {
 		return math.MaxInt64
 	}
 
-	return time.Duration(waves) * cfg.RequestTimeout
+	return time.Duration(waves) * cfg.RequestTimeout.Duration()
 }

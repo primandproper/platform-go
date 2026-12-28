@@ -407,7 +407,7 @@ func (f *Fulfiller) run(
 	// The bounded context is deliberately not reused for the bookkeeping below:
 	// on a timeout it is already done, so every write made through it — the one
 	// recording the failure included — would fail too.
-	fulfillCtx, cancel := context.WithTimeout(ctx, f.cfg.FulfillmentTimeout)
+	fulfillCtx, cancel := context.WithTimeout(ctx, f.cfg.FulfillmentTimeout.Duration())
 	defer cancel()
 
 	result, err := fulfill(fulfillCtx, req, rep)
@@ -587,7 +587,7 @@ func (f *Fulfiller) export(
 
 	req.ArtifactRef = ref
 	req.ArtifactBytes = int64(len(stored))
-	req.ExpiresAt = now.Add(f.cfg.ArtifactTTL)
+	req.ExpiresAt = now.Add(f.cfg.ArtifactTTL.Duration())
 	req.Failures = doc.Manifest.Failures
 	req.Status = StatusCompleted
 	req.CompletedAt = &now
@@ -739,7 +739,7 @@ func (f *Fulfiller) collectOne(
 		return nil, platformerrors.Newf("no dataprivacy collector registered for %q", key)
 	}
 
-	ctx, cancel := context.WithTimeout(ctx, f.cfg.CollectorTimeout)
+	ctx, cancel := context.WithTimeout(ctx, f.cfg.CollectorTimeout.Duration())
 	defer cancel()
 
 	var fragment json.RawMessage
