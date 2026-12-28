@@ -28,6 +28,7 @@ import (
 	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
 	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/injection"
+	"github.com/primandproper/primitives-go/v3/cookies"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
 	"github.com/primandproper/primitives-go/v3/database"
@@ -83,7 +84,7 @@ func (refusingAuthenticator) AuthenticateSubject(context.Context, *http.Request)
 // invent.
 //
 // The key material no config carries comes with it: a keyset for the Tokens
-// block, and a ring for the Cookies block when no Encryption block builds one.
+// block, and a ring for the Cookies block.
 func newInjector(t *testing.T, cfg *Config) do.Injector {
 	t.Helper()
 
@@ -94,15 +95,13 @@ func newInjector(t *testing.T, cfg *Config) do.Injector {
 	key := []byte("a-signing-key-for-service-tests!")
 	do.ProvideValue(i, tokens.Keyset{testKeyID: key})
 
-	if cfg.Encryption == nil {
-		cipher, err := aes.NewCipher(key)
-		must.NoError(t, err)
+	cipher, err := aes.NewCipher(key)
+	must.NoError(t, err)
 
-		ring, err := encryption.NewKeyring(testKeyID, []encryption.RingKey{{ID: testKeyID, Cipher: cipher}})
-		must.NoError(t, err)
+	ring, err := encryption.NewKeyring(testKeyID, []encryption.RingKey{{ID: testKeyID, Cipher: cipher}})
+	must.NoError(t, err)
 
-		do.ProvideValue[encryption.EncryptorDecryptor](i, ring)
-	}
+	do.ProvideValue[cookies.Encryptor](i, ring)
 
 	return i
 }

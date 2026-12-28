@@ -747,7 +747,7 @@ func registerKeys(t *testing.T, i do.Injector) {
 	ring, err := encryption.NewKeyring(runKeyID, []encryption.RingKey{{ID: runKeyID, Cipher: cipher}})
 	must.NoError(t, err)
 
-	do.ProvideValue[encryption.EncryptorDecryptor](i, ring)
+	do.ProvideValue[cookies.Encryptor](i, ring)
 	do.ProvideValue(i, tokens.Keyset{runKeyID: key()})
 }
 
