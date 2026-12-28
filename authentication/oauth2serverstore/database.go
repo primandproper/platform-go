@@ -309,9 +309,11 @@ func (s *Store) RedeemAuthorizationCode(
 }
 
 // GetAccessToken reads an access token.
-func (s *Store) GetAccessToken(ctx context.Context, hash string) (*oauth2server.AccessToken, error) {
+func (s *Store) GetAccessToken(ctx context.Context, lookup oauth2server.AccessTokenLookup) (*oauth2server.AccessToken, error) {
 	ctx, op := s.o11y.Begin(ctx)
 	defer op.End()
+
+	hash := lookup.Hash()
 
 	if hash == "" {
 		return nil, oauth2server.ErrEmptyIdentifier

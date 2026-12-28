@@ -250,7 +250,7 @@ func runDialectSuite(t *testing.T, client database.Client, d dialect.Dialect) {
 		test.EqOp(t, int64(4), revoked)
 
 		for _, family := range []string{"family_a_" + string(d), "family_b_" + string(d)} {
-			_, accessErr := store.GetAccessToken(ctx, oauth2server.Hash("access_"+family))
+			_, accessErr := store.GetAccessToken(ctx, oauth2servertest.AccessTokenLookup(oauth2server.Hash("access_"+family)))
 			test.ErrorIs(t, accessErr, oauth2server.ErrExpired)
 
 			_, refreshErr := store.GetRefreshToken(ctx, oauth2server.Hash("refresh_"+family))

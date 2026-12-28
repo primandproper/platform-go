@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server/oauth2servertest"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -43,7 +44,10 @@ func TestStore_ClosedDatabase(T *testing.T) {
 
 		for _, read := range []func() error{
 			func() error { _, err := store.GetClient(ctx, "x"); return err },
-			func() error { _, err := store.GetAccessToken(ctx, oauth2server.Hash("a")); return err },
+			func() error {
+				_, err := store.GetAccessToken(ctx, oauth2servertest.AccessTokenLookup(oauth2server.Hash("a")))
+				return err
+			},
 			func() error { _, err := store.GetRefreshToken(ctx, oauth2server.Hash("r")); return err },
 			func() error {
 				_, err := store.RedeemAuthorizationCode(ctx, oauth2server.Hash("c"), issueNothing)
@@ -106,7 +110,7 @@ func TestStore_UndecodableColumns(T *testing.T) {
 			"corrupt", "x", "fam", "user_1", "[1,2,3]", "[]", "[]", now, now.Add(time.Hour), nil)
 		must.NoError(t, err)
 
-		got, err := store.GetAccessToken(ctx, "corrupt")
+		got, err := store.GetAccessToken(ctx, oauth2servertest.AccessTokenLookup("corrupt"))
 		test.Error(t, err)
 		test.Nil(t, got)
 	})

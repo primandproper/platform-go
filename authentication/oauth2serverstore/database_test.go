@@ -168,7 +168,7 @@ func TestStore_Encoding(T *testing.T) {
 
 		storeAccessToken(t, store, token)
 
-		got, err := store.GetAccessToken(ctx, token.Hash)
+		got, err := store.GetAccessToken(ctx, oauth2servertest.AccessTokenLookup(token.Hash))
 		must.NoError(t, err)
 		test.Eq(t, token.Subject.Claims, got.Subject.Claims)
 		test.Eq(t, token.Audience, got.Audience)
@@ -418,7 +418,7 @@ func TestStore_RevokeSubject(T *testing.T) {
 		test.EqOp(t, int64(4), revoked)
 
 		for _, pair := range []tokenPair{first, second} {
-			_, accessErr := store.GetAccessToken(ctx, pair.access)
+			_, accessErr := store.GetAccessToken(ctx, oauth2servertest.AccessTokenLookup(pair.access))
 			test.ErrorIs(t, accessErr, oauth2server.ErrExpired)
 
 			_, refreshErr := store.GetRefreshToken(ctx, pair.refresh)
@@ -427,7 +427,7 @@ func TestStore_RevokeSubject(T *testing.T) {
 
 		// And the other person is still signed in, which is what says the
 		// predicate is the subject rather than the table.
-		access, err := store.GetAccessToken(ctx, other.access)
+		access, err := store.GetAccessToken(ctx, oauth2servertest.AccessTokenLookup(other.access))
 		must.NoError(t, err)
 		test.True(t, access.RevokedAt.IsZero())
 
@@ -547,7 +547,7 @@ func TestStore_RevokeSubject(T *testing.T) {
 
 		// Both tokens still work, because the transaction they were revoked in
 		// never committed.
-		access, err := store.GetAccessToken(ctx, pair.access)
+		access, err := store.GetAccessToken(ctx, oauth2servertest.AccessTokenLookup(pair.access))
 		must.NoError(t, err)
 		test.True(t, access.RevokedAt.IsZero())
 
