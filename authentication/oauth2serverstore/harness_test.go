@@ -125,17 +125,6 @@ func storeRefreshToken(t *testing.T, store *Store, token *oauth2server.RefreshTo
 	must.EqOp(t, int64(1), stored)
 }
 
-// registerClient records a registration if it is not there, because an access
-// token reads as expired once its client is gone.
-func registerClient(t *testing.T, store *Store, clientID string) {
-	t.Helper()
-
-	err := store.CreateClient(t.Context(), &oauth2server.Client{CreatedAt: time.Now().UTC(), ID: clientID})
-	if !stderrors.Is(err, oauth2server.ErrClientExists) {
-		must.NoError(t, err)
-	}
-}
-
 // issuePair is an issue function minting one live pair whose hashes and family are
 // derived from name.
 func issuePair(

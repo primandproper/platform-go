@@ -342,21 +342,6 @@ func (s *Store) GetAccessToken(ctx context.Context, hash string) (*oauth2server.
 		return nil, oauth2server.ErrExpired
 	}
 
-	// The registration has to still be there. A token outliving its client is a
-	// session held by something nobody can authenticate as any more.
-	client, err := s.q.GetClient(ctx, s.db.Writer(), oauth2serverdb.GetClientParams{ID: token.ClientID})
-	if stderrors.Is(err, sql.ErrNoRows) {
-		return nil, oauth2server.ErrExpired
-	}
-
-	if err != nil {
-		return nil, op.Error(err, "reading the client an access token was issued to")
-	}
-
-	if client.ExpiresAt != nil && !now.Before(*client.ExpiresAt) {
-		return nil, oauth2server.ErrExpired
-	}
-
 	return token, nil
 }
 

@@ -157,9 +157,8 @@ func TestStore(T *testing.T) {
 			oauth2server.ErrRegistrationNotServed)
 	})
 
-	// Over a real protocol store, because the check these are about is the wrapped
-	// store's own: it refuses a token whose client it does not hold, and a fake
-	// that did not would pass with no mirror behind it.
+	// Over a real server and a real protocol store, because the check is the
+	// server's and the wrapped store never holds the client it is made about.
 	T.Run("a token issued to a registered client authenticates until the client is withdrawn", func(t *testing.T) {
 		t.Parallel()
 
@@ -170,12 +169,11 @@ func TestStore(T *testing.T) {
 		store, err := authserver.NewStore(oauth2memory.NewStore(), registry, newDBClient(t))
 		must.NoError(t, err)
 
-		// /token authenticates the client on every request, so twice is the
-		// ordinary case and the second has to find the mirror already there.
-		for range 2 {
-			_, err = store.GetClient(ctx, clientID)
-			must.NoError(t, err)
-		}
+		server, err := oauth2server.NewServer("https://auth.example.test", store,
+			oauth2server.SubjectAuthenticatorFunc(func(context.Context, *http.Request) (*oauth2server.Subject, error) {
+				return nil, platformerrors.New("nobody signs in here")
+			}))
+		must.NoError(t, err)
 
 		must.NoError(t, store.CreateAuthorizationCode(ctx, &oauth2server.AuthorizationCode{
 			Hash: "code", ClientID: clientID, FamilyID: "family", IssuedAt: now, ExpiresAt: now.Add(time.Minute),
@@ -184,32 +182,32 @@ func TestStore(T *testing.T) {
 		_, err = store.RedeemAuthorizationCode(ctx, "code",
 			func(*oauth2server.AuthorizationCode) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error) {
 				return &oauth2server.AccessToken{
-					Hash: "access", ClientID: clientID, FamilyID: "family", IssuedAt: now, ExpiresAt: now.Add(time.Hour),
+					Hash: oauth2server.Hash("access"), ClientID: clientID, FamilyID: "family", IssuedAt: now, ExpiresAt: now.Add(time.Hour),
 				}, &oauth2server.RefreshToken{
 					Hash: "refresh", ClientID: clientID, FamilyID: "family", IssuedAt: now, ExpiresAt: now.Add(time.Hour),
 				}, nil
 			})
 		must.NoError(t, err)
 
-		_, err = store.GetAccessToken(ctx, "access")
+		_, err = server.Authenticate(ctx, "access")
 		must.NoError(t, err)
 
 		withdrawn := registration(tenantA, userA)
 		withdrawn.ArchivedAt = &now
 		registry.client = withdrawn
 
-		_, err = store.GetAccessToken(ctx, "access")
+		_, err = server.Authenticate(ctx, "access")
 		test.ErrorIs(t, err, oauth2server.ErrExpired)
 
 		registry.client, registry.err = nil, oauth2clients.ErrClientNotFound
 
-		_, err = store.GetAccessToken(ctx, "access")
+		_, err = server.Authenticate(ctx, "access")
 		test.ErrorIs(t, err, oauth2server.ErrExpired)
 
 		broken := platformerrors.New("connection reset")
 		registry.err = broken
 
-		_, err = store.GetAccessToken(ctx, "access")
+		_, err = server.Authenticate(ctx, "access")
 		test.ErrorIs(t, err, broken)
 		test.False(t, platformerrors.Is(err, oauth2server.ErrExpired))
 	})

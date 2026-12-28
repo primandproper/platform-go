@@ -166,7 +166,6 @@ func TestStore_Encoding(T *testing.T) {
 			Audience: []string{"https://api.example/"},
 		}
 
-		registerClient(t, store, token.ClientID)
 		storeAccessToken(t, store, token)
 
 		got, err := store.GetAccessToken(ctx, token.Hash)
@@ -503,6 +502,8 @@ func TestStore_RevokeSubject(T *testing.T) {
 			FamilyID:  "family",
 			Subject:   oauth2server.Subject{ID: "person"},
 		}))
+		must.NoError(t, store.CreateClient(ctx, &oauth2server.Client{CreatedAt: now, ID: "client"}))
+
 		seedTokens(t, store, "person", "family")
 
 		revoked, err := revokeSubject(t, store, "person")
@@ -612,8 +613,6 @@ func seedTokens(t *testing.T, store *Store, subject, family string) tokenPair {
 		access:  oauth2server.Hash("access_" + subject + "_" + family),
 		refresh: oauth2server.Hash("refresh_" + subject + "_" + family),
 	}
-
-	registerClient(t, store, "client")
 
 	storeAccessToken(t, store, &oauth2server.AccessToken{
 		IssuedAt:  now,

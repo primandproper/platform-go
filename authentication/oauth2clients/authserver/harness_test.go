@@ -110,14 +110,12 @@ func (*unreadRegistry) ResolveClientID(
 	panic("the registration was read before the sign-in that must precede it")
 }
 
-// fakeProtocolStore is an oauth2server.Store that takes the decorator's mirror of
-// a registration and must not be reached for anything else: the decorator
-// overrides the client half, and any other call arriving here panics.
+// fakeProtocolStore is an oauth2server.Store whose client half must never be
+// reached: the decorator overrides all three of those methods, and anything
+// arriving here is the embedding having stopped working.
 type fakeProtocolStore struct {
 	oauth2server.Store
 }
-
-func (*fakeProtocolStore) CreateClient(context.Context, *oauth2server.Client) error { return nil }
 
 // resolverFunc is the adapter the package already exports, under a shorter name
 // for the call sites below.
