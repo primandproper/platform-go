@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/internal/oauth2clientsdb"
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/internal/oauth2clientsdb"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/ddl"

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/grants/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/grants/migrations"
 
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"

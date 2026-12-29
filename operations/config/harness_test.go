@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations"
+	"github.com/primandproper/platform-go/v16/operations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/filtering"

@@ -3,11 +3,11 @@ package mail
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/outbox"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/outbox"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

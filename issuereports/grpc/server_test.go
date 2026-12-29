@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	issuereportsgrpc "github.com/primandproper/platform-go/v15/issuereports/grpc"
-	"github.com/primandproper/platform-go/v15/issuereports/issuereportspb"
+	"github.com/primandproper/platform-go/v16/callers"
+	issuereportsgrpc "github.com/primandproper/platform-go/v16/issuereports/grpc"
+	"github.com/primandproper/platform-go/v16/issuereports/issuereportspb"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

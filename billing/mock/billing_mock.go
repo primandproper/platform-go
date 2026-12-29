@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/billing"
+	"github.com/primandproper/platform-go/v16/billing"
 
 	"github.com/primandproper/primitives-go/v3/capitalism"
 	"github.com/primandproper/primitives-go/v3/database"

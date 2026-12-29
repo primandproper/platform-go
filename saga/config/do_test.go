@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	outboxcfg "github.com/primandproper/platform-go/v15/outbox/config"
-	"github.com/primandproper/platform-go/v15/saga"
-	sagamock "github.com/primandproper/platform-go/v15/saga/mock"
+	outboxcfg "github.com/primandproper/platform-go/v16/outbox/config"
+	"github.com/primandproper/platform-go/v16/saga"
+	sagamock "github.com/primandproper/platform-go/v16/saga/mock"
 
 	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
 	"github.com/primandproper/primitives-go/v3/database"

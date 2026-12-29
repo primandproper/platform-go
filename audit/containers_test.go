@@ -10,7 +10,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit/migrations"
+	"github.com/primandproper/platform-go/v16/audit/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"

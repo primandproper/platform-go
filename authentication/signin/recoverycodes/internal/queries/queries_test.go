@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/database/querygen"

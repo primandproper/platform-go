@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/conformance"
+	"github.com/primandproper/platform-go/v16/conformance"
 
 	"github.com/primandproper/primitives-go/v3/tenancy"
 

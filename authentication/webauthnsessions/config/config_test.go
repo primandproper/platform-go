@@ -6,7 +6,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions"
+	"github.com/primandproper/platform-go/v16/authentication/webauthnsessions"
 
 	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
 	webauthncache "github.com/primandproper/primitives-go/v3/authentication/webauthn/cache"

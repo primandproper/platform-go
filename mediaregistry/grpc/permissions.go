@@ -1,9 +1,9 @@
 package grpc
 
 import (
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
-	"github.com/primandproper/platform-go/v15/rbac"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
+	"github.com/primandproper/platform-go/v16/rbac"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"

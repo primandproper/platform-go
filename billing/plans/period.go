@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/billing"
-	"github.com/primandproper/platform-go/v15/metering"
+	"github.com/primandproper/platform-go/v16/billing"
+	"github.com/primandproper/platform-go/v16/metering"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

@@ -71,8 +71,8 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/primandproper/platform-go/v15/billing"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
+	"github.com/primandproper/platform-go/v16/billing"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

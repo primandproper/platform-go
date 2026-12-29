@@ -5,9 +5,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/tenancy"

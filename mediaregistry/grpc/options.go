@@ -1,7 +1,7 @@
 package grpc
 
 import (
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

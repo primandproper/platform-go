@@ -3,7 +3,7 @@ package entitlementscfg
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/entitlements"
+	"github.com/primandproper/platform-go/v16/entitlements"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"

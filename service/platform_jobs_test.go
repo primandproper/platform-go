@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	oauth2serverstorecfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	"github.com/primandproper/platform-go/v15/operations"
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
+	oauth2serverstorecfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	operationsmock "github.com/primandproper/platform-go/v16/operations/mock"
 
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	"github.com/primandproper/primitives-go/v3/jobs"

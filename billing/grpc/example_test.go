@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 
-	billingcfg "github.com/primandproper/platform-go/v15/billing/config"
-	billinggrpc "github.com/primandproper/platform-go/v15/billing/grpc"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
+	billingcfg "github.com/primandproper/platform-go/v16/billing/config"
+	billinggrpc "github.com/primandproper/platform-go/v16/billing/grpc"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"

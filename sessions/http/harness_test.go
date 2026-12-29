@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/sessions"
-	sessionscache "github.com/primandproper/platform-go/v15/sessions/cache"
+	"github.com/primandproper/platform-go/v16/sessions"
+	sessionscache "github.com/primandproper/platform-go/v16/sessions/cache"
 
 	"github.com/primandproper/primitives-go/v3/cache/memory"
 	"github.com/primandproper/primitives-go/v3/clock"

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/magiclinks/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/magiclinks/migrations"
 
 	"github.com/primandproper/primitives-go/v3/clock"
 	"github.com/primandproper/primitives-go/v3/database"

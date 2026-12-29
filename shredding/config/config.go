@@ -20,7 +20,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/shredding"
+	"github.com/primandproper/platform-go/v16/shredding"
 
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption"

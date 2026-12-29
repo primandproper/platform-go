@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	"github.com/primandproper/platform-go/v15/rbac"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
+	"github.com/primandproper/platform-go/v16/rbac"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

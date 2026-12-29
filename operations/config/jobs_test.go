@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
+	operationsmock "github.com/primandproper/platform-go/v16/operations/mock"
 
 	"github.com/primandproper/primitives-go/v3/config"
 	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"

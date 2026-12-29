@@ -1,7 +1,7 @@
 package passkeyscfg
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/passkeys"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

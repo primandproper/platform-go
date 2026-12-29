@@ -1,7 +1,7 @@
 package rbaccfg
 
 import (
-	"github.com/primandproper/platform-go/v15/rbac"
+	"github.com/primandproper/platform-go/v16/rbac"
 
 	authorizationcfg "github.com/primandproper/primitives-go/v3/authorization/config"
 	"github.com/primandproper/primitives-go/v3/observability"

@@ -6,8 +6,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/identity/internal/identitydb"
-	"github.com/primandproper/platform-go/v15/identity/migrations"
+	"github.com/primandproper/platform-go/v16/identity/internal/identitydb"
+	"github.com/primandproper/platform-go/v16/identity/migrations"
 
 	"github.com/primandproper/primitives-go/v3/clock"
 	"github.com/primandproper/primitives-go/v3/database"

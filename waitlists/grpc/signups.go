@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	"github.com/primandproper/platform-go/v16/waitlists/waitlistspb"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"

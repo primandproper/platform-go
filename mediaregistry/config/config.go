@@ -28,8 +28,8 @@ package mediaregistrycfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	"github.com/primandproper/platform-go/v15/mediaregistry/migrations"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	"github.com/primandproper/platform-go/v16/mediaregistry/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/errors"

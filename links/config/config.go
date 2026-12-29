@@ -20,8 +20,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/links"
-	linksdatabase "github.com/primandproper/platform-go/v15/links/database"
+	"github.com/primandproper/platform-go/v16/links"
+	linksdatabase "github.com/primandproper/platform-go/v16/links/database"
 
 	"github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/config/cfgnorm"

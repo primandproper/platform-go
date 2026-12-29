@@ -5,7 +5,7 @@
 // the structs whose properties that surface's tools describe. A surface in
 // another module names this command by its import path:
 //
-//	//go:generate go run github.com/primandproper/platform-go/v15/mcptool/mcpdocs -pkg tools -out fielddocs_gen.go example.com/app/recipes.Recipe
+//	//go:generate go run github.com/primandproper/platform-go/v16/mcptool/mcpdocs -pkg tools -out fielddocs_gen.go example.com/app/recipes.Recipe
 //
 // The generated file declares fieldDocs, which the surface hands to
 // mcptool.Input and mcptool.Output. The surface's own test re-extracts the
@@ -20,7 +20,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/primandproper/platform-go/v15/mcptool"
+	"github.com/primandproper/platform-go/v16/mcptool"
 )
 
 func main() {

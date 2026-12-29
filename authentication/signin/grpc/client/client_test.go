@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	signinclient "github.com/primandproper/platform-go/v15/authentication/signin/grpc/client"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
+	signinclient "github.com/primandproper/platform-go/v16/authentication/signin/grpc/client"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
 
 	"github.com/primandproper/primitives-go/v3/idempotency"
 	idempotencygrpc "github.com/primandproper/primitives-go/v3/idempotency/grpc"

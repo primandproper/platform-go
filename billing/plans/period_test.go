@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/billing"
-	billingmock "github.com/primandproper/platform-go/v15/billing/mock"
-	"github.com/primandproper/platform-go/v15/metering"
+	"github.com/primandproper/platform-go/v16/billing"
+	billingmock "github.com/primandproper/platform-go/v16/billing/mock"
+	"github.com/primandproper/platform-go/v16/metering"
 
 	"github.com/primandproper/primitives-go/v3/capitalism"
 	"github.com/primandproper/primitives-go/v3/database"

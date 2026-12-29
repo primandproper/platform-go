@@ -6,8 +6,8 @@ import (
 	stderrors "errors"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions/internal/webauthnsessionsdb"
-	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/webauthnsessions/internal/webauthnsessionsdb"
+	"github.com/primandproper/platform-go/v16/authentication/webauthnsessions/migrations"
 
 	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
 	"github.com/primandproper/primitives-go/v3/clock"

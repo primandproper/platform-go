@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	"github.com/primandproper/platform-go/v15/notifications"
-	notificationsgrpc "github.com/primandproper/platform-go/v15/notifications/grpc"
-	"github.com/primandproper/platform-go/v15/notifications/migrations"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	"github.com/primandproper/platform-go/v16/notifications"
+	notificationsgrpc "github.com/primandproper/platform-go/v16/notifications/grpc"
+	"github.com/primandproper/platform-go/v16/notifications/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"

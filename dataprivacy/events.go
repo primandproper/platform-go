@@ -1,7 +1,7 @@
 package dataprivacy
 
 import (
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/webhooks"
 )
 
 // The events this package emits. They are platform's names for platform's own

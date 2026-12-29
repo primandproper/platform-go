@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	"github.com/primandproper/platform-go/v15/webhooks/migrations"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	"github.com/primandproper/platform-go/v16/webhooks/migrations"
 
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"

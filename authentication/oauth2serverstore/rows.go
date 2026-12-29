@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/internal/oauth2serverdb"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/internal/oauth2serverdb"
 
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

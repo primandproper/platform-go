@@ -22,7 +22,7 @@ package sagacfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/saga"
+	"github.com/primandproper/platform-go/v16/saga"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/distributedlock"

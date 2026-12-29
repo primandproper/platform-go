@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/entitlements"
-	"github.com/primandproper/platform-go/v15/metering"
+	"github.com/primandproper/platform-go/v16/entitlements"
+	"github.com/primandproper/platform-go/v16/metering"
 
 	"github.com/primandproper/primitives-go/v3/cache"
 	"github.com/primandproper/primitives-go/v3/cache/memory"

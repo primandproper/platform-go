@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/devices"
-	devicesmock "github.com/primandproper/platform-go/v15/authentication/signin/devices/mock"
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/devices"
+	devicesmock "github.com/primandproper/platform-go/v16/authentication/signin/devices/mock"
+	"github.com/primandproper/platform-go/v16/identity"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

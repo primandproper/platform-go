@@ -6,12 +6,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/audit/auditpb"
-	auditmock "github.com/primandproper/platform-go/v15/audit/mock"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/audit/auditpb"
+	auditmock "github.com/primandproper/platform-go/v16/audit/mock"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
+	identitymock "github.com/primandproper/platform-go/v16/identity/mock"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	"github.com/primandproper/primitives-go/v3/database"

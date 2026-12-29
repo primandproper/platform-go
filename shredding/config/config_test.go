@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/shredding"
-	"github.com/primandproper/platform-go/v15/shredding/migrations"
+	"github.com/primandproper/platform-go/v16/shredding"
+	"github.com/primandproper/platform-go/v16/shredding/migrations"
 
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption"

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/billing"
+	"github.com/primandproper/platform-go/v16/billing"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	httperrors "github.com/primandproper/primitives-go/v3/errors/http"

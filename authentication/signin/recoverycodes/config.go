@@ -3,7 +3,7 @@ package recoverycodes
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes/migrations"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

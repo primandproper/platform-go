@@ -5,10 +5,10 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/issuereports"
-	issuereportsgrpc "github.com/primandproper/platform-go/v15/issuereports/grpc"
-	"github.com/primandproper/platform-go/v15/mcptool"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/issuereports"
+	issuereportsgrpc "github.com/primandproper/platform-go/v16/issuereports/grpc"
+	"github.com/primandproper/platform-go/v16/mcptool"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	"github.com/primandproper/primitives-go/v3/database"
@@ -19,7 +19,7 @@ import (
 	sdkmcp "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-//go:generate go run ../../mcptool/mcpdocs -pkg mcp -out fielddocs_gen.go github.com/primandproper/platform-go/v15/issuereports.Report github.com/primandproper/platform-go/v15/issuereports/mcp.GetReportInput github.com/primandproper/platform-go/v15/issuereports/mcp.ListReportsInput github.com/primandproper/platform-go/v15/issuereports/mcp.ListReportsByStatusInput github.com/primandproper/platform-go/v15/issuereports/mcp.ListReportsByReporterInput
+//go:generate go run ../../mcptool/mcpdocs -pkg mcp -out fielddocs_gen.go github.com/primandproper/platform-go/v16/issuereports.Report github.com/primandproper/platform-go/v16/issuereports/mcp.GetReportInput github.com/primandproper/platform-go/v16/issuereports/mcp.ListReportsInput github.com/primandproper/platform-go/v16/issuereports/mcp.ListReportsByStatusInput github.com/primandproper/platform-go/v16/issuereports/mcp.ListReportsByReporterInput
 
 // surfaceName scopes this surface's spans, logger and instruments.
 const surfaceName = "issuereports_mcp"

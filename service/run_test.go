@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/metering"
-	meteringcfg "github.com/primandproper/platform-go/v15/metering/config"
-	meteringmock "github.com/primandproper/platform-go/v15/metering/mock"
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	"github.com/primandproper/platform-go/v15/workqueue"
+	"github.com/primandproper/platform-go/v16/metering"
+	meteringcfg "github.com/primandproper/platform-go/v16/metering/config"
+	meteringmock "github.com/primandproper/platform-go/v16/metering/mock"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	"github.com/primandproper/platform-go/v16/workqueue"
 
 	capitalismmock "github.com/primandproper/primitives-go/v3/capitalism/mock"
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"

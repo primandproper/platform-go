@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	refreshtokenmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
+	refreshtokenmigrations "github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"

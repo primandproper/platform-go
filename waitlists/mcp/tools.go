@@ -3,10 +3,10 @@ package mcp
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/mcptool"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/mcptool"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	"github.com/primandproper/primitives-go/v3/database"
@@ -16,7 +16,7 @@ import (
 	sdkmcp "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-//go:generate go run ../../mcptool/mcpdocs -pkg mcp -out fielddocs_gen.go github.com/primandproper/platform-go/v15/waitlists.List github.com/primandproper/platform-go/v15/waitlists/mcp.GetListInput github.com/primandproper/platform-go/v15/waitlists/mcp.ListListsInput
+//go:generate go run ../../mcptool/mcpdocs -pkg mcp -out fielddocs_gen.go github.com/primandproper/platform-go/v16/waitlists.List github.com/primandproper/platform-go/v16/waitlists/mcp.GetListInput github.com/primandproper/platform-go/v16/waitlists/mcp.ListListsInput
 
 // surfaceName scopes this surface's spans, logger and instruments.
 const surfaceName = "waitlists_mcp"

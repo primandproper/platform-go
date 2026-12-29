@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	auditmigrations "github.com/primandproper/platform-go/v15/audit/migrations"
-	refreshtokensmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
+	auditmigrations "github.com/primandproper/platform-go/v16/audit/migrations"
+	refreshtokensmigrations "github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/ddl"

@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes"
-	recoverycodesmock "github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes/mock"
-	"github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes/privacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
+	"github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes"
+	recoverycodesmock "github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes/mock"
+	"github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes/privacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/sqlite"

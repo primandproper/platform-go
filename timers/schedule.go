@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/timers/internal/timersdb"
+	"github.com/primandproper/platform-go/v16/timers/internal/timersdb"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"

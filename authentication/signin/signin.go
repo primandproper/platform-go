@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/identity"
 
 	"github.com/primandproper/primitives-go/v3/authentication"
 	"github.com/primandproper/primitives-go/v3/authentication/totp"

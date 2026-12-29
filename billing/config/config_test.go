@@ -3,7 +3,7 @@ package billingcfg
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/billing"
+	"github.com/primandproper/platform-go/v16/billing"
 
 	"github.com/primandproper/primitives-go/v3/clock"
 	"github.com/primandproper/primitives-go/v3/database"

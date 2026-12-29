@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue/internal/workqueuedb"
+	"github.com/primandproper/platform-go/v16/workqueue/internal/workqueuedb"
 
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 

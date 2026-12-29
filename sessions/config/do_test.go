@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/sessions"
-	sessionshttp "github.com/primandproper/platform-go/v15/sessions/http"
+	"github.com/primandproper/platform-go/v16/sessions"
+	sessionshttp "github.com/primandproper/platform-go/v16/sessions/http"
 
 	"github.com/primandproper/primitives-go/v3/cookies"
 	"github.com/primandproper/primitives-go/v3/database"

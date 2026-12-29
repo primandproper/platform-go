@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations"
-	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationsmock "github.com/primandproper/platform-go/v16/operations/mock"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"

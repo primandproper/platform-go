@@ -3,9 +3,9 @@ package operationscfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
-	"github.com/primandproper/platform-go/v15/operations"
-	"github.com/primandproper/platform-go/v15/workqueue"
+	"github.com/primandproper/platform-go/v16/internal/scheduledjob"
+	"github.com/primandproper/platform-go/v16/operations"
+	"github.com/primandproper/platform-go/v16/workqueue"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations"
-	"github.com/primandproper/platform-go/v15/workqueue"
-	workqueuecfg "github.com/primandproper/platform-go/v15/workqueue/config"
+	"github.com/primandproper/platform-go/v16/operations"
+	"github.com/primandproper/platform-go/v16/workqueue"
+	workqueuecfg "github.com/primandproper/platform-go/v16/workqueue/config"
 
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"

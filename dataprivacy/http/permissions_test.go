@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	dataprivacymock "github.com/primandproper/platform-go/v15/dataprivacy/mock"
-	"github.com/primandproper/platform-go/v15/errormappers"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	dataprivacymock "github.com/primandproper/platform-go/v16/dataprivacy/mock"
+	"github.com/primandproper/platform-go/v16/errormappers"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"

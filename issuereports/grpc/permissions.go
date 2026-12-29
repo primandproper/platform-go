@@ -1,8 +1,8 @@
 package grpc
 
 import (
-	"github.com/primandproper/platform-go/v15/issuereports/issuereportspb"
-	"github.com/primandproper/platform-go/v15/rbac"
+	"github.com/primandproper/platform-go/v16/issuereports/issuereportspb"
+	"github.com/primandproper/platform-go/v16/rbac"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"

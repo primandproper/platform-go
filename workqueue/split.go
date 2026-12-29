@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue/internal/workqueuesplitdb"
+	"github.com/primandproper/platform-go/v16/workqueue/internal/workqueuesplitdb"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

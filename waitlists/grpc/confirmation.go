@@ -5,8 +5,8 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/primandproper/platform-go/v15/links"
-	"github.com/primandproper/platform-go/v15/waitlists"
+	"github.com/primandproper/platform-go/v16/links"
+	"github.com/primandproper/platform-go/v16/waitlists"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"

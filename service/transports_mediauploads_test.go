@@ -5,12 +5,12 @@ import (
 	"net"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	mediaregistrygrpc "github.com/primandproper/platform-go/v15/mediaregistry/grpc"
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
-	mediaregistrymock "github.com/primandproper/platform-go/v15/mediaregistry/mock"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	mediaregistrygrpc "github.com/primandproper/platform-go/v16/mediaregistry/grpc"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
+	mediaregistrymock "github.com/primandproper/platform-go/v16/mediaregistry/mock"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	databasemock "github.com/primandproper/primitives-go/v3/database/mock"

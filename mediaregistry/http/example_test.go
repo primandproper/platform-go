@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
-	mediaregistrymock "github.com/primandproper/platform-go/v15/mediaregistry/mock"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
+	mediaregistrymock "github.com/primandproper/platform-go/v16/mediaregistry/mock"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"

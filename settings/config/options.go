@@ -1,7 +1,7 @@
 package settingscfg
 
 import (
-	"github.com/primandproper/platform-go/v15/settings"
+	"github.com/primandproper/platform-go/v16/settings"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

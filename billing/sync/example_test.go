@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/billing"
-	"github.com/primandproper/platform-go/v15/billing/migrations"
-	billingsync "github.com/primandproper/platform-go/v15/billing/sync"
+	"github.com/primandproper/platform-go/v16/billing"
+	"github.com/primandproper/platform-go/v16/billing/migrations"
+	billingsync "github.com/primandproper/platform-go/v16/billing/sync"
 
 	"github.com/primandproper/primitives-go/v3/capitalism"
 	"github.com/primandproper/primitives-go/v3/database"

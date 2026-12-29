@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin/devices"
-	devicesmock "github.com/primandproper/platform-go/v15/authentication/signin/devices/mock"
+	"github.com/primandproper/platform-go/v16/authentication/signin/devices"
+	devicesmock "github.com/primandproper/platform-go/v16/authentication/signin/devices/mock"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/tenancy"

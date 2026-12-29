@@ -27,10 +27,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
-	"github.com/primandproper/platform-go/v15/identity/migrations"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
+	"github.com/primandproper/platform-go/v16/identity/migrations"
 
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"

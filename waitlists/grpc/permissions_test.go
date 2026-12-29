@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
-	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
+	"github.com/primandproper/platform-go/v16/waitlists/waitlistspb"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"

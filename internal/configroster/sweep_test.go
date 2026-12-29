@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/rbac"
-	rbaccfg "github.com/primandproper/platform-go/v15/rbac/config"
+	"github.com/primandproper/platform-go/v16/rbac"
+	rbaccfg "github.com/primandproper/platform-go/v16/rbac/config"
 
 	analyticscfg "github.com/primandproper/primitives-go/v3/analytics/config"
 	analyticsposthog "github.com/primandproper/primitives-go/v3/analytics/posthog"

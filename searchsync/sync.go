@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/outbox"
+	"github.com/primandproper/platform-go/v16/outbox"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )

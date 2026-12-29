@@ -8,10 +8,10 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/sessions"
-	sessionsdatabase "github.com/primandproper/platform-go/v15/sessions/database"
-	"github.com/primandproper/platform-go/v15/sessions/database/migrations"
-	sessionshttp "github.com/primandproper/platform-go/v15/sessions/http"
+	"github.com/primandproper/platform-go/v16/sessions"
+	sessionsdatabase "github.com/primandproper/platform-go/v16/sessions/database"
+	"github.com/primandproper/platform-go/v16/sessions/database/migrations"
+	sessionshttp "github.com/primandproper/platform-go/v16/sessions/http"
 
 	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
 	"github.com/primandproper/primitives-go/v3/clock"

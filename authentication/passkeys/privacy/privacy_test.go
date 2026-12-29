@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passkeys"
-	passkeysmock "github.com/primandproper/platform-go/v15/authentication/passkeys/mock"
-	"github.com/primandproper/platform-go/v15/authentication/passkeys/privacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys"
+	passkeysmock "github.com/primandproper/platform-go/v16/authentication/passkeys/mock"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys/privacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/sqlite"

@@ -3,8 +3,8 @@ package assembled_test
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/passkeys"
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys"
+	"github.com/primandproper/platform-go/v16/identity"
 
 	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
 	"github.com/primandproper/primitives-go/v3/database"

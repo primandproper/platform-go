@@ -3,7 +3,7 @@ package searchsync
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/outbox"
+	"github.com/primandproper/platform-go/v16/outbox"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

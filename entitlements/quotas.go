@@ -3,7 +3,7 @@ package entitlements
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/metering"
+	"github.com/primandproper/platform-go/v16/metering"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )

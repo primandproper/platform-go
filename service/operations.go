@@ -5,7 +5,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/primandproper/platform-go/v15/operations"
+	"github.com/primandproper/platform-go/v16/operations"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )

@@ -1,7 +1,7 @@
 package mediaregistrycfg
 
 import (
-	"github.com/primandproper/platform-go/v15/mediaregistry"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

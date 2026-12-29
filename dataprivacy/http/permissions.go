@@ -3,7 +3,7 @@ package http
 import (
 	nethttp "net/http"
 
-	"github.com/primandproper/platform-go/v15/internal/routeguard"
+	"github.com/primandproper/platform-go/v16/internal/routeguard"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"

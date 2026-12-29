@@ -32,7 +32,7 @@ retried ArchivePasskey finds the passkey already gone.
 package client
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/passkeys/passkeyspb"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys/passkeyspb"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"

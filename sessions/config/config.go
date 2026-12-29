@@ -17,11 +17,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
-	"github.com/primandproper/platform-go/v15/sessions"
-	sessionscache "github.com/primandproper/platform-go/v15/sessions/cache"
-	sessionsdatabase "github.com/primandproper/platform-go/v15/sessions/database"
-	sessionshttp "github.com/primandproper/platform-go/v15/sessions/http"
+	"github.com/primandproper/platform-go/v16/internal/scheduledjob"
+	"github.com/primandproper/platform-go/v16/sessions"
+	sessionscache "github.com/primandproper/platform-go/v16/sessions/cache"
+	sessionsdatabase "github.com/primandproper/platform-go/v16/sessions/database"
+	sessionshttp "github.com/primandproper/platform-go/v16/sessions/http"
 
 	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
 	"github.com/primandproper/primitives-go/v3/config"

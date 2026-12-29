@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/audit/auditpb"
-	auditgrpc "github.com/primandproper/platform-go/v15/audit/grpc"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/audit/auditpb"
+	auditgrpc "github.com/primandproper/platform-go/v16/audit/grpc"
 
 	"github.com/primandproper/primitives-go/v3/tenancy"
 

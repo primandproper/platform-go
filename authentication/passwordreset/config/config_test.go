@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	passwordresetmock "github.com/primandproper/platform-go/v15/authentication/passwordreset/mock"
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	passwordresetmock "github.com/primandproper/platform-go/v16/authentication/passwordreset/mock"
+	"github.com/primandproper/platform-go/v16/identity"
 
 	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	"github.com/primandproper/primitives-go/v3/config"

@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry/internal/registrydb"
-	"github.com/primandproper/platform-go/v15/mediaregistry/migrations"
+	"github.com/primandproper/platform-go/v16/mediaregistry/internal/registrydb"
+	"github.com/primandproper/platform-go/v16/mediaregistry/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/ddl"

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	issuereportsgrpc "github.com/primandproper/platform-go/v15/issuereports/grpc"
-	"github.com/primandproper/platform-go/v15/issuereports/issuereportspb"
+	issuereportsgrpc "github.com/primandproper/platform-go/v16/issuereports/grpc"
+	"github.com/primandproper/platform-go/v16/issuereports/issuereportspb"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"

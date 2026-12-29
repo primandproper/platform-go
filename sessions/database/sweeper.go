@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/sessions/database/internal/sessionsdb"
+	"github.com/primandproper/platform-go/v16/sessions/database/internal/sessionsdb"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

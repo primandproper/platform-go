@@ -3,9 +3,9 @@ package signin
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/conformance"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/conformance"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
 
 	"github.com/primandproper/primitives-go/v3/identifiers"
 

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions/internal/webauthnsessionsdb"
+	"github.com/primandproper/platform-go/v16/authentication/webauthnsessions/internal/webauthnsessionsdb"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

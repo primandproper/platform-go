@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	waitlistscfg "github.com/primandproper/platform-go/v15/waitlists/config"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	waitlistscfg "github.com/primandproper/platform-go/v16/waitlists/config"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"

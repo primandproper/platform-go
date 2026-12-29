@@ -19,8 +19,8 @@ package seriescfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/series"
-	"github.com/primandproper/platform-go/v15/series/migrations"
+	"github.com/primandproper/platform-go/v16/series"
+	"github.com/primandproper/platform-go/v16/series/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/distributedlock"

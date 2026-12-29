@@ -3,8 +3,8 @@ package grpc
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/uploads"

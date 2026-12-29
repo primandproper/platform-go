@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/saga/migrations"
+	"github.com/primandproper/platform-go/v16/saga/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"

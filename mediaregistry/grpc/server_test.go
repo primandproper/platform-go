@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	mediaregistrygrpc "github.com/primandproper/platform-go/v15/mediaregistry/grpc"
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
-	mediaregistrymock "github.com/primandproper/platform-go/v15/mediaregistry/mock"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	mediaregistrygrpc "github.com/primandproper/platform-go/v16/mediaregistry/grpc"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
+	mediaregistrymock "github.com/primandproper/platform-go/v16/mediaregistry/mock"
 
 	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

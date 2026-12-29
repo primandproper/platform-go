@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/metering/migrations"
+	"github.com/primandproper/platform-go/v16/metering/migrations"
 
 	"github.com/primandproper/primitives-go/v3/cache"
 	"github.com/primandproper/primitives-go/v3/capitalism"

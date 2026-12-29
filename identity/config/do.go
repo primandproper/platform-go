@@ -3,11 +3,11 @@ package identitycfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
-	"github.com/primandproper/platform-go/v15/recording"
-	recordingcfg "github.com/primandproper/platform-go/v15/recording/config"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
+	"github.com/primandproper/platform-go/v16/recording"
+	recordingcfg "github.com/primandproper/platform-go/v16/recording/config"
 
 	"github.com/primandproper/primitives-go/v3/config/injection"
 	"github.com/primandproper/primitives-go/v3/database"

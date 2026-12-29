@@ -3,7 +3,7 @@ package settings
 import (
 	"time"
 
-	"github.com/primandproper/platform-go/v15/settings/internal/settingsdb"
+	"github.com/primandproper/platform-go/v16/settings/internal/settingsdb"
 
 	"github.com/primandproper/primitives-go/v3/filtering"
 	"github.com/primandproper/primitives-go/v3/tenancy"

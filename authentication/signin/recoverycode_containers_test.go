@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes"
-	recoverymigrations "github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes/migrations"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitymigrations "github.com/primandproper/platform-go/v15/identity/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes"
+	recoverymigrations "github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes/migrations"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitymigrations "github.com/primandproper/platform-go/v16/identity/migrations"
 
 	"github.com/primandproper/primitives-go/v3/authentication/totp"
 	"github.com/primandproper/primitives-go/v3/database"

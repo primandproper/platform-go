@@ -3,10 +3,10 @@ package sessionscfg
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/sessions"
-	sessionscache "github.com/primandproper/platform-go/v15/sessions/cache"
-	sessionsdatabase "github.com/primandproper/platform-go/v15/sessions/database"
-	sessionshttp "github.com/primandproper/platform-go/v15/sessions/http"
+	"github.com/primandproper/platform-go/v16/sessions"
+	sessionscache "github.com/primandproper/platform-go/v16/sessions/cache"
+	sessionsdatabase "github.com/primandproper/platform-go/v16/sessions/database"
+	sessionshttp "github.com/primandproper/platform-go/v16/sessions/http"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

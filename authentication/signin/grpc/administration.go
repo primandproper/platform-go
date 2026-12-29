@@ -3,9 +3,9 @@ package grpc
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/callers"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/callers"
 
 	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 

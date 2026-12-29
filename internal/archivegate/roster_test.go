@@ -38,7 +38,7 @@ const (
 	thisPackage = "internal/archivegate"
 
 	// gatePath is this package's import path, as a handler imports it.
-	gatePath = "github.com/primandproper/platform-go/v15/internal/archivegate"
+	gatePath = "github.com/primandproper/platform-go/v16/internal/archivegate"
 
 	// convertersPath is the converters' import path.
 	convertersPath = "github.com/primandproper/primitives-go/v3/filtering/grpc"

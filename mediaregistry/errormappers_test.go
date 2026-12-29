@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	httperrors "github.com/primandproper/primitives-go/v3/errors/http"

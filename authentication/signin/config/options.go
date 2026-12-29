@@ -1,10 +1,10 @@
 package signincfg
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/magiclinks"
-	"github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/magiclinks"
+	"github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

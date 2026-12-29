@@ -3,8 +3,8 @@ package waitlists
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/conformance"
-	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
+	"github.com/primandproper/platform-go/v16/conformance"
+	"github.com/primandproper/platform-go/v16/waitlists/waitlistspb"
 )
 
 // surface is this suite's name, and the key a subject's per-surface scope is

@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
 
 	"github.com/primandproper/primitives-go/v3/tenancy"
 )

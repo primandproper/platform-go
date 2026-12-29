@@ -4,9 +4,9 @@ import (
 	"path"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/conformance"
-	mediaregistrygrpc "github.com/primandproper/platform-go/v15/mediaregistry/grpc"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
+	"github.com/primandproper/platform-go/v16/conformance"
+	mediaregistrygrpc "github.com/primandproper/platform-go/v16/mediaregistry/grpc"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
 
 	"github.com/primandproper/primitives-go/v3/identifiers"
 

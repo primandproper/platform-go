@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	"github.com/primandproper/platform-go/v15/settings"
-	settingsgrpc "github.com/primandproper/platform-go/v15/settings/grpc"
-	"github.com/primandproper/platform-go/v15/settings/migrations"
-	"github.com/primandproper/platform-go/v15/settings/settingspb"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	"github.com/primandproper/platform-go/v16/settings"
+	settingsgrpc "github.com/primandproper/platform-go/v16/settings/grpc"
+	"github.com/primandproper/platform-go/v16/settings/migrations"
+	"github.com/primandproper/platform-go/v16/settings/settingspb"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"

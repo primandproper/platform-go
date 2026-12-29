@@ -3,7 +3,7 @@ package comments
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/comments/internal/commentsdb"
+	"github.com/primandproper/platform-go/v16/comments/internal/commentsdb"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/filtering"

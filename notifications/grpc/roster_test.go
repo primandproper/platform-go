@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/notifications"
-	"github.com/primandproper/platform-go/v15/notifications/notificationspb"
+	"github.com/primandproper/platform-go/v16/notifications"
+	"github.com/primandproper/platform-go/v16/notifications/notificationspb"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

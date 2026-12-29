@@ -6,11 +6,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/conformance"
-	"github.com/primandproper/platform-go/v15/links"
-	linkscfg "github.com/primandproper/platform-go/v15/links/config"
-	linksdatabase "github.com/primandproper/platform-go/v15/links/database"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
+	"github.com/primandproper/platform-go/v16/conformance"
+	"github.com/primandproper/platform-go/v16/links"
+	linkscfg "github.com/primandproper/platform-go/v16/links/config"
+	linksdatabase "github.com/primandproper/platform-go/v16/links/database"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
 
 	"github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

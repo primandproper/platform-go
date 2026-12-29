@@ -1,12 +1,12 @@
 package privacyadapters
 
 import (
-	"github.com/primandproper/platform-go/v15/audit"
-	auditprivacy "github.com/primandproper/platform-go/v15/audit/privacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy/auditerasure"
-	"github.com/primandproper/platform-go/v15/identity"
-	recordingcfg "github.com/primandproper/platform-go/v15/recording/config"
+	"github.com/primandproper/platform-go/v16/audit"
+	auditprivacy "github.com/primandproper/platform-go/v16/audit/privacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy/auditerasure"
+	"github.com/primandproper/platform-go/v16/identity"
+	recordingcfg "github.com/primandproper/platform-go/v16/recording/config"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )

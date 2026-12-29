@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/primandproper/platform-go/v15/internal/archivegate"
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
+	"github.com/primandproper/platform-go/v16/internal/archivegate"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
 
 	"github.com/primandproper/primitives-go/v3/filtering"
 	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"

@@ -3,7 +3,7 @@ package grants_test
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/grants"
+	"github.com/primandproper/platform-go/v16/authentication/grants"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	httperrors "github.com/primandproper/primitives-go/v3/errors/http"

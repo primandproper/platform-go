@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	auditmigrations "github.com/primandproper/platform-go/v15/audit/migrations"
+	auditmigrations "github.com/primandproper/platform-go/v16/audit/migrations"
 
 	"github.com/primandproper/primitives-go/v3/clock"
 	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"

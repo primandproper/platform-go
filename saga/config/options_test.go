@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/saga"
+	"github.com/primandproper/platform-go/v16/saga"
 
 	cachememory "github.com/primandproper/primitives-go/v3/cache/memory"
 	"github.com/primandproper/primitives-go/v3/database"

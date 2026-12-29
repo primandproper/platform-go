@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/links"
+	"github.com/primandproper/platform-go/v16/links"
 
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

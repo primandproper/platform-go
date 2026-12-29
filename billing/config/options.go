@@ -1,7 +1,7 @@
 package billingcfg
 
 import (
-	"github.com/primandproper/platform-go/v15/billing"
+	"github.com/primandproper/platform-go/v16/billing"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

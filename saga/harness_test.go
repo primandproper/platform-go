@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/saga/internal/queries"
-	"github.com/primandproper/platform-go/v15/saga/migrations"
+	"github.com/primandproper/platform-go/v16/saga/internal/queries"
+	"github.com/primandproper/platform-go/v16/saga/migrations"
 
 	cachememory "github.com/primandproper/primitives-go/v3/cache/memory"
 	"github.com/primandproper/primitives-go/v3/clock"

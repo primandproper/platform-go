@@ -1,7 +1,7 @@
 package seriescfg
 
 import (
-	"github.com/primandproper/platform-go/v15/series"
+	"github.com/primandproper/platform-go/v16/series"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

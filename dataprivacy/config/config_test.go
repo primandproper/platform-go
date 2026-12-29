@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy/auditerasure"
-	"github.com/primandproper/platform-go/v15/dataprivacy/migrations"
-	"github.com/primandproper/platform-go/v15/operations"
-	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy/auditerasure"
+	"github.com/primandproper/platform-go/v16/dataprivacy/migrations"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationsmock "github.com/primandproper/platform-go/v16/operations/mock"
 
 	"github.com/primandproper/primitives-go/v3/compression"
 	"github.com/primandproper/primitives-go/v3/database"

@@ -5,7 +5,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue/internal/queries"
+	"github.com/primandproper/platform-go/v16/workqueue/internal/queries"
 
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database/ddl"

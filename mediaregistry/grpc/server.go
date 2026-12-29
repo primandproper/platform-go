@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

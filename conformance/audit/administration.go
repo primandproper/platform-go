@@ -3,9 +3,9 @@ package audit
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/audit/auditpb"
-	"github.com/primandproper/platform-go/v15/conformance"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/audit/auditpb"
+	"github.com/primandproper/platform-go/v16/conformance"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

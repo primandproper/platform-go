@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	domain "github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/conformance"
+	domain "github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/conformance"
 
 	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 

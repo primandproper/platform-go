@@ -3,7 +3,7 @@ package oauth2serverstore
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/migrations"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

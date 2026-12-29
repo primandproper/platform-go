@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/issuereports"
-	issuereportsgrpc "github.com/primandproper/platform-go/v15/issuereports/grpc"
-	issuereportsmcp "github.com/primandproper/platform-go/v15/issuereports/mcp"
-	"github.com/primandproper/platform-go/v15/issuereports/migrations"
-	"github.com/primandproper/platform-go/v15/mcptool"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/issuereports"
+	issuereportsgrpc "github.com/primandproper/platform-go/v16/issuereports/grpc"
+	issuereportsmcp "github.com/primandproper/platform-go/v16/issuereports/mcp"
+	"github.com/primandproper/platform-go/v16/issuereports/migrations"
+	"github.com/primandproper/platform-go/v16/mcptool"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	"github.com/primandproper/primitives-go/v3/database"

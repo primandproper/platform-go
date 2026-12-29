@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	dataprivacymock "github.com/primandproper/platform-go/v15/dataprivacy/mock"
-	"github.com/primandproper/platform-go/v15/errormappers"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	dataprivacymock "github.com/primandproper/platform-go/v16/dataprivacy/mock"
+	"github.com/primandproper/platform-go/v16/errormappers"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/tenancy"

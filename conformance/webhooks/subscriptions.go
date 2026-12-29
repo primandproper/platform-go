@@ -3,8 +3,8 @@ package webhooks
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/conformance"
-	"github.com/primandproper/platform-go/v15/webhooks/webhookspb"
+	"github.com/primandproper/platform-go/v16/conformance"
+	"github.com/primandproper/platform-go/v16/webhooks/webhookspb"
 
 	"github.com/primandproper/primitives-go/v3/identifiers"
 

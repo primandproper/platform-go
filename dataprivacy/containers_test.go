@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/dataprivacy/migrations"
-	"github.com/primandproper/platform-go/v15/operations"
-	opsmigrations "github.com/primandproper/platform-go/v15/operations/migrations"
-	"github.com/primandproper/platform-go/v15/workqueue"
-	workqueuemigrations "github.com/primandproper/platform-go/v15/workqueue/migrations"
+	"github.com/primandproper/platform-go/v16/dataprivacy/migrations"
+	"github.com/primandproper/platform-go/v16/operations"
+	opsmigrations "github.com/primandproper/platform-go/v16/operations/migrations"
+	"github.com/primandproper/platform-go/v16/workqueue"
+	workqueuemigrations "github.com/primandproper/platform-go/v16/workqueue/migrations"
 
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"

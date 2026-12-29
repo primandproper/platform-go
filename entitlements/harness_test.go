@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/metering"
-	meteringmock "github.com/primandproper/platform-go/v15/metering/mock"
+	"github.com/primandproper/platform-go/v16/metering"
+	meteringmock "github.com/primandproper/platform-go/v16/metering/mock"
 
 	"github.com/primandproper/primitives-go/v3/cache"
 	"github.com/primandproper/primitives-go/v3/cache/memory"

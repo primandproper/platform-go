@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/primandproper/platform-go/v15/settings"
-	"github.com/primandproper/platform-go/v15/settings/settingspb"
+	"github.com/primandproper/platform-go/v16/settings"
+	"github.com/primandproper/platform-go/v16/settings/settingspb"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"

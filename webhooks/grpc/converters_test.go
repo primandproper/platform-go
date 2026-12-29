@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/webhooks"
-	webhooksgrpc "github.com/primandproper/platform-go/v15/webhooks/grpc"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	webhooksgrpc "github.com/primandproper/platform-go/v16/webhooks/grpc"
 
 	"github.com/primandproper/primitives-go/v3/tenancy"
 

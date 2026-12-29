@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/links"
+	"github.com/primandproper/platform-go/v16/links"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"

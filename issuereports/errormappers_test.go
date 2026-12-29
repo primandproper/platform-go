@@ -3,7 +3,7 @@ package issuereports_test
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/issuereports"
+	"github.com/primandproper/platform-go/v16/issuereports"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	httperrors "github.com/primandproper/primitives-go/v3/errors/http"

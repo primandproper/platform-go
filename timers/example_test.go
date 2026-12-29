@@ -6,8 +6,8 @@ import (
 	"log"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/timers"
-	"github.com/primandproper/platform-go/v15/timers/migrations"
+	"github.com/primandproper/platform-go/v16/timers"
+	"github.com/primandproper/platform-go/v16/timers/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"

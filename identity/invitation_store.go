@@ -4,8 +4,8 @@ import (
 	"context"
 	"crypto/subtle"
 
-	"github.com/primandproper/platform-go/v15/identity/internal/identitydb"
-	"github.com/primandproper/platform-go/v15/identity/internal/queries"
+	"github.com/primandproper/platform-go/v16/identity/internal/identitydb"
+	"github.com/primandproper/platform-go/v16/identity/internal/queries"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

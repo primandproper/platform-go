@@ -3,8 +3,8 @@ package authserver_test
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/authserver"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/authserver"
 
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

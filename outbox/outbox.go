@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/primandproper/platform-go/v15/outbox/internal/outboxdb"
-	"github.com/primandproper/platform-go/v15/outbox/internal/queries"
+	"github.com/primandproper/platform-go/v16/outbox/internal/outboxdb"
+	"github.com/primandproper/platform-go/v16/outbox/internal/queries"
 
 	"github.com/primandproper/primitives-go/v3/clock"
 	"github.com/primandproper/primitives-go/v3/database"

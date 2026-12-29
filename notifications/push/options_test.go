@@ -5,8 +5,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/notifications"
-	"github.com/primandproper/platform-go/v15/notifications/push"
+	"github.com/primandproper/platform-go/v16/notifications"
+	"github.com/primandproper/platform-go/v16/notifications/push"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

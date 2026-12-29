@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	mediaregistrymock "github.com/primandproper/platform-go/v15/mediaregistry/mock"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	mediaregistrymock "github.com/primandproper/platform-go/v16/mediaregistry/mock"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/encoding"

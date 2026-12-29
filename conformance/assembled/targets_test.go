@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/primandproper/platform-go/v15/comments"
+	"github.com/primandproper/platform-go/v16/comments"
 
 	"github.com/primandproper/primitives-go/v3/identifiers"
 	"github.com/primandproper/primitives-go/v3/tenancy"

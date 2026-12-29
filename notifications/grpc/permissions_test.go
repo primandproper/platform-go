@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	notificationsgrpc "github.com/primandproper/platform-go/v15/notifications/grpc"
-	"github.com/primandproper/platform-go/v15/notifications/notificationspb"
+	notificationsgrpc "github.com/primandproper/platform-go/v16/notifications/grpc"
+	"github.com/primandproper/platform-go/v16/notifications/notificationspb"
 
 	"github.com/primandproper/primitives-go/v3/authorization"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"

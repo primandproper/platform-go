@@ -7,8 +7,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/webhooks/internal/webhooksdb"
-	"github.com/primandproper/platform-go/v15/webhooks/migrations"
+	"github.com/primandproper/platform-go/v16/webhooks/internal/webhooksdb"
+	"github.com/primandproper/platform-go/v16/webhooks/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/ddl"

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/identity/internal/identitydb"
+	"github.com/primandproper/platform-go/v16/identity/internal/identitydb"
 
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	"github.com/primandproper/primitives-go/v3/database/querygen"

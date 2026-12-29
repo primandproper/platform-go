@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/issuereports"
+	"github.com/primandproper/platform-go/v16/issuereports"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"

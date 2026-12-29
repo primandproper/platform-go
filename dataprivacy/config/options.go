@@ -1,8 +1,8 @@
 package dataprivacycfg
 
 import (
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy/auditerasure"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy/auditerasure"
 
 	"github.com/primandproper/primitives-go/v3/compression"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption"

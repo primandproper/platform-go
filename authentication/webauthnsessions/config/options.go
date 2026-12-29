@@ -1,7 +1,7 @@
 package webauthnsessionscfg
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions"
+	"github.com/primandproper/platform-go/v16/authentication/webauthnsessions"
 
 	webauthncfg "github.com/primandproper/primitives-go/v3/authentication/webauthn/config"
 	"github.com/primandproper/primitives-go/v3/observability"

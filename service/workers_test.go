@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/searchsync"
+	"github.com/primandproper/platform-go/v16/searchsync"
 
 	"github.com/primandproper/primitives-go/v3/batching"
 	"github.com/primandproper/primitives-go/v3/distributedlock/memory"

@@ -1,7 +1,7 @@
 package oauth2clientscfg
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients"
 
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

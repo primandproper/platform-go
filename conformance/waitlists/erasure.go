@@ -3,9 +3,9 @@ package waitlists
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/conformance"
-	domain "github.com/primandproper/platform-go/v15/waitlists"
-	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
+	"github.com/primandproper/platform-go/v16/conformance"
+	domain "github.com/primandproper/platform-go/v16/waitlists"
+	"github.com/primandproper/platform-go/v16/waitlists/waitlistspb"
 
 	"github.com/primandproper/primitives-go/v3/identifiers"
 

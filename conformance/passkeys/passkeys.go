@@ -7,9 +7,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/passkeys/passkeyspb"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/conformance"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys/passkeyspb"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/conformance"
 
 	"github.com/primandproper/primitives-go/v3/authentication/webauthn/webauthntest"
 	"github.com/primandproper/primitives-go/v3/tenancy"

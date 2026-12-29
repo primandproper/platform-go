@@ -4,12 +4,12 @@ import (
 	"slices"
 	"testing"
 
-	passkeysgrpc "github.com/primandproper/platform-go/v15/authentication/passkeys/grpc"
-	passwordresetgrpc "github.com/primandproper/platform-go/v15/authentication/passwordreset/grpc"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/platform-go/v15/conformance"
-	"github.com/primandproper/platform-go/v15/conformance/internal/services"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
+	passkeysgrpc "github.com/primandproper/platform-go/v16/authentication/passkeys/grpc"
+	passwordresetgrpc "github.com/primandproper/platform-go/v16/authentication/passwordreset/grpc"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/conformance"
+	"github.com/primandproper/platform-go/v16/conformance/internal/services"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

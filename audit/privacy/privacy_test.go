@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	auditmock "github.com/primandproper/platform-go/v15/audit/mock"
-	"github.com/primandproper/platform-go/v15/audit/privacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy/auditerasure"
+	"github.com/primandproper/platform-go/v16/audit"
+	auditmock "github.com/primandproper/platform-go/v16/audit/mock"
+	"github.com/primandproper/platform-go/v16/audit/privacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy/auditerasure"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

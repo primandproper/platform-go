@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/phonecodes/internal/phonecodesdb"
+	"github.com/primandproper/platform-go/v16/authentication/phonecodes/internal/phonecodesdb"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

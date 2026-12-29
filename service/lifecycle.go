@@ -3,9 +3,9 @@ package service
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/saga"
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/saga"
+	"github.com/primandproper/platform-go/v16/webhooks"
 
 	"github.com/primandproper/primitives-go/v3/eventcapture"
 	"github.com/primandproper/primitives-go/v3/jobs"

@@ -3,8 +3,8 @@ package audit
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/audit/internal/auditdb"
-	"github.com/primandproper/platform-go/v15/audit/internal/queries"
+	"github.com/primandproper/platform-go/v16/audit/internal/auditdb"
+	"github.com/primandproper/platform-go/v16/audit/internal/queries"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/ddl"

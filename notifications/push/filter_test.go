@@ -5,9 +5,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/notifications"
-	notificationsmock "github.com/primandproper/platform-go/v15/notifications/mock"
-	"github.com/primandproper/platform-go/v15/notifications/push"
+	"github.com/primandproper/platform-go/v16/notifications"
+	notificationsmock "github.com/primandproper/platform-go/v16/notifications/mock"
+	"github.com/primandproper/platform-go/v16/notifications/push"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

@@ -6,9 +6,9 @@ import (
 	stderrors "errors"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/sessions"
-	"github.com/primandproper/platform-go/v15/sessions/database/internal/sessionsdb"
-	"github.com/primandproper/platform-go/v15/sessions/database/migrations"
+	"github.com/primandproper/platform-go/v16/sessions"
+	"github.com/primandproper/platform-go/v16/sessions/database/internal/sessionsdb"
+	"github.com/primandproper/platform-go/v16/sessions/database/migrations"
 
 	"github.com/primandproper/primitives-go/v3/clock"
 	"github.com/primandproper/primitives-go/v3/database"

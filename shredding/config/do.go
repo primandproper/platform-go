@@ -3,7 +3,7 @@ package shreddingcfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/shredding"
+	"github.com/primandproper/platform-go/v16/shredding"
 
 	"github.com/primandproper/primitives-go/v3/config/injection"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption"

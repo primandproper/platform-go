@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/binary"
 
-	"github.com/primandproper/platform-go/v15/authentication/grants/internal/queries"
+	"github.com/primandproper/platform-go/v16/authentication/grants/internal/queries"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/tenancy"

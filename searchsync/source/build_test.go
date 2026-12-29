@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/searchsync"
+	"github.com/primandproper/platform-go/v16/searchsync"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	nooplogging "github.com/primandproper/primitives-go/v3/observability/logging/noop"

@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/outbox"
-	outboxmigrations "github.com/primandproper/platform-go/v15/outbox/migrations"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	"github.com/primandproper/platform-go/v15/webhooks/migrations"
+	"github.com/primandproper/platform-go/v16/outbox"
+	outboxmigrations "github.com/primandproper/platform-go/v16/outbox/migrations"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	"github.com/primandproper/platform-go/v16/webhooks/migrations"
 
 	"github.com/primandproper/primitives-go/v3/cryptography/requestsigning"
 	"github.com/primandproper/primitives-go/v3/database"

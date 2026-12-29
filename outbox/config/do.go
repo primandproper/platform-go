@@ -3,7 +3,7 @@ package outboxcfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/outbox"
+	"github.com/primandproper/platform-go/v16/outbox"
 
 	"github.com/primandproper/primitives-go/v3/config/injection"
 	"github.com/primandproper/primitives-go/v3/database"

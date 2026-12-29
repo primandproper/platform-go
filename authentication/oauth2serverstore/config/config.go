@@ -3,8 +3,8 @@ package oauth2serverstorecfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore"
-	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore"
+	"github.com/primandproper/platform-go/v16/internal/scheduledjob"
 
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	oauth2servercfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"

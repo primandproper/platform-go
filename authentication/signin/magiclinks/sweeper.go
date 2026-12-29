@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin/magiclinks/internal/magiclinkdb"
+	"github.com/primandproper/platform-go/v16/authentication/signin/magiclinks/internal/magiclinkdb"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

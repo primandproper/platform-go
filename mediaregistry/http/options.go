@@ -3,7 +3,7 @@ package http
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
 
 	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

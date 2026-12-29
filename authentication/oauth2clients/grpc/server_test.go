@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	oauth2clientsgrpc "github.com/primandproper/platform-go/v15/authentication/oauth2clients/grpc"
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/oauth2clientspb"
-	"github.com/primandproper/platform-go/v15/callers"
+	oauth2clientsgrpc "github.com/primandproper/platform-go/v16/authentication/oauth2clients/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/oauth2clientspb"
+	"github.com/primandproper/platform-go/v16/callers"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

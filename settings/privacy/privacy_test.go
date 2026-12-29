@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/settings"
-	settingsmock "github.com/primandproper/platform-go/v15/settings/mock"
-	"github.com/primandproper/platform-go/v15/settings/privacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/settings"
+	settingsmock "github.com/primandproper/platform-go/v16/settings/mock"
+	"github.com/primandproper/platform-go/v16/settings/privacy"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/sqlite"

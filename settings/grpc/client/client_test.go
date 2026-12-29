@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	settingsclient "github.com/primandproper/platform-go/v15/settings/grpc/client"
-	"github.com/primandproper/platform-go/v15/settings/settingspb"
+	settingsclient "github.com/primandproper/platform-go/v16/settings/grpc/client"
+	"github.com/primandproper/platform-go/v16/settings/settingspb"
 
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/idempotency"

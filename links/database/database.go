@@ -7,9 +7,9 @@ import (
 	"math"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/links"
-	"github.com/primandproper/platform-go/v15/links/database/internal/linksdb"
-	"github.com/primandproper/platform-go/v15/links/database/migrations"
+	"github.com/primandproper/platform-go/v16/links"
+	"github.com/primandproper/platform-go/v16/links/database/internal/linksdb"
+	"github.com/primandproper/platform-go/v16/links/database/migrations"
 
 	"github.com/primandproper/primitives-go/v3/clock"
 	"github.com/primandproper/primitives-go/v3/database"

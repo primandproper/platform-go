@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	signinclient "github.com/primandproper/platform-go/v15/authentication/signin/grpc/client"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/identity"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	signinclient "github.com/primandproper/platform-go/v16/authentication/signin/grpc/client"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/identity"
 
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	"github.com/primandproper/primitives-go/v3/authorization"

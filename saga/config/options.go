@@ -1,8 +1,8 @@
 package sagacfg
 
 import (
-	"github.com/primandproper/platform-go/v15/retention"
-	"github.com/primandproper/platform-go/v15/saga"
+	"github.com/primandproper/platform-go/v16/retention"
+	"github.com/primandproper/platform-go/v16/saga"
 
 	"github.com/primandproper/primitives-go/v3/idempotency"
 	"github.com/primandproper/primitives-go/v3/observability"

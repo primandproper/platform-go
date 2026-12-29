@@ -47,7 +47,7 @@
 // A surface names the structs its tools describe in a go:generate directive,
 // and the generator writes their doc comments into the package:
 //
-//	//go:generate go run github.com/primandproper/platform-go/v15/mcptool/mcpdocs -pkg tools -out fielddocs_gen.go example.com/app/recipes.Recipe example.com/app/tools.GetRecipeInput
+//	//go:generate go run github.com/primandproper/platform-go/v16/mcptool/mcpdocs -pkg tools -out fielddocs_gen.go example.com/app/recipes.Recipe example.com/app/tools.GetRecipeInput
 //
 // Its test keeps that file honest by extracting the same structs again, read
 // off the same directive so the list is written once:

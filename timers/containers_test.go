@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/timers/migrations"
+	"github.com/primandproper/platform-go/v16/timers/migrations"
 
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit/internal/auditdb"
+	"github.com/primandproper/platform-go/v16/audit/internal/auditdb"
 
 	"github.com/primandproper/primitives-go/v3/clock"
 	"github.com/primandproper/primitives-go/v3/database"

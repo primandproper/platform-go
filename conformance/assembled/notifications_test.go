@@ -3,7 +3,7 @@ package assembled_test
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/notifications"
+	"github.com/primandproper/platform-go/v16/notifications"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/tenancy"

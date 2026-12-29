@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/outbox/internal/outboxdb"
-	"github.com/primandproper/platform-go/v15/outbox/migrations"
+	"github.com/primandproper/platform-go/v16/outbox/internal/outboxdb"
+	"github.com/primandproper/platform-go/v16/outbox/migrations"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"

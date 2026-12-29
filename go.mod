@@ -1,4 +1,4 @@
-module github.com/primandproper/platform-go/v15
+module github.com/primandproper/platform-go/v16
 
 go 1.27
 

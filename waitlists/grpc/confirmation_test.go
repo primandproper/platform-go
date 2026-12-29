@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/links"
-	linksdatabase "github.com/primandproper/platform-go/v15/links/database"
-	linksmigrations "github.com/primandproper/platform-go/v15/links/database/migrations"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
-	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
+	"github.com/primandproper/platform-go/v16/links"
+	linksdatabase "github.com/primandproper/platform-go/v16/links/database"
+	linksmigrations "github.com/primandproper/platform-go/v16/links/database/migrations"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
+	"github.com/primandproper/platform-go/v16/waitlists/waitlistspb"
 
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"

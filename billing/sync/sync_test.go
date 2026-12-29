@@ -6,11 +6,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/billing"
-	billingmock "github.com/primandproper/platform-go/v15/billing/mock"
-	"github.com/primandproper/platform-go/v15/billing/standing"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
+	"github.com/primandproper/platform-go/v16/billing"
+	billingmock "github.com/primandproper/platform-go/v16/billing/mock"
+	"github.com/primandproper/platform-go/v16/billing/standing"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitymock "github.com/primandproper/platform-go/v16/identity/mock"
 
 	"github.com/primandproper/primitives-go/v3/capitalism"
 	"github.com/primandproper/primitives-go/v3/database"

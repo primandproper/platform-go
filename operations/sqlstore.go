@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations/internal/operationsdb"
-	"github.com/primandproper/platform-go/v15/operations/internal/operationssplitdb"
-	"github.com/primandproper/platform-go/v15/operations/migrations"
+	"github.com/primandproper/platform-go/v16/operations/internal/operationsdb"
+	"github.com/primandproper/platform-go/v16/operations/internal/operationssplitdb"
+	"github.com/primandproper/platform-go/v16/operations/migrations"
 
 	"github.com/primandproper/primitives-go/v3/charset"
 	"github.com/primandproper/primitives-go/v3/database"
