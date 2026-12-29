@@ -357,5 +357,3 @@ tool (
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
-
-replace github.com/primandproper/primitives-go/v3 => /Users/jeffrey/src/v3-test-fit/primitives-go-v3
