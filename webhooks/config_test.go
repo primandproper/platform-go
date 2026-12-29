@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
 )
@@ -20,12 +22,12 @@ func TestWorkerConfig_EnsureDefaults(T *testing.T) {
 
 		test.EqOp(t, DefaultBatchSize, cfg.BatchSize)
 		test.EqOp(t, DefaultConcurrency, cfg.Concurrency)
-		test.EqOp(t, DefaultPollInterval, cfg.PollInterval)
-		test.EqOp(t, DefaultLeaseDuration, cfg.LeaseDuration)
-		test.EqOp(t, DefaultRequestTimeout, cfg.RequestTimeout)
-		test.EqOp(t, DefaultCircuitOpenRetryDelay, cfg.CircuitOpenRetryDelay)
-		test.EqOp(t, DefaultRetention, cfg.Retention)
-		test.EqOp(t, DefaultReapInterval, cfg.ReapInterval)
+		test.EqOp(t, DefaultPollInterval, cfg.PollInterval.Duration())
+		test.EqOp(t, DefaultLeaseDuration, cfg.LeaseDuration.Duration())
+		test.EqOp(t, DefaultRequestTimeout, cfg.RequestTimeout.Duration())
+		test.EqOp(t, DefaultCircuitOpenRetryDelay, cfg.CircuitOpenRetryDelay.Duration())
+		test.EqOp(t, DefaultRetention, cfg.Retention.Duration())
+		test.EqOp(t, DefaultReapInterval, cfg.ReapInterval.Duration())
 		test.EqOp(t, DefaultReapBatchSize, cfg.ReapBatchSize)
 		test.EqOp(t, DefaultUserAgent, cfg.UserAgent)
 		test.True(t, cfg.Backoff.MaxAttempts > 0)
@@ -37,14 +39,14 @@ func TestWorkerConfig_EnsureDefaults(T *testing.T) {
 		cfg := &WorkerConfig{
 			BatchSize:      7,
 			Concurrency:    3,
-			RequestTimeout: 2 * time.Second,
+			RequestTimeout: primitivesconfig.Duration(2 * time.Second),
 			UserAgent:      "acme-hooks/2",
 		}
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, 7, cfg.BatchSize)
 		test.EqOp(t, 3, cfg.Concurrency)
-		test.EqOp(t, 2*time.Second, cfg.RequestTimeout)
+		test.EqOp(t, 2*time.Second, cfg.RequestTimeout.Duration())
 		test.EqOp(t, "acme-hooks/2", cfg.UserAgent)
 	})
 
@@ -81,7 +83,7 @@ func TestWorkerConfig_batchBound(T *testing.T) {
 		t.Parallel()
 
 		// Seventeen sixteen at a time is two waves, not one and a sixteenth.
-		cfg := &WorkerConfig{BatchSize: 17, Concurrency: 16, RequestTimeout: 10 * time.Second}
+		cfg := &WorkerConfig{BatchSize: 17, Concurrency: 16, RequestTimeout: primitivesconfig.Duration(10 * time.Second)}
 
 		test.EqOp(t, 20*time.Second, cfg.batchBound())
 	})
@@ -89,7 +91,7 @@ func TestWorkerConfig_batchBound(T *testing.T) {
 	T.Run("a batch that fits in one wave is one request", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &WorkerConfig{BatchSize: 4, Concurrency: 8, RequestTimeout: 10 * time.Second}
+		cfg := &WorkerConfig{BatchSize: 4, Concurrency: 8, RequestTimeout: primitivesconfig.Duration(10 * time.Second)}
 
 		test.EqOp(t, 10*time.Second, cfg.batchBound())
 	})
@@ -100,8 +102,8 @@ func TestWorkerConfig_batchBound(T *testing.T) {
 		t.Parallel()
 
 		for _, cfg := range []*WorkerConfig{
-			{BatchSize: 0, Concurrency: 16, RequestTimeout: time.Second},
-			{BatchSize: 100, Concurrency: 0, RequestTimeout: time.Second},
+			{BatchSize: 0, Concurrency: 16, RequestTimeout: primitivesconfig.Duration(time.Second)},
+			{BatchSize: 100, Concurrency: 0, RequestTimeout: primitivesconfig.Duration(time.Second)},
 			{BatchSize: 100, Concurrency: 16, RequestTimeout: 0},
 		} {
 			test.EqOp(t, 0, cfg.batchBound())
@@ -113,7 +115,7 @@ func TestWorkerConfig_batchBound(T *testing.T) {
 	T.Run("saturates instead of overflowing", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &WorkerConfig{BatchSize: math.MaxInt32, Concurrency: 1, RequestTimeout: time.Hour}
+		cfg := &WorkerConfig{BatchSize: math.MaxInt32, Concurrency: 1, RequestTimeout: primitivesconfig.Duration(time.Hour)}
 
 		test.EqOp(t, time.Duration(math.MaxInt64), cfg.batchBound())
 	})
@@ -145,8 +147,8 @@ func TestWorkerConfig_ValidateWithContext(T *testing.T) {
 		cfg := &WorkerConfig{
 			BatchSize:      100,
 			Concurrency:    16,
-			RequestTimeout: 10 * time.Second,
-			LeaseDuration:  60 * time.Second,
+			RequestTimeout: primitivesconfig.Duration(10 * time.Second),
+			LeaseDuration:  primitivesconfig.Duration(60 * time.Second),
 		}
 		cfg.EnsureDefaults()
 
@@ -163,8 +165,8 @@ func TestWorkerConfig_ValidateWithContext(T *testing.T) {
 		cfg := &WorkerConfig{
 			BatchSize:      100,
 			Concurrency:    16,
-			RequestTimeout: 10 * time.Second,
-			LeaseDuration:  70 * time.Second,
+			RequestTimeout: primitivesconfig.Duration(10 * time.Second),
+			LeaseDuration:  primitivesconfig.Duration(70 * time.Second),
 		}
 		cfg.EnsureDefaults()
 
@@ -179,8 +181,8 @@ func TestWorkerConfig_ValidateWithContext(T *testing.T) {
 		cfg := &WorkerConfig{
 			BatchSize:      100,
 			Concurrency:    16,
-			RequestTimeout: 10 * time.Second,
-			LeaseDuration:  71 * time.Second,
+			RequestTimeout: primitivesconfig.Duration(10 * time.Second),
+			LeaseDuration:  primitivesconfig.Duration(71 * time.Second),
 		}
 		cfg.EnsureDefaults()
 
@@ -195,8 +197,8 @@ func TestWorkerConfig_ValidateWithContext(T *testing.T) {
 		cfg := &WorkerConfig{
 			BatchSize:      8,
 			Concurrency:    16,
-			RequestTimeout: 10 * time.Second,
-			LeaseDuration:  11 * time.Second,
+			RequestTimeout: primitivesconfig.Duration(10 * time.Second),
+			LeaseDuration:  primitivesconfig.Duration(11 * time.Second),
 		}
 		cfg.EnsureDefaults()
 

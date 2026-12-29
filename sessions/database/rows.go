@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/sessions"
-	"github.com/primandproper/platform-go/v15/sessions/database/internal/sessionsdb"
+	"github.com/primandproper/platform-go/v16/sessions"
+	"github.com/primandproper/platform-go/v16/sessions/database/internal/sessionsdb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // row is one record's worth of bound parameters, with the payload already

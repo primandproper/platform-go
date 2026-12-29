@@ -10,16 +10,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations"
-	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationsmock "github.com/primandproper/platform-go/v16/operations/mock"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authzhttp "github.com/primandproper/primitives-go/v2/authorization/http"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/routing"
-	"github.com/primandproper/primitives-go/v2/routing/backends/chi"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/routing"
+	"github.com/primandproper/primitives-go/v3/routing/backends/chi"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -93,8 +94,8 @@ func watching(t *testing.T) *operations.Watcher {
 	t.Helper()
 
 	watcher, err := operations.NewWatcher(t.Context(), &operations.WatcherConfig{
-		Poll:            100 * time.Millisecond,
-		MinReadInterval: time.Millisecond,
+		Poll:            primitivesconfig.Duration(100 * time.Millisecond),
+		MinReadInterval: primitivesconfig.Duration(time.Millisecond),
 	}, stubClient{}, newStreamingStore("op1", tenancy.Of("u1")))
 	must.NoError(t, err)
 

@@ -3,12 +3,12 @@ package signin
 import (
 	"testing"
 
-	domain "github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/conformance"
+	domain "github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/conformance"
 
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

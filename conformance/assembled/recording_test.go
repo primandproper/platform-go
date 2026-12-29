@@ -10,30 +10,31 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	auditcfg "github.com/primandproper/platform-go/v15/audit/config"
-	auditmigrations "github.com/primandproper/platform-go/v15/audit/migrations"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/outbox"
-	outboxcfg "github.com/primandproper/platform-go/v15/outbox/config"
-	outboxmigrations "github.com/primandproper/platform-go/v15/outbox/migrations"
-	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	waitlistscfg "github.com/primandproper/platform-go/v15/waitlists/config"
-	waitlistsmigrations "github.com/primandproper/platform-go/v15/waitlists/migrations"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
-	webhooksmigrations "github.com/primandproper/platform-go/v15/webhooks/migrations"
+	"github.com/primandproper/platform-go/v16/audit"
+	auditcfg "github.com/primandproper/platform-go/v16/audit/config"
+	auditmigrations "github.com/primandproper/platform-go/v16/audit/migrations"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/outbox"
+	outboxcfg "github.com/primandproper/platform-go/v16/outbox/config"
+	outboxmigrations "github.com/primandproper/platform-go/v16/outbox/migrations"
+	"github.com/primandproper/platform-go/v16/service"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	waitlistscfg "github.com/primandproper/platform-go/v16/waitlists/config"
+	waitlistsmigrations "github.com/primandproper/platform-go/v16/waitlists/migrations"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	webhookscfg "github.com/primandproper/platform-go/v16/webhooks/config"
+	webhooksmigrations "github.com/primandproper/platform-go/v16/webhooks/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	messagequeuecfg "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	messagequeuecfg "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -149,7 +150,7 @@ func recordingConfig(t *testing.T, boot recordingBoot) (cfg *service.Config, pre
 			Provider:        databasecfg.ProviderSQLite,
 			ReadConnection:  databasecfg.ConnectionDetails{Database: path},
 			WriteConnection: databasecfg.ConnectionDetails{Database: path},
-			MaxOpenConns:    1,
+			MaxOpenConns:    pointer.To(uint16(1)),
 		},
 		Audit:     &auditcfg.Config{Dialect: dialect.SQLite, TablePrefix: prefix},
 		Waitlists: &waitlistscfg.Config{TablePrefix: prefix},

@@ -9,11 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/compression"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/uploads/objectstorage"
+	"github.com/primandproper/primitives-go/v3/compression"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/uploads/objectstorage"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -110,7 +111,7 @@ func TestService_Submit(T *testing.T) {
 	T.Run("an erasure waits for confirmation when a window is set", func(t *testing.T) {
 		t.Parallel()
 
-		svc, _, _, _ := newTestService(t, &ServiceConfig{ConfirmationWindow: 72 * time.Hour})
+		svc, _, _, _ := newTestService(t, &ServiceConfig{ConfirmationWindow: primitivesconfig.Duration(72 * time.Hour)})
 
 		req, err := svc.Submit(t.Context(), testScope, testSubject, RequestErasure)
 		must.NoError(t, err)
@@ -127,7 +128,7 @@ func TestService_Submit(T *testing.T) {
 	T.Run("an export is never held for confirmation", func(t *testing.T) {
 		t.Parallel()
 
-		svc, _, _, _ := newTestService(t, &ServiceConfig{ConfirmationWindow: 72 * time.Hour})
+		svc, _, _, _ := newTestService(t, &ServiceConfig{ConfirmationWindow: primitivesconfig.Duration(72 * time.Hour)})
 
 		// An export is reversible in the only sense that matters — it can be
 		// expired and re-run — so confirming one costs a round trip and buys
@@ -142,8 +143,8 @@ func TestService_Submit(T *testing.T) {
 		t.Parallel()
 
 		svc, _, _, _ := newTestService(t, &ServiceConfig{
-			ExportResponseWindow:  30 * 24 * time.Hour,
-			ErasureResponseWindow: 45 * 24 * time.Hour,
+			ExportResponseWindow:  primitivesconfig.Duration(30 * 24 * time.Hour),
+			ErasureResponseWindow: primitivesconfig.Duration(45 * 24 * time.Hour),
 		})
 
 		export, err := svc.Submit(t.Context(), testScope, testSubject, RequestExport)
@@ -183,7 +184,7 @@ func TestService_Confirmation(T *testing.T) {
 	T.Run("confirm starts the erasure's operation", func(t *testing.T) {
 		t.Parallel()
 
-		svc, _, _, _, ops := newTestServiceWithOperations(t, &ServiceConfig{ConfirmationWindow: 72 * time.Hour})
+		svc, _, _, _, ops := newTestServiceWithOperations(t, &ServiceConfig{ConfirmationWindow: primitivesconfig.Duration(72 * time.Hour)})
 
 		submitted, err := svc.Submit(t.Context(), testScope, testSubject, RequestErasure)
 		must.NoError(t, err)
@@ -204,7 +205,7 @@ func TestService_Confirmation(T *testing.T) {
 	T.Run("cancel withdraws the erasure", func(t *testing.T) {
 		t.Parallel()
 
-		svc, _, _, _ := newTestService(t, &ServiceConfig{ConfirmationWindow: 72 * time.Hour})
+		svc, _, _, _ := newTestService(t, &ServiceConfig{ConfirmationWindow: primitivesconfig.Duration(72 * time.Hour)})
 
 		submitted, err := svc.Submit(t.Context(), testScope, testSubject, RequestErasure)
 		must.NoError(t, err)
@@ -245,7 +246,7 @@ func TestService_Confirmation(T *testing.T) {
 	T.Run("confirming twice is refused", func(t *testing.T) {
 		t.Parallel()
 
-		svc, _, _, _ := newTestService(t, &ServiceConfig{ConfirmationWindow: 72 * time.Hour})
+		svc, _, _, _ := newTestService(t, &ServiceConfig{ConfirmationWindow: primitivesconfig.Duration(72 * time.Hour)})
 
 		submitted, err := svc.Submit(t.Context(), testScope, testSubject, RequestErasure)
 		must.NoError(t, err)

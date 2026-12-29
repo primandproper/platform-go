@@ -8,16 +8,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/identity/migrations"
+	"github.com/primandproper/platform-go/v16/identity/migrations"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	clockmock "github.com/primandproper/primitives-go/v2/clock/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/clock"
+	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 )
@@ -36,6 +36,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // The directories the suite registers users in. testScope is what a
 // multi-directory consumer passes; otherScope is the neighbor whose rows must

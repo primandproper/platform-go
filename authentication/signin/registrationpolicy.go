@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // RegistrationPolicy is what a consumer's own registration adds to one arriving

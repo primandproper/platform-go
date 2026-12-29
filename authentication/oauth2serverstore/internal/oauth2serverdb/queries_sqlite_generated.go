@@ -89,7 +89,8 @@ INSERT OR IGNORE INTO {{prefix}}oauth2_clients (
 	scopes,
 	token_endpoint_auth_method,
 	created_at,
-	expires_at
+	expires_at,
+	dynamically_registered
 ) VALUES (
 	?1,
 	?2,
@@ -100,7 +101,8 @@ INSERT OR IGNORE INTO {{prefix}}oauth2_clients (
 	?7,
 	?8,
 	?9,
-	?10
+	?10,
+	?11
 )`
 
 const createRefreshTokenSQLite = `INSERT OR IGNORE INTO {{prefix}}oauth2_refresh_tokens (
@@ -115,7 +117,8 @@ const createRefreshTokenSQLite = `INSERT OR IGNORE INTO {{prefix}}oauth2_refresh
 	issued_at,
 	expires_at,
 	redeemed_at,
-	revoked_at
+	revoked_at,
+	family_issued_at
 ) VALUES (
 	?1,
 	?2,
@@ -128,11 +131,25 @@ const createRefreshTokenSQLite = `INSERT OR IGNORE INTO {{prefix}}oauth2_refresh
 	?9,
 	?10,
 	?11,
-	?12
+	?12,
+	?13
+)`
+
+const createRevokedFamilySQLite = `INSERT OR IGNORE INTO {{prefix}}oauth2_revoked_families (
+	family_id,
+	expires_at
+) VALUES (
+	?1,
+	?2
 )`
 
 const deleteClientSQLite = `DELETE FROM {{prefix}}oauth2_clients
 WHERE id = ?1`
+
+const extendRevokedFamilySQLite = `UPDATE {{prefix}}oauth2_revoked_families SET
+	expires_at = ?1
+WHERE family_id = ?2
+	AND expires_at <= ?3`
 
 const getAccessTokenSQLite = `SELECT
 	{{prefix}}oauth2_access_tokens.hash,
@@ -175,7 +192,8 @@ const getClientSQLite = `SELECT
 	{{prefix}}oauth2_clients.scopes,
 	{{prefix}}oauth2_clients.token_endpoint_auth_method,
 	{{prefix}}oauth2_clients.created_at,
-	{{prefix}}oauth2_clients.expires_at
+	{{prefix}}oauth2_clients.expires_at,
+	{{prefix}}oauth2_clients.dynamically_registered
 FROM {{prefix}}oauth2_clients
 WHERE {{prefix}}oauth2_clients.id = ?1`
 
@@ -191,9 +209,44 @@ const getRefreshTokenSQLite = `SELECT
 	{{prefix}}oauth2_refresh_tokens.issued_at,
 	{{prefix}}oauth2_refresh_tokens.expires_at,
 	{{prefix}}oauth2_refresh_tokens.redeemed_at,
-	{{prefix}}oauth2_refresh_tokens.revoked_at
+	{{prefix}}oauth2_refresh_tokens.revoked_at,
+	{{prefix}}oauth2_refresh_tokens.family_issued_at
 FROM {{prefix}}oauth2_refresh_tokens
 WHERE {{prefix}}oauth2_refresh_tokens.hash = ?1`
+
+const getRevokedFamilySQLite = `SELECT
+	{{prefix}}oauth2_revoked_families.family_id,
+	{{prefix}}oauth2_revoked_families.expires_at
+FROM {{prefix}}oauth2_revoked_families
+WHERE {{prefix}}oauth2_revoked_families.family_id = ?1`
+
+const listClientAccessFamiliesSQLite = `SELECT
+	{{prefix}}oauth2_access_tokens.family_id,
+	{{prefix}}oauth2_access_tokens.expires_at
+FROM {{prefix}}oauth2_access_tokens
+WHERE {{prefix}}oauth2_access_tokens.client_id = ?1
+ORDER BY {{prefix}}oauth2_access_tokens.family_id ASC`
+
+const listClientCodeFamiliesSQLite = `SELECT
+	{{prefix}}oauth2_authorization_codes.family_id,
+	{{prefix}}oauth2_authorization_codes.expires_at
+FROM {{prefix}}oauth2_authorization_codes
+WHERE {{prefix}}oauth2_authorization_codes.client_id = ?1
+ORDER BY {{prefix}}oauth2_authorization_codes.family_id ASC`
+
+const listClientRefreshFamiliesSQLite = `SELECT
+	{{prefix}}oauth2_refresh_tokens.family_id,
+	{{prefix}}oauth2_refresh_tokens.expires_at
+FROM {{prefix}}oauth2_refresh_tokens
+WHERE {{prefix}}oauth2_refresh_tokens.client_id = ?1
+ORDER BY {{prefix}}oauth2_refresh_tokens.family_id ASC`
+
+const listLapsedClientsSQLite = `SELECT
+	{{prefix}}oauth2_clients.id
+FROM {{prefix}}oauth2_clients
+WHERE {{prefix}}oauth2_clients.expires_at IS NOT NULL
+	AND {{prefix}}oauth2_clients.expires_at <= ?1
+ORDER BY {{prefix}}oauth2_clients.id ASC`
 
 const revokeAccessTokenSQLite = `UPDATE {{prefix}}oauth2_access_tokens SET
 	revoked_at = ?1
@@ -210,9 +263,14 @@ const revokeAccessTokenSubjectSQLite = `UPDATE {{prefix}}oauth2_access_tokens SE
 WHERE subject_id = ?2
 	AND revoked_at IS NULL`
 
-const revokeRefreshTokenSQLite = `UPDATE {{prefix}}oauth2_refresh_tokens SET
+const revokeClientAccessTokensSQLite = `UPDATE {{prefix}}oauth2_access_tokens SET
 	revoked_at = ?1
-WHERE hash = ?2
+WHERE client_id = ?2
+	AND revoked_at IS NULL`
+
+const revokeClientRefreshTokensSQLite = `UPDATE {{prefix}}oauth2_refresh_tokens SET
+	revoked_at = ?1
+WHERE client_id = ?2
 	AND revoked_at IS NULL`
 
 const revokeRefreshTokenFamilySQLite = `UPDATE {{prefix}}oauth2_refresh_tokens SET
@@ -231,11 +289,10 @@ WHERE expires_at <= ?1`
 const sweepAuthorizationCodesSQLite = `DELETE FROM {{prefix}}oauth2_authorization_codes
 WHERE expires_at <= ?1`
 
-const sweepClientsSQLite = `DELETE FROM {{prefix}}oauth2_clients
-WHERE expires_at IS NOT NULL
-	AND expires_at <= ?1`
-
 const sweepRefreshTokensSQLite = `DELETE FROM {{prefix}}oauth2_refresh_tokens
+WHERE expires_at <= ?1`
+
+const sweepRevokedFamiliesSQLite = `DELETE FROM {{prefix}}oauth2_revoked_families
 WHERE expires_at <= ?1`
 
 // sqliteQueries answers every query in Querier against sqlite.
@@ -246,21 +303,29 @@ type sqliteQueries struct {
 	createAuthorizationCode   string
 	createClient              string
 	createRefreshToken        string
+	createRevokedFamily       string
 	deleteClient              string
+	extendRevokedFamily       string
 	getAccessToken            string
 	getAuthorizationCode      string
 	getClient                 string
 	getRefreshToken           string
+	getRevokedFamily          string
+	listClientAccessFamilies  string
+	listClientCodeFamilies    string
+	listClientRefreshFamilies string
+	listLapsedClients         string
 	revokeAccessToken         string
 	revokeAccessTokenFamily   string
 	revokeAccessTokenSubject  string
-	revokeRefreshToken        string
+	revokeClientAccessTokens  string
+	revokeClientRefreshTokens string
 	revokeRefreshTokenFamily  string
 	revokeRefreshTokenSubject string
 	sweepAccessTokens         string
 	sweepAuthorizationCodes   string
-	sweepClients              string
 	sweepRefreshTokens        string
+	sweepRevokedFamilies      string
 }
 
 // newSQLite returns the sqlite querier with prefix substituted into every
@@ -273,21 +338,29 @@ func newSQLite(prefix string) *sqliteQueries {
 		createAuthorizationCode:   strings.ReplaceAll(createAuthorizationCodeSQLite, prefixMarker, prefix),
 		createClient:              strings.ReplaceAll(createClientSQLite, prefixMarker, prefix),
 		createRefreshToken:        strings.ReplaceAll(createRefreshTokenSQLite, prefixMarker, prefix),
+		createRevokedFamily:       strings.ReplaceAll(createRevokedFamilySQLite, prefixMarker, prefix),
 		deleteClient:              strings.ReplaceAll(deleteClientSQLite, prefixMarker, prefix),
+		extendRevokedFamily:       strings.ReplaceAll(extendRevokedFamilySQLite, prefixMarker, prefix),
 		getAccessToken:            strings.ReplaceAll(getAccessTokenSQLite, prefixMarker, prefix),
 		getAuthorizationCode:      strings.ReplaceAll(getAuthorizationCodeSQLite, prefixMarker, prefix),
 		getClient:                 strings.ReplaceAll(getClientSQLite, prefixMarker, prefix),
 		getRefreshToken:           strings.ReplaceAll(getRefreshTokenSQLite, prefixMarker, prefix),
+		getRevokedFamily:          strings.ReplaceAll(getRevokedFamilySQLite, prefixMarker, prefix),
+		listClientAccessFamilies:  strings.ReplaceAll(listClientAccessFamiliesSQLite, prefixMarker, prefix),
+		listClientCodeFamilies:    strings.ReplaceAll(listClientCodeFamiliesSQLite, prefixMarker, prefix),
+		listClientRefreshFamilies: strings.ReplaceAll(listClientRefreshFamiliesSQLite, prefixMarker, prefix),
+		listLapsedClients:         strings.ReplaceAll(listLapsedClientsSQLite, prefixMarker, prefix),
 		revokeAccessToken:         strings.ReplaceAll(revokeAccessTokenSQLite, prefixMarker, prefix),
 		revokeAccessTokenFamily:   strings.ReplaceAll(revokeAccessTokenFamilySQLite, prefixMarker, prefix),
 		revokeAccessTokenSubject:  strings.ReplaceAll(revokeAccessTokenSubjectSQLite, prefixMarker, prefix),
-		revokeRefreshToken:        strings.ReplaceAll(revokeRefreshTokenSQLite, prefixMarker, prefix),
+		revokeClientAccessTokens:  strings.ReplaceAll(revokeClientAccessTokensSQLite, prefixMarker, prefix),
+		revokeClientRefreshTokens: strings.ReplaceAll(revokeClientRefreshTokensSQLite, prefixMarker, prefix),
 		revokeRefreshTokenFamily:  strings.ReplaceAll(revokeRefreshTokenFamilySQLite, prefixMarker, prefix),
 		revokeRefreshTokenSubject: strings.ReplaceAll(revokeRefreshTokenSubjectSQLite, prefixMarker, prefix),
 		sweepAccessTokens:         strings.ReplaceAll(sweepAccessTokensSQLite, prefixMarker, prefix),
 		sweepAuthorizationCodes:   strings.ReplaceAll(sweepAuthorizationCodesSQLite, prefixMarker, prefix),
-		sweepClients:              strings.ReplaceAll(sweepClientsSQLite, prefixMarker, prefix),
 		sweepRefreshTokens:        strings.ReplaceAll(sweepRefreshTokensSQLite, prefixMarker, prefix),
+		sweepRevokedFamilies:      strings.ReplaceAll(sweepRevokedFamiliesSQLite, prefixMarker, prefix),
 	}
 }
 
@@ -407,6 +480,7 @@ func (q *sqliteQueries) CreateClient(ctx context.Context, db DBTX, arg CreateCli
 		arg.TokenEndpointAuthMethod,
 		timeText(arg.CreatedAt),
 		timeTextPtr(arg.ExpiresAt),
+		arg.DynamicallyRegistered,
 	)
 	if err != nil {
 		return 0, err
@@ -430,6 +504,20 @@ func (q *sqliteQueries) CreateRefreshToken(ctx context.Context, db DBTX, arg Cre
 		timeText(arg.ExpiresAt),
 		timeTextPtr(arg.RedeemedAt),
 		timeTextPtr(arg.RevokedAt),
+		timeTextPtr(arg.FamilyIssuedAt),
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return result.RowsAffected()
+}
+
+// CreateRevokedFamily runs the :execrows query against sqlite.
+func (q *sqliteQueries) CreateRevokedFamily(ctx context.Context, db DBTX, arg CreateRevokedFamilyParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.createRevokedFamily,
+		arg.FamilyID,
+		timeText(arg.ExpiresAt),
 	)
 	if err != nil {
 		return 0, err
@@ -442,6 +530,20 @@ func (q *sqliteQueries) CreateRefreshToken(ctx context.Context, db DBTX, arg Cre
 func (q *sqliteQueries) DeleteClient(ctx context.Context, db DBTX, arg DeleteClientParams) (int64, error) {
 	result, err := db.ExecContext(ctx, q.deleteClient,
 		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return result.RowsAffected()
+}
+
+// ExtendRevokedFamily runs the :execrows query against sqlite.
+func (q *sqliteQueries) ExtendRevokedFamily(ctx context.Context, db DBTX, arg ExtendRevokedFamilyParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.extendRevokedFamily,
+		timeText(arg.ExpiresAt),
+		arg.FamilyID,
+		timeText(arg.ExtendedTo),
 	)
 	if err != nil {
 		return 0, err
@@ -520,6 +622,7 @@ func (q *sqliteQueries) GetClient(ctx context.Context, db DBTX, arg GetClientPar
 		&i.TokenEndpointAuthMethod,
 		&i.CreatedAt,
 		&i.ExpiresAt,
+		&i.DynamicallyRegistered,
 	)
 
 	return i, err
@@ -546,9 +649,157 @@ func (q *sqliteQueries) GetRefreshToken(ctx context.Context, db DBTX, arg GetRef
 		&i.ExpiresAt,
 		&i.RedeemedAt,
 		&i.RevokedAt,
+		&i.FamilyIssuedAt,
 	)
 
 	return i, err
+}
+
+// GetRevokedFamily runs the :one query against sqlite.
+func (q *sqliteQueries) GetRevokedFamily(ctx context.Context, db DBTX, arg GetRevokedFamilyParams) (GetRevokedFamilyRow, error) {
+	row := db.QueryRowContext(ctx, q.getRevokedFamily,
+		arg.FamilyID,
+	)
+
+	var i GetRevokedFamilyRow
+
+	err := row.Scan(
+		&i.FamilyID,
+		&i.ExpiresAt,
+	)
+
+	return i, err
+}
+
+// ListClientAccessFamilies runs the :many query against sqlite.
+func (q *sqliteQueries) ListClientAccessFamilies(ctx context.Context, db DBTX, arg ListClientAccessFamiliesParams) ([]ListClientAccessFamiliesRow, error) {
+	rows, err := db.QueryContext(ctx, q.listClientAccessFamilies,
+		arg.ClientID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListClientAccessFamiliesRow
+
+	for rows.Next() {
+		var i ListClientAccessFamiliesRow
+
+		if err := rows.Scan(
+			&i.FamilyID,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
+
+// ListClientCodeFamilies runs the :many query against sqlite.
+func (q *sqliteQueries) ListClientCodeFamilies(ctx context.Context, db DBTX, arg ListClientCodeFamiliesParams) ([]ListClientCodeFamiliesRow, error) {
+	rows, err := db.QueryContext(ctx, q.listClientCodeFamilies,
+		arg.ClientID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListClientCodeFamiliesRow
+
+	for rows.Next() {
+		var i ListClientCodeFamiliesRow
+
+		if err := rows.Scan(
+			&i.FamilyID,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
+
+// ListClientRefreshFamilies runs the :many query against sqlite.
+func (q *sqliteQueries) ListClientRefreshFamilies(ctx context.Context, db DBTX, arg ListClientRefreshFamiliesParams) ([]ListClientRefreshFamiliesRow, error) {
+	rows, err := db.QueryContext(ctx, q.listClientRefreshFamilies,
+		arg.ClientID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListClientRefreshFamiliesRow
+
+	for rows.Next() {
+		var i ListClientRefreshFamiliesRow
+
+		if err := rows.Scan(
+			&i.FamilyID,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
+
+// ListLapsedClients runs the :many query against sqlite.
+func (q *sqliteQueries) ListLapsedClients(ctx context.Context, db DBTX, arg ListLapsedClientsParams) ([]ListLapsedClientsRow, error) {
+	rows, err := db.QueryContext(ctx, q.listLapsedClients,
+		timeTextPtr(arg.Now),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListLapsedClientsRow
+
+	for rows.Next() {
+		var i ListLapsedClientsRow
+
+		if err := rows.Scan(
+			&i.ID,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
 }
 
 // RevokeAccessToken runs the :execrows query against sqlite.
@@ -590,11 +841,24 @@ func (q *sqliteQueries) RevokeAccessTokenSubject(ctx context.Context, db DBTX, a
 	return result.RowsAffected()
 }
 
-// RevokeRefreshToken runs the :execrows query against sqlite.
-func (q *sqliteQueries) RevokeRefreshToken(ctx context.Context, db DBTX, arg RevokeRefreshTokenParams) (int64, error) {
-	result, err := db.ExecContext(ctx, q.revokeRefreshToken,
+// RevokeClientAccessTokens runs the :execrows query against sqlite.
+func (q *sqliteQueries) RevokeClientAccessTokens(ctx context.Context, db DBTX, arg RevokeClientAccessTokensParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.revokeClientAccessTokens,
 		timeTextPtr(arg.RevokedAt),
-		arg.Hash,
+		arg.ClientID,
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return result.RowsAffected()
+}
+
+// RevokeClientRefreshTokens runs the :execrows query against sqlite.
+func (q *sqliteQueries) RevokeClientRefreshTokens(ctx context.Context, db DBTX, arg RevokeClientRefreshTokensParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.revokeClientRefreshTokens,
+		timeTextPtr(arg.RevokedAt),
+		arg.ClientID,
 	)
 	if err != nil {
 		return 0, err
@@ -653,10 +917,10 @@ func (q *sqliteQueries) SweepAuthorizationCodes(ctx context.Context, db DBTX, ar
 	return result.RowsAffected()
 }
 
-// SweepClients runs the :execrows query against sqlite.
-func (q *sqliteQueries) SweepClients(ctx context.Context, db DBTX, arg SweepClientsParams) (int64, error) {
-	result, err := db.ExecContext(ctx, q.sweepClients,
-		timeTextPtr(arg.Now),
+// SweepRefreshTokens runs the :execrows query against sqlite.
+func (q *sqliteQueries) SweepRefreshTokens(ctx context.Context, db DBTX, arg SweepRefreshTokensParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.sweepRefreshTokens,
+		timeText(arg.Now),
 	)
 	if err != nil {
 		return 0, err
@@ -665,9 +929,9 @@ func (q *sqliteQueries) SweepClients(ctx context.Context, db DBTX, arg SweepClie
 	return result.RowsAffected()
 }
 
-// SweepRefreshTokens runs the :execrows query against sqlite.
-func (q *sqliteQueries) SweepRefreshTokens(ctx context.Context, db DBTX, arg SweepRefreshTokensParams) (int64, error) {
-	result, err := db.ExecContext(ctx, q.sweepRefreshTokens,
+// SweepRevokedFamilies runs the :execrows query against sqlite.
+func (q *sqliteQueries) SweepRevokedFamilies(ctx context.Context, db DBTX, arg SweepRevokedFamiliesParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.sweepRevokedFamilies,
 		timeText(arg.Now),
 	)
 	if err != nil {
@@ -732,24 +996,35 @@ var (
 		TokenEndpointAuthMethod string
 		CreatedAt               time.Time
 		ExpiresAt               *time.Time
+		DynamicallyRegistered   bool
 	}(CreateClientParams{})
 	_ = struct {
-		Hash          string
-		ClientID      string
-		FamilyID      string
-		SubjectID     string
-		SubjectClaims string
-		Scopes        string
-		Audience      string
-		Resources     string
-		IssuedAt      time.Time
-		ExpiresAt     time.Time
-		RedeemedAt    *time.Time
-		RevokedAt     *time.Time
+		Hash           string
+		ClientID       string
+		FamilyID       string
+		SubjectID      string
+		SubjectClaims  string
+		Scopes         string
+		Audience       string
+		Resources      string
+		IssuedAt       time.Time
+		ExpiresAt      time.Time
+		RedeemedAt     *time.Time
+		RevokedAt      *time.Time
+		FamilyIssuedAt *time.Time
 	}(CreateRefreshTokenParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(CreateRevokedFamilyParams{})
 	_ = struct {
 		ID string
 	}(DeleteClientParams{})
+	_ = struct {
+		ExpiresAt  time.Time
+		FamilyID   string
+		ExtendedTo time.Time
+	}(ExtendRevokedFamilyParams{})
 	_ = struct {
 		Hash string
 	}(GetAccessTokenParams{})
@@ -797,24 +1072,60 @@ var (
 		TokenEndpointAuthMethod string
 		CreatedAt               time.Time
 		ExpiresAt               *time.Time
+		DynamicallyRegistered   bool
 	}(GetClientRow{})
 	_ = struct {
 		Hash string
 	}(GetRefreshTokenParams{})
 	_ = struct {
-		Hash          string
-		ClientID      string
-		FamilyID      string
-		SubjectID     string
-		SubjectClaims string
-		Scopes        string
-		Audience      string
-		Resources     string
-		IssuedAt      time.Time
-		ExpiresAt     time.Time
-		RedeemedAt    *time.Time
-		RevokedAt     *time.Time
+		Hash           string
+		ClientID       string
+		FamilyID       string
+		SubjectID      string
+		SubjectClaims  string
+		Scopes         string
+		Audience       string
+		Resources      string
+		IssuedAt       time.Time
+		ExpiresAt      time.Time
+		RedeemedAt     *time.Time
+		RevokedAt      *time.Time
+		FamilyIssuedAt *time.Time
 	}(GetRefreshTokenRow{})
+	_ = struct {
+		FamilyID string
+	}(GetRevokedFamilyParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(GetRevokedFamilyRow{})
+	_ = struct {
+		ClientID string
+	}(ListClientAccessFamiliesParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(ListClientAccessFamiliesRow{})
+	_ = struct {
+		ClientID string
+	}(ListClientCodeFamiliesParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(ListClientCodeFamiliesRow{})
+	_ = struct {
+		ClientID string
+	}(ListClientRefreshFamiliesParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(ListClientRefreshFamiliesRow{})
+	_ = struct {
+		Now *time.Time
+	}(ListLapsedClientsParams{})
+	_ = struct {
+		ID string
+	}(ListLapsedClientsRow{})
 	_ = struct {
 		RevokedAt *time.Time
 		Hash      string
@@ -829,8 +1140,12 @@ var (
 	}(RevokeAccessTokenSubjectParams{})
 	_ = struct {
 		RevokedAt *time.Time
-		Hash      string
-	}(RevokeRefreshTokenParams{})
+		ClientID  string
+	}(RevokeClientAccessTokensParams{})
+	_ = struct {
+		RevokedAt *time.Time
+		ClientID  string
+	}(RevokeClientRefreshTokensParams{})
 	_ = struct {
 		RevokedAt *time.Time
 		FamilyID  string
@@ -846,9 +1161,9 @@ var (
 		Now time.Time
 	}(SweepAuthorizationCodesParams{})
 	_ = struct {
-		Now *time.Time
-	}(SweepClientsParams{})
-	_ = struct {
 		Now time.Time
 	}(SweepRefreshTokensParams{})
+	_ = struct {
+		Now time.Time
+	}(SweepRevokedFamiliesParams{})
 )

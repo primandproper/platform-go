@@ -7,11 +7,11 @@ import (
 	"context"
 	"sync"
 
-	"github.com/primandproper/platform-go/v15/settings"
+	"github.com/primandproper/platform-go/v16/settings"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Ensure, that StoreMock does implement settings.Store.

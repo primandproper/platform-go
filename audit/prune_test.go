@@ -4,9 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -87,7 +88,7 @@ func TestRetentionConfig(T *testing.T) {
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, DefaultRetentionBasis, cfg.Basis)
-		test.EqOp(t, DefaultRetention, cfg.Retention)
+		test.EqOp(t, DefaultRetention, cfg.Retention.Duration())
 		test.EqOp(t, DefaultRetentionBatchSize, cfg.BatchSize)
 		test.EqOp(t, DefaultScopePageSize, cfg.ScopePageSize)
 	})
@@ -106,7 +107,7 @@ func TestRetentionConfig(T *testing.T) {
 
 		cfg := &RetentionConfig{}
 		cfg.EnsureDefaults()
-		cfg.Retention = time.Second
+		cfg.Retention = primitivesconfig.Duration(time.Second)
 
 		// A misplaced unit on a compliance parameter should stop a process from
 		// starting, not quietly empty the table. retention.Policy cannot refuse

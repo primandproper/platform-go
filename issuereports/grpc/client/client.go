@@ -45,10 +45,10 @@ idempotency's interceptor with [DefaultInterceptors].
 package client
 
 import (
-	"github.com/primandproper/platform-go/v15/issuereports/issuereportspb"
+	"github.com/primandproper/platform-go/v16/issuereports/issuereportspb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 
 	"google.golang.org/grpc"
 )

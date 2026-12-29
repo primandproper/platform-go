@@ -6,10 +6,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/cryptography/requestsigning"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/random"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/cryptography/requestsigning"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/random"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // serviceName names the loggers, spans, and metrics this package emits.

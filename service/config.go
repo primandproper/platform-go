@@ -4,65 +4,67 @@ import (
 	"context"
 	"time"
 
-	auditcfg "github.com/primandproper/platform-go/v15/audit/config"
-	oauth2clientscfg "github.com/primandproper/platform-go/v15/authentication/oauth2clients/config"
-	oauth2serverstorecfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	passkeyscfg "github.com/primandproper/platform-go/v15/authentication/passkeys/config"
-	passwordresetcfg "github.com/primandproper/platform-go/v15/authentication/passwordreset/config"
-	signincfg "github.com/primandproper/platform-go/v15/authentication/signin/config"
-	webauthnsessionscfg "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/config"
-	billingcfg "github.com/primandproper/platform-go/v15/billing/config"
-	commentscfg "github.com/primandproper/platform-go/v15/comments/config"
-	dataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
-	entitlementscfg "github.com/primandproper/platform-go/v15/entitlements/config"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	issuereportscfg "github.com/primandproper/platform-go/v15/issuereports/config"
-	linkscfg "github.com/primandproper/platform-go/v15/links/config"
-	mediaregistrycfg "github.com/primandproper/platform-go/v15/mediaregistry/config"
-	meteringcfg "github.com/primandproper/platform-go/v15/metering/config"
-	notificationscfg "github.com/primandproper/platform-go/v15/notifications/config"
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	outboxcfg "github.com/primandproper/platform-go/v15/outbox/config"
-	rbaccfg "github.com/primandproper/platform-go/v15/rbac/config"
-	recordingcfg "github.com/primandproper/platform-go/v15/recording/config"
-	retentioncfg "github.com/primandproper/platform-go/v15/retention/config"
-	sagacfg "github.com/primandproper/platform-go/v15/saga/config"
-	settingscfg "github.com/primandproper/platform-go/v15/settings/config"
-	shreddingcfg "github.com/primandproper/platform-go/v15/shredding/config"
-	waitlistscfg "github.com/primandproper/platform-go/v15/waitlists/config"
-	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
+	auditcfg "github.com/primandproper/platform-go/v16/audit/config"
+	oauth2clientscfg "github.com/primandproper/platform-go/v16/authentication/oauth2clients/config"
+	oauth2serverstorecfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	passkeyscfg "github.com/primandproper/platform-go/v16/authentication/passkeys/config"
+	passwordresetcfg "github.com/primandproper/platform-go/v16/authentication/passwordreset/config"
+	signincfg "github.com/primandproper/platform-go/v16/authentication/signin/config"
+	webauthnsessionscfg "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/config"
+	billingcfg "github.com/primandproper/platform-go/v16/billing/config"
+	commentscfg "github.com/primandproper/platform-go/v16/comments/config"
+	dataprivacycfg "github.com/primandproper/platform-go/v16/dataprivacy/config"
+	entitlementscfg "github.com/primandproper/platform-go/v16/entitlements/config"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	"github.com/primandproper/platform-go/v16/internal/subdefaults"
+	issuereportscfg "github.com/primandproper/platform-go/v16/issuereports/config"
+	linkscfg "github.com/primandproper/platform-go/v16/links/config"
+	mediaregistrycfg "github.com/primandproper/platform-go/v16/mediaregistry/config"
+	meteringcfg "github.com/primandproper/platform-go/v16/metering/config"
+	notificationscfg "github.com/primandproper/platform-go/v16/notifications/config"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	outboxcfg "github.com/primandproper/platform-go/v16/outbox/config"
+	rbaccfg "github.com/primandproper/platform-go/v16/rbac/config"
+	recordingcfg "github.com/primandproper/platform-go/v16/recording/config"
+	retentioncfg "github.com/primandproper/platform-go/v16/retention/config"
+	sagacfg "github.com/primandproper/platform-go/v16/saga/config"
+	settingscfg "github.com/primandproper/platform-go/v16/settings/config"
+	shreddingcfg "github.com/primandproper/platform-go/v16/shredding/config"
+	waitlistscfg "github.com/primandproper/platform-go/v16/waitlists/config"
+	webhookscfg "github.com/primandproper/platform-go/v16/webhooks/config"
 
-	analyticscfg "github.com/primandproper/primitives-go/v2/analytics/config"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	capitalismcfg "github.com/primandproper/primitives-go/v2/capitalism/config"
-	circuitbreakingcfg "github.com/primandproper/primitives-go/v2/circuitbreaking/config"
-	partitionedcfg "github.com/primandproper/primitives-go/v2/circuitbreaking/partitioned/config"
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/cookies"
-	encryptioncfg "github.com/primandproper/primitives-go/v2/cryptography/encryption/config"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	distributedlockcfg "github.com/primandproper/primitives-go/v2/distributedlock/config"
-	emailcfg "github.com/primandproper/primitives-go/v2/email/config"
-	embeddingscfg "github.com/primandproper/primitives-go/v2/embeddings/config"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	eventstreamcfg "github.com/primandproper/primitives-go/v2/eventstream/config"
-	featureflagscfg "github.com/primandproper/primitives-go/v2/featureflags/config"
-	"github.com/primandproper/primitives-go/v2/httpclient"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	llmcfg "github.com/primandproper/primitives-go/v2/llm/config"
-	messagequeuecfg "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	asyncnotifcfg "github.com/primandproper/primitives-go/v2/notifications/async/config"
-	mobilenotifcfg "github.com/primandproper/primitives-go/v2/notifications/mobile/config"
-	"github.com/primandproper/primitives-go/v2/observability"
-	ratelimitingcfg "github.com/primandproper/primitives-go/v2/ratelimiting/config"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	secretscfg "github.com/primandproper/primitives-go/v2/secrets/config"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
-	httpserver "github.com/primandproper/primitives-go/v2/server/http"
-	uploadscfg "github.com/primandproper/primitives-go/v2/uploads/config"
-	inboundcfg "github.com/primandproper/primitives-go/v2/webhooks/inbound/config"
+	analyticscfg "github.com/primandproper/primitives-go/v3/analytics/config"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
+	circuitbreakingcfg "github.com/primandproper/primitives-go/v3/circuitbreaking/config"
+	partitionedcfg "github.com/primandproper/primitives-go/v3/circuitbreaking/partitioned/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	distributedlockcfg "github.com/primandproper/primitives-go/v3/distributedlock/config"
+	emailcfg "github.com/primandproper/primitives-go/v3/email/config"
+	embeddingscfg "github.com/primandproper/primitives-go/v3/embeddings/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	eventstreamcfg "github.com/primandproper/primitives-go/v3/eventstream/config"
+	featureflagscfg "github.com/primandproper/primitives-go/v3/featureflags/config"
+	"github.com/primandproper/primitives-go/v3/httpclient"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	llmcfg "github.com/primandproper/primitives-go/v3/llm/config"
+	messagequeuecfg "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	asyncnotifcfg "github.com/primandproper/primitives-go/v3/notifications/async/config"
+	mobilenotifcfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
+	"github.com/primandproper/primitives-go/v3/observability"
+	ratelimitingcfg "github.com/primandproper/primitives-go/v3/ratelimiting/config"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	secretscfg "github.com/primandproper/primitives-go/v3/secrets/config"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
+	httpserver "github.com/primandproper/primitives-go/v3/server/http"
+	uploadscfg "github.com/primandproper/primitives-go/v3/uploads/config"
+	inboundcfg "github.com/primandproper/primitives-go/v3/webhooks/inbound/config"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -183,7 +185,7 @@ type Config struct {
 	// — and per-phase timeouts that sum to more than it are timeouts nobody
 	// honors. The phases therefore compete for it, which is a second reason the
 	// shutdown order is what it is.
-	ShutdownTimeout time.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"30s" json:"shutdownTimeout,omitzero" yaml:"shutdownTimeout,omitempty"`
+	ShutdownTimeout primitivesconfig.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"30s" json:"shutdownTimeout,omitzero" yaml:"shutdownTimeout,omitempty"`
 }
 
 // DefaultShutdownTimeout is the budget Service.Shutdown gets when the config
@@ -203,7 +205,7 @@ func (cfg *Config) EnsureDefaults() {
 	// code never goes through env parsing, and an unset budget would otherwise
 	// make every shutdown an expired deadline.
 	if cfg.ShutdownTimeout == 0 {
-		cfg.ShutdownTimeout = DefaultShutdownTimeout
+		cfg.ShutdownTimeout = primitivesconfig.Duration(DefaultShutdownTimeout)
 	}
 
 	if cfg.Name == "" {
@@ -258,7 +260,7 @@ func (cfg *Config) ValidateWithContext(ctx context.Context) error {
 		return err
 	}
 
-	if err := cfgnorm.EnsureSubDefaults(cfg); err != nil {
+	if err := subdefaults.Ensure(cfg); err != nil {
 		return err
 	}
 

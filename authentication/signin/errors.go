@@ -1,7 +1,7 @@
 package signin
 
 import (
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The refusals a caller acts on. Each is a sentinel rather than a code so that
@@ -214,7 +214,7 @@ var (
 	// reset. An outstanding link can furnish an account that holds no password,
 	// once; against an account that holds one it can do nothing, and somebody who
 	// has forgotten theirs goes through
-	// github.com/primandproper/platform-go/v15/authentication/passwordreset,
+	// github.com/primandproper/platform-go/v16/authentication/passwordreset,
 	// which is the flow with an expiry, a redemption stamp and a revocation.
 	//
 	// It is the specific answer rather than the collapsed one because the caller

@@ -7,21 +7,21 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	auditgrpc "github.com/primandproper/platform-go/v15/audit/grpc"
-	auditclient "github.com/primandproper/platform-go/v15/audit/grpc/client"
-	"github.com/primandproper/platform-go/v15/audit/migrations"
-	"github.com/primandproper/platform-go/v15/conformance"
-	conformanceaudit "github.com/primandproper/platform-go/v15/conformance/audit"
-	"github.com/primandproper/platform-go/v15/errormappers"
+	"github.com/primandproper/platform-go/v16/audit"
+	auditgrpc "github.com/primandproper/platform-go/v16/audit/grpc"
+	auditclient "github.com/primandproper/platform-go/v16/audit/grpc/client"
+	"github.com/primandproper/platform-go/v16/audit/migrations"
+	"github.com/primandproper/platform-go/v16/conformance"
+	conformanceaudit "github.com/primandproper/platform-go/v16/conformance/audit"
+	"github.com/primandproper/platform-go/v16/errormappers"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 	"google.golang.org/grpc"
@@ -238,3 +238,4 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }

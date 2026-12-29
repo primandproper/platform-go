@@ -2,18 +2,20 @@ package oauth2serverstore
 
 import (
 	"context"
+	"fmt"
+	"sync"
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server/oauth2servertest"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/mysql"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/mysqltest"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server/oauth2servertest"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/mysql"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/mysqltest"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -83,6 +85,45 @@ func runDialectSuite(t *testing.T, client database.Client, d dialect.Dialect) {
 	store, err := NewStore(&Config{}, client)
 	must.NoError(t, err)
 
+	// Every loser of a race for a stolen refresh token revokes the family, all at
+	// once, and one that fails has left the thief's tokens alive. Only an engine
+	// with row locks can deadlock them against each other.
+	t.Run("revoking one family from many places at once always succeeds", func(t *testing.T) {
+		const families, contenders = 40, 12
+
+		now := time.Now().UTC().Truncate(time.Microsecond)
+
+		for i := range families {
+			family := fmt.Sprintf("contended_%s_%d", d, i)
+			storeAccessToken(t, store, &oauth2server.AccessToken{
+				IssuedAt: now, ExpiresAt: now.Add(time.Hour),
+				Hash: oauth2server.Hash(family + "_access"), ClientID: "x", FamilyID: family,
+			})
+			storeRefreshToken(t, store, &oauth2server.RefreshToken{
+				IssuedAt: now, ExpiresAt: now.Add(time.Hour),
+				Hash: oauth2server.Hash(family + "_refresh"), ClientID: "x", FamilyID: family,
+			})
+
+			var wg sync.WaitGroup
+
+			start, errs := make(chan struct{}), make([]error, contenders)
+			for j := range contenders {
+				wg.Go(func() {
+					<-start
+
+					_, errs[j] = store.RevokeFamily(ctx, family, now.Add(time.Duration(j+1)*time.Hour))
+				})
+			}
+
+			close(start)
+			wg.Wait()
+
+			for _, err := range errs {
+				test.NoError(t, err)
+			}
+		}
+	})
+
 	// The insert-ignore clause is spelled differently in each dialect, and it is
 	// what turns a duplicate primary key into zero rows affected rather than a
 	// SQLSTATE this package would have to parse. Getting it wrong for one engine
@@ -114,15 +155,32 @@ func runDialectSuite(t *testing.T, client database.Client, d dialect.Dialect) {
 			IssuedAt: now, ExpiresAt: now.Add(time.Hour),
 			Hash: oauth2server.Hash("dup_access_" + string(d)), ClientID: "x",
 		}
-		must.NoError(t, store.CreateAccessToken(ctx, access))
-		test.ErrorIs(t, store.CreateAccessToken(ctx, access), oauth2server.ErrRecordExists)
+		storeAccessToken(t, store, access)
 
 		refresh := &oauth2server.RefreshToken{
 			IssuedAt: now, ExpiresAt: now.Add(time.Hour),
 			Hash: oauth2server.Hash("dup_refresh_" + string(d)), ClientID: "x",
 		}
-		must.NoError(t, store.CreateRefreshToken(ctx, refresh))
-		test.ErrorIs(t, store.CreateRefreshToken(ctx, refresh), oauth2server.ErrRecordExists)
+		storeRefreshToken(t, store, refresh)
+
+		// The two token tables are written only by an exchange, so a taken hash
+		// is refused through one, and the code it presented is still good.
+		for _, taken := range []func(*oauth2server.AccessToken, *oauth2server.RefreshToken){
+			func(a *oauth2server.AccessToken, _ *oauth2server.RefreshToken) { a.Hash = access.Hash },
+			func(_ *oauth2server.AccessToken, r *oauth2server.RefreshToken) { r.Hash = refresh.Hash },
+		} {
+			_, redeemErr := store.RedeemAuthorizationCode(ctx, code.Hash,
+				func(*oauth2server.AuthorizationCode) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error) {
+					a, r, issueErr := issuePair("dup_pair_" + string(d))(nil)
+					taken(a, r)
+
+					return a, r, issueErr
+				})
+			test.ErrorIs(t, redeemErr, oauth2server.ErrRecordExists)
+		}
+
+		_, redeemErr := store.RedeemAuthorizationCode(ctx, code.Hash, issuePair("dup_pair_"+string(d)))
+		test.NoError(t, redeemErr)
 	})
 
 	// NULL is a real absence here rather than a magic date, and the predicate
@@ -164,18 +222,18 @@ func runDialectSuite(t *testing.T, client database.Client, d dialect.Dialect) {
 		// Two families, because the whole reason this is not a family
 		// revocation is that a person has as many as they have logged in.
 		for _, family := range []string{"family_a_" + string(d), "family_b_" + string(d)} {
-			must.NoError(t, store.CreateAccessToken(ctx, &oauth2server.AccessToken{
+			storeAccessToken(t, store, &oauth2server.AccessToken{
 				IssuedAt: now, ExpiresAt: now.Add(time.Hour),
 				Hash:     oauth2server.Hash("access_" + family),
 				ClientID: "x", FamilyID: family,
 				Subject: oauth2server.Subject{ID: subject},
-			}))
-			must.NoError(t, store.CreateRefreshToken(ctx, &oauth2server.RefreshToken{
+			})
+			storeRefreshToken(t, store, &oauth2server.RefreshToken{
 				IssuedAt: now, ExpiresAt: now.Add(24 * time.Hour),
 				Hash:     oauth2server.Hash("refresh_" + family),
 				ClientID: "x", FamilyID: family,
 				Subject: oauth2server.Subject{ID: subject},
-			}))
+			})
 		}
 
 		// The transaction is the caller's, which is what this method takes and
@@ -192,7 +250,7 @@ func runDialectSuite(t *testing.T, client database.Client, d dialect.Dialect) {
 		test.EqOp(t, int64(4), revoked)
 
 		for _, family := range []string{"family_a_" + string(d), "family_b_" + string(d)} {
-			_, accessErr := store.GetAccessToken(ctx, oauth2server.Hash("access_"+family))
+			_, accessErr := store.GetAccessToken(ctx, oauth2servertest.AccessTokenLookup(oauth2server.Hash("access_"+family)))
 			test.ErrorIs(t, accessErr, oauth2server.ErrExpired)
 
 			_, refreshErr := store.GetRefreshToken(ctx, oauth2server.Hash("refresh_"+family))
@@ -211,7 +269,7 @@ func runDialectSuite(t *testing.T, client database.Client, d dialect.Dialect) {
 		test.EqOp(t, int64(0), revoked)
 	})
 
-	// A prefix is not decoration: it renders four more tables, and both the DDL
+	// A prefix is not decoration: it renders five more tables, and both the DDL
 	// and every statement have to agree about which set they mean.
 	t.Run("serves a namespaced schema alongside the plain one", func(t *testing.T) {
 		createTables(t, client, d, "app")

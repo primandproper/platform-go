@@ -7,14 +7,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/conformance"
-	"github.com/primandproper/platform-go/v15/conformance/internal/httpcall"
-	"github.com/primandproper/platform-go/v15/conformance/internal/people"
-	dataprivacyhttp "github.com/primandproper/platform-go/v15/dataprivacy/http"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	operationshttp "github.com/primandproper/platform-go/v15/operations/http"
+	"github.com/primandproper/platform-go/v16/conformance"
+	"github.com/primandproper/platform-go/v16/conformance/internal/httpcall"
+	"github.com/primandproper/platform-go/v16/conformance/internal/people"
+	dataprivacyhttp "github.com/primandproper/platform-go/v16/dataprivacy/http"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
+	operationshttp "github.com/primandproper/platform-go/v16/operations/http"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

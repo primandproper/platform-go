@@ -1,7 +1,7 @@
 package sync
 
 import (
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The sentinels this package returns. Every other error a caller sees here came

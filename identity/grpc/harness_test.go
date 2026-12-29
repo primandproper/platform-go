@@ -10,18 +10,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
-	identityclient "github.com/primandproper/platform-go/v15/identity/grpc/client"
-	"github.com/primandproper/platform-go/v15/identity/migrations"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
+	identityclient "github.com/primandproper/platform-go/v16/identity/grpc/client"
+	"github.com/primandproper/platform-go/v16/identity/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 	"google.golang.org/grpc"
@@ -287,7 +287,7 @@ func newHarnessAs(t *testing.T, principal callers.Principal, opts ...identitygrp
 	// both, every errors.Is below would fail against a *status.Error and the
 	// suite would be asserting the wrong thing about a mapping that works.
 	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(
-		grpcerrors.UnaryErrorEncodingInterceptor(),
+		grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail()),
 		authenticate,
 	))
 	srv.RegisterOn(grpcServer)
@@ -453,6 +453,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // verifyEmail proves a seeded user's address the way the sign-in flow would:
 // a verification token is set and then redeemed, through the store. The reads

@@ -1,12 +1,12 @@
 package service
 
 import (
-	"github.com/primandproper/primitives-go/v2/config/injection"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/healthcheck"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/primitives-go/v3/config/injection"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/healthcheck"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"github.com/samber/do/v2"
 )
@@ -55,10 +55,10 @@ func registerHealth(i do.Injector) {
 		// application wrote may not. An asserted-away client is left unchecked
 		// rather than reported down, and its owner, who is the only one who knows
 		// how to ask it, joins a checker through WithHealthChecks.
-		if err = adopt(i, registry, func(c database.Client) healthcheck.Checker {
+		if err = adopt(i, registry, func(c database.Client) (healthcheck.Checker, error) {
 			ready, ok := c.(healthcheck.DatabaseReadyChecker)
 			if !ok {
-				return nil
+				return nil, nil //nolint:nilnil // nothing to check, which adopt skips
 			}
 
 			return healthcheck.NewDatabaseChecker(databaseCheckerName, ready)
@@ -70,7 +70,7 @@ func registerHealth(i do.Injector) {
 		// path depends on: a service that cannot publish cannot serve, while one
 		// that cannot consume is behind rather than unready. ConsumerProvider
 		// has no Ping to ask anyway.
-		if err = adopt(i, registry, func(p messagequeue.PublisherProvider) healthcheck.Checker {
+		if err = adopt(i, registry, func(p messagequeue.PublisherProvider) (healthcheck.Checker, error) {
 			return healthcheck.NewMessageQueueChecker(messageQueueCheckerName, p)
 		}); err != nil {
 			return nil, err
@@ -98,9 +98,9 @@ func registerHealth(i do.Injector) {
 // because the check itself could not be constructed is the one answer worse than
 // reporting down.
 //
-// wrap returning nil means the component is present but cannot be asked, which
+// wrap returning neither a checker nor an error means the component is present but cannot be asked, which
 // is neither of those cases and contributes nothing.
-func adopt[T any](i do.Injector, registry healthcheck.Registry, wrap func(T) healthcheck.Checker) error {
+func adopt[T any](i do.Injector, registry healthcheck.Registry, wrap func(T) (healthcheck.Checker, error)) error {
 	v, err := injection.InvokeOptional[T](i)
 	if err != nil {
 		return platformerrors.Wrapf(err, "invoking %s", do.NameOf[T]())
@@ -110,7 +110,12 @@ func adopt[T any](i do.Injector, registry healthcheck.Registry, wrap func(T) hea
 		return nil
 	}
 
-	if checker := wrap(v); checker != nil {
+	checker, err := wrap(v)
+	if err != nil {
+		return platformerrors.Wrapf(err, "building a health check for %s", do.NameOf[T]())
+	}
+
+	if checker != nil {
 		registry.Register(checker)
 	}
 

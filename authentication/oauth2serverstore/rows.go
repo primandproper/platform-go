@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/internal/oauth2serverdb"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/internal/oauth2serverdb"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The typed seam between the generated package and the record types.
@@ -164,6 +164,7 @@ func createClientParams(c *oauth2server.Client) oauth2serverdb.CreateClientParam
 		TokenEndpointAuthMethod: c.TokenEndpointAuthMethod,
 		CreatedAt:               c.CreatedAt.UTC(),
 		ExpiresAt:               nullableTime(c.ExpiresAt),
+		DynamicallyRegistered:   c.DynamicallyRegistered,
 	}
 }
 
@@ -176,6 +177,7 @@ func clientFromRow(r *oauth2serverdb.GetClientRow) (*oauth2server.Client, error)
 		SecretHash:              r.SecretHash,
 		Name:                    r.Name,
 		TokenEndpointAuthMethod: r.TokenEndpointAuthMethod,
+		DynamicallyRegistered:   r.DynamicallyRegistered,
 	}
 
 	var err error
@@ -203,7 +205,6 @@ func createAuthorizationCodeParams(c *oauth2server.AuthorizationCode) oauth2serv
 		FamilyID:      c.FamilyID,
 		RedirectURI:   c.RedirectURI,
 		CodeChallenge: c.CodeChallenge,
-		Nonce:         c.Nonce,
 		SubjectID:     c.Subject.ID,
 		SubjectClaims: encodeClaims(c.Subject.Claims),
 		Scopes:        encodeStrings(c.Scopes),
@@ -225,7 +226,6 @@ func codeFromRow(r *oauth2serverdb.GetAuthorizationCodeRow) (*oauth2server.Autho
 		FamilyID:      r.FamilyID,
 		RedirectURI:   r.RedirectURI,
 		CodeChallenge: r.CodeChallenge,
-		Nonce:         r.Nonce,
 		Subject:       oauth2server.Subject{ID: r.SubjectID},
 	}
 
@@ -288,32 +288,34 @@ func accessTokenFromRow(r *oauth2serverdb.GetAccessTokenRow) (*oauth2server.Acce
 // createRefreshTokenParams is an issued refresh token as its INSERT takes it.
 func createRefreshTokenParams(t *oauth2server.RefreshToken) oauth2serverdb.CreateRefreshTokenParams {
 	return oauth2serverdb.CreateRefreshTokenParams{
-		Hash:          t.Hash,
-		ClientID:      t.ClientID,
-		FamilyID:      t.FamilyID,
-		SubjectID:     t.Subject.ID,
-		SubjectClaims: encodeClaims(t.Subject.Claims),
-		Scopes:        encodeStrings(t.Scopes),
-		Audience:      encodeStrings(t.Audience),
-		Resources:     encodeStrings(t.Resources),
-		IssuedAt:      t.IssuedAt.UTC(),
-		ExpiresAt:     t.ExpiresAt.UTC(),
-		RedeemedAt:    nullableTime(t.RedeemedAt),
-		RevokedAt:     nullableTime(t.RevokedAt),
+		Hash:           t.Hash,
+		ClientID:       t.ClientID,
+		FamilyID:       t.FamilyID,
+		SubjectID:      t.Subject.ID,
+		SubjectClaims:  encodeClaims(t.Subject.Claims),
+		Scopes:         encodeStrings(t.Scopes),
+		Audience:       encodeStrings(t.Audience),
+		Resources:      encodeStrings(t.Resources),
+		IssuedAt:       t.IssuedAt.UTC(),
+		ExpiresAt:      t.ExpiresAt.UTC(),
+		RedeemedAt:     nullableTime(t.RedeemedAt),
+		RevokedAt:      nullableTime(t.RevokedAt),
+		FamilyIssuedAt: nullableTime(t.FamilyIssuedAt),
 	}
 }
 
 // refreshTokenFromRow reads one refresh token back.
 func refreshTokenFromRow(r *oauth2serverdb.GetRefreshTokenRow) (*oauth2server.RefreshToken, error) {
 	token := &oauth2server.RefreshToken{
-		IssuedAt:   r.IssuedAt.UTC(),
-		ExpiresAt:  r.ExpiresAt.UTC(),
-		RedeemedAt: readTime(r.RedeemedAt),
-		RevokedAt:  readTime(r.RevokedAt),
-		Hash:       r.Hash,
-		ClientID:   r.ClientID,
-		FamilyID:   r.FamilyID,
-		Subject:    oauth2server.Subject{ID: r.SubjectID},
+		IssuedAt:       r.IssuedAt.UTC(),
+		ExpiresAt:      r.ExpiresAt.UTC(),
+		RedeemedAt:     readTime(r.RedeemedAt),
+		RevokedAt:      readTime(r.RevokedAt),
+		FamilyIssuedAt: readTime(r.FamilyIssuedAt),
+		Hash:           r.Hash,
+		ClientID:       r.ClientID,
+		FamilyID:       r.FamilyID,
+		Subject:        oauth2server.Subject{ID: r.SubjectID},
 	}
 
 	var err error

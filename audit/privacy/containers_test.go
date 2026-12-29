@@ -9,18 +9,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/audit/migrations"
-	"github.com/primandproper/platform-go/v15/audit/privacy"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/audit/migrations"
+	"github.com/primandproper/platform-go/v16/audit/privacy"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/mysql"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/mysqltest"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/mysql"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/mysqltest"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -41,6 +41,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return max(c.maxOpenConns, 1) }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // prefixCounter names a fresh pair of audit tables per subtest, so subtests
 // sharing one server never read each other's chains.

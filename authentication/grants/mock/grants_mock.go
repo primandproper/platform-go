@@ -7,10 +7,10 @@ import (
 	"context"
 	"sync"
 
-	"github.com/primandproper/platform-go/v15/authentication/grants"
+	"github.com/primandproper/platform-go/v16/authentication/grants"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"golang.org/x/oauth2"
 )

@@ -4,9 +4,9 @@ import (
 	"context"
 	"slices"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	textsearch "github.com/primandproper/primitives-go/v2/search/text"
-	vectorsearch "github.com/primandproper/primitives-go/v2/search/vector"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	textsearch "github.com/primandproper/primitives-go/v3/search/text"
+	vectorsearch "github.com/primandproper/primitives-go/v3/search/vector"
 )
 
 // Wiper is a Target whose index can be emptied, documents only, leaving the

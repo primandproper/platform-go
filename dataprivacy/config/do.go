@@ -3,19 +3,19 @@ package dataprivacycfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/operations"
-	"github.com/primandproper/platform-go/v15/shredding"
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/operations"
+	"github.com/primandproper/platform-go/v16/shredding"
+	"github.com/primandproper/platform-go/v16/webhooks"
 
-	"github.com/primandproper/primitives-go/v2/compression"
-	"github.com/primandproper/primitives-go/v2/config/injection"
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/uploads"
+	"github.com/primandproper/primitives-go/v3/compression"
+	"github.com/primandproper/primitives-go/v3/config/injection"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/uploads"
 
 	"github.com/samber/do/v2"
 )

@@ -6,22 +6,23 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/metering"
-	"github.com/primandproper/platform-go/v15/metering/migrations"
+	"github.com/primandproper/platform-go/v16/metering"
+	"github.com/primandproper/platform-go/v16/metering/migrations"
 
-	"github.com/primandproper/primitives-go/v2/analytics"
-	analyticsmock "github.com/primandproper/primitives-go/v2/analytics/mock"
-	"github.com/primandproper/primitives-go/v2/cache"
-	cachemock "github.com/primandproper/primitives-go/v2/cache/mock"
-	capitalismnoop "github.com/primandproper/primitives-go/v2/capitalism/noop"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/errors"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/analytics"
+	analyticsmock "github.com/primandproper/primitives-go/v3/analytics/mock"
+	"github.com/primandproper/primitives-go/v3/cache"
+	cachemock "github.com/primandproper/primitives-go/v3/cache/mock"
+	capitalismnoop "github.com/primandproper/primitives-go/v3/capitalism/noop"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/errors"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -41,6 +42,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // newClient builds a migrated SQLite client.
 func newClient(t *testing.T) database.Client {
@@ -75,8 +77,8 @@ func newValidConfig() *Config {
 func newInvalidConfig() *Config {
 	cfg := &Config{}
 	cfg.EnsureDefaults()
-	cfg.Flusher.FlushTimeout = time.Hour
-	cfg.Flusher.LeaseDuration = time.Second
+	cfg.Flusher.FlushTimeout = primitivesconfig.Duration(time.Hour)
+	cfg.Flusher.LeaseDuration = primitivesconfig.Duration(time.Second)
 
 	return cfg
 }
@@ -105,7 +107,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 
 	test.EqOp(T, metering.DefaultTablePrefix, cfg.TablePrefix)
 	test.EqOp(T, metering.DefaultBatchSize, cfg.Recorder.BatchSize)
-	test.EqOp(T, metering.DefaultStaleness, cfg.Enforcer.Staleness)
+	test.EqOp(T, metering.DefaultStaleness, cfg.Enforcer.Staleness.Duration())
 	test.EqOp(T, metering.DefaultFlushBatchSize, cfg.Flusher.BatchSize)
 
 	// Idempotent: running it twice must not overwrite what it filled in.
@@ -144,8 +146,8 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		// ValidatableWithContext, so they would otherwise be skipped entirely.
 		cfg := newValidConfig()
 		cfg.EnsureDefaults()
-		cfg.Flusher.LeaseDuration = time.Second
-		cfg.Flusher.FlushTimeout = time.Minute
+		cfg.Flusher.LeaseDuration = primitivesconfig.Duration(time.Second)
+		cfg.Flusher.FlushTimeout = primitivesconfig.Duration(time.Minute)
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})

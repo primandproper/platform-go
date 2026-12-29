@@ -4,7 +4,8 @@ import (
 	"context"
 	"time"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -93,12 +94,12 @@ const (
 type ServiceConfig struct {
 	// ExportResponseWindow is how long an export may take before it counts as
 	// overdue. Defaults to DefaultResponseWindow.
-	ExportResponseWindow time.Duration `env:"EXPORT_RESPONSE_WINDOW" json:"exportResponseWindow,omitempty" yaml:"exportResponseWindow,omitempty"`
+	ExportResponseWindow primitivesconfig.Duration `env:"EXPORT_RESPONSE_WINDOW" json:"exportResponseWindow,omitempty" yaml:"exportResponseWindow,omitempty"`
 
 	// ErasureResponseWindow is the same for erasures. Separate from the export
 	// window because the jurisdictions that distinguish them give erasure the
 	// longer one, and a single knob would force the stricter deadline onto both.
-	ErasureResponseWindow time.Duration `env:"ERASURE_RESPONSE_WINDOW" json:"erasureResponseWindow,omitempty" yaml:"erasureResponseWindow,omitempty"`
+	ErasureResponseWindow primitivesconfig.Duration `env:"ERASURE_RESPONSE_WINDOW" json:"erasureResponseWindow,omitempty" yaml:"erasureResponseWindow,omitempty"`
 
 	// ConfirmationWindow is how long an erasure waits for confirmation before
 	// it is cancelled. Zero — the default — means erasures are queued on
@@ -108,11 +109,11 @@ type ServiceConfig struct {
 	// support ticket and being unrecoverable. Regulation generally permits a
 	// verification step, and the failure mode it prevents is the only one in
 	// this package that cannot be undone.
-	ConfirmationWindow time.Duration `env:"CONFIRMATION_WINDOW" json:"confirmationWindow,omitempty" yaml:"confirmationWindow,omitempty"`
+	ConfirmationWindow primitivesconfig.Duration `env:"CONFIRMATION_WINDOW" json:"confirmationWindow,omitempty" yaml:"confirmationWindow,omitempty"`
 
 	// SignedURLTTL is how long a download URL is valid. Defaults to
 	// DefaultSignedURLTTL.
-	SignedURLTTL time.Duration `env:"SIGNED_URL_TTL" json:"signedURLTTL,omitempty" yaml:"signedURLTTL,omitempty"`
+	SignedURLTTL primitivesconfig.Duration `env:"SIGNED_URL_TTL" json:"signedURLTTL,omitempty" yaml:"signedURLTTL,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*ServiceConfig)(nil)
@@ -120,13 +121,13 @@ var _ validation.ValidatableWithContext = (*ServiceConfig)(nil)
 // EnsureDefaults fills unset knobs with the package defaults.
 func (cfg *ServiceConfig) EnsureDefaults() {
 	if cfg.ExportResponseWindow <= 0 {
-		cfg.ExportResponseWindow = DefaultResponseWindow
+		cfg.ExportResponseWindow = primitivesconfig.Duration(DefaultResponseWindow)
 	}
 	if cfg.ErasureResponseWindow <= 0 {
-		cfg.ErasureResponseWindow = DefaultResponseWindow
+		cfg.ErasureResponseWindow = primitivesconfig.Duration(DefaultResponseWindow)
 	}
 	if cfg.SignedURLTTL <= 0 {
-		cfg.SignedURLTTL = DefaultSignedURLTTL
+		cfg.SignedURLTTL = primitivesconfig.Duration(DefaultSignedURLTTL)
 	}
 }
 
@@ -142,10 +143,10 @@ func (cfg *ServiceConfig) ValidateWithContext(ctx context.Context) error {
 // responseWindow returns the deadline window for a request type.
 func (cfg *ServiceConfig) responseWindow(t RequestType) time.Duration {
 	if t == RequestErasure {
-		return cfg.ErasureResponseWindow
+		return cfg.ErasureResponseWindow.Duration()
 	}
 
-	return cfg.ExportResponseWindow
+	return cfg.ExportResponseWindow.Duration()
 }
 
 // FulfillerConfig configures the two operation runners.
@@ -166,16 +167,16 @@ type FulfillerConfig struct {
 	// by every progress flush: the lease no longer bounds anything, so this is
 	// what stands between a wedged domain and an operation that never reaches a
 	// terminal state.
-	FulfillmentTimeout time.Duration `env:"FULFILLMENT_TIMEOUT" json:"fulfillmentTimeout,omitempty" yaml:"fulfillmentTimeout,omitempty"`
+	FulfillmentTimeout primitivesconfig.Duration `env:"FULFILLMENT_TIMEOUT" json:"fulfillmentTimeout,omitempty" yaml:"fulfillmentTimeout,omitempty"`
 
 	// CollectorTimeout bounds one collector, so one slow domain costs its own
 	// section rather than the export.
-	CollectorTimeout time.Duration `env:"COLLECTOR_TIMEOUT" json:"collectorTimeout,omitempty" yaml:"collectorTimeout,omitempty"`
+	CollectorTimeout primitivesconfig.Duration `env:"COLLECTOR_TIMEOUT" json:"collectorTimeout,omitempty" yaml:"collectorTimeout,omitempty"`
 
 	// ArtifactTTL is how long an export artifact survives after completion,
 	// stamped onto the request as ExpiresAt when the export is recorded.
 	// Defaults to DefaultArtifactTTL.
-	ArtifactTTL time.Duration `env:"ARTIFACT_TTL" json:"artifactTTL,omitempty" yaml:"artifactTTL,omitempty"`
+	ArtifactTTL primitivesconfig.Duration `env:"ARTIFACT_TTL" json:"artifactTTL,omitempty" yaml:"artifactTTL,omitempty"`
 
 	// MaxDocumentBytes caps the assembled export. Defaults to
 	// DefaultMaxDocumentBytes.
@@ -205,13 +206,13 @@ var _ validation.ValidatableWithContext = (*FulfillerConfig)(nil)
 // EnsureDefaults fills unset knobs with the package defaults.
 func (cfg *FulfillerConfig) EnsureDefaults() {
 	if cfg.FulfillmentTimeout <= 0 {
-		cfg.FulfillmentTimeout = DefaultFulfillmentTimeout
+		cfg.FulfillmentTimeout = primitivesconfig.Duration(DefaultFulfillmentTimeout)
 	}
 	if cfg.CollectorTimeout <= 0 {
-		cfg.CollectorTimeout = DefaultCollectorTimeout
+		cfg.CollectorTimeout = primitivesconfig.Duration(DefaultCollectorTimeout)
 	}
 	if cfg.ArtifactTTL <= 0 {
-		cfg.ArtifactTTL = DefaultArtifactTTL
+		cfg.ArtifactTTL = primitivesconfig.Duration(DefaultArtifactTTL)
 	}
 	if cfg.ArtifactPathPrefix == "" {
 		cfg.ArtifactPathPrefix = DefaultArtifactPathPrefix
@@ -256,7 +257,7 @@ func (cfg *FulfillerConfig) ValidateWithContext(ctx context.Context) error {
 type SweeperConfig struct {
 	// RequestRetention is how long a terminal request record is kept. Defaults
 	// to DefaultRequestRetention.
-	RequestRetention time.Duration `env:"REQUEST_RETENTION" json:"requestRetention,omitempty" yaml:"requestRetention,omitempty"`
+	RequestRetention primitivesconfig.Duration `env:"REQUEST_RETENTION" json:"requestRetention,omitempty" yaml:"requestRetention,omitempty"`
 
 	// BatchSize caps how much one sweep tick does, so a long-neglected table is
 	// trimmed over several passes instead of one statement that holds locks for
@@ -277,7 +278,7 @@ var _ validation.ValidatableWithContext = (*SweeperConfig)(nil)
 // EnsureDefaults fills unset knobs with the package defaults.
 func (cfg *SweeperConfig) EnsureDefaults() {
 	if cfg.RequestRetention <= 0 {
-		cfg.RequestRetention = DefaultRequestRetention
+		cfg.RequestRetention = primitivesconfig.Duration(DefaultRequestRetention)
 	}
 	if cfg.BatchSize <= 0 {
 		cfg.BatchSize = DefaultSweepBatchSize

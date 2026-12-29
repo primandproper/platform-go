@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/sessions"
+	"github.com/primandproper/platform-go/v16/sessions"
 
-	"github.com/primandproper/primitives-go/v2/cookies"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
 )
 
 // serviceName names the loggers and spans this package emits. The counters live

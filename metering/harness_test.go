@@ -13,20 +13,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/metering/migrations"
+	"github.com/primandproper/platform-go/v16/metering/migrations"
 
-	"github.com/primandproper/primitives-go/v2/cache"
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	"github.com/primandproper/primitives-go/v2/clock"
-	clockmock "github.com/primandproper/primitives-go/v2/clock/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	metricsmock "github.com/primandproper/primitives-go/v2/observability/metrics/mock"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/cache"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	"github.com/primandproper/primitives-go/v3/clock"
+	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsmock "github.com/primandproper/primitives-go/v3/observability/metrics/mock"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 	"go.opentelemetry.io/otel/metric"
@@ -66,6 +66,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // stubClock is a manually advanced clock. Periods, staleness budgets, and flush
 // backoff are all functions of elapsed time and these tests need months of it, so

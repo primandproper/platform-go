@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/links"
+	"github.com/primandproper/platform-go/v16/links"
 )
 
 // Ensure, that StoreMock does implement links.Store.

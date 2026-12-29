@@ -3,7 +3,6 @@ package assembled_test
 import (
 	"context"
 	"crypto/rand"
-	"encoding/base64"
 	"fmt"
 	"net"
 	"net/http"
@@ -12,114 +11,117 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/audit/auditpb"
-	auditcfg "github.com/primandproper/platform-go/v15/audit/config"
-	auditclient "github.com/primandproper/platform-go/v15/audit/grpc/client"
-	auditmigrations "github.com/primandproper/platform-go/v15/audit/migrations"
-	oauth2clientsclient "github.com/primandproper/platform-go/v15/authentication/oauth2clients/grpc/client"
-	oauth2clientsmigrations "github.com/primandproper/platform-go/v15/authentication/oauth2clients/migrations"
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/oauth2clientspb"
-	oauth2servermigrations "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/migrations"
-	passkeyscfg "github.com/primandproper/platform-go/v15/authentication/passkeys/config"
-	passkeysclient "github.com/primandproper/platform-go/v15/authentication/passkeys/grpc/client"
-	passkeysmigrations "github.com/primandproper/platform-go/v15/authentication/passkeys/migrations"
-	"github.com/primandproper/platform-go/v15/authentication/passkeys/passkeyspb"
-	passwordresetmigrations "github.com/primandproper/platform-go/v15/authentication/passwordreset/migrations"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset/passwordresetpb"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signincfg "github.com/primandproper/platform-go/v15/authentication/signin/config"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	signinclient "github.com/primandproper/platform-go/v15/authentication/signin/grpc/client"
-	magiclinkmigrations "github.com/primandproper/platform-go/v15/authentication/signin/magiclinks/migrations"
-	recoverycodemigrations "github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes/migrations"
-	refreshtokenmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions"
-	webauthnsessionscfg "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/config"
-	webauthnsessionsmigrations "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/migrations"
-	"github.com/primandproper/platform-go/v15/billing"
-	"github.com/primandproper/platform-go/v15/billing/billingpb"
-	billingcfg "github.com/primandproper/platform-go/v15/billing/config"
-	billingclient "github.com/primandproper/platform-go/v15/billing/grpc/client"
-	billingmigrations "github.com/primandproper/platform-go/v15/billing/migrations"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/comments/commentspb"
-	commentscfg "github.com/primandproper/platform-go/v15/comments/config"
-	commentsclient "github.com/primandproper/platform-go/v15/comments/grpc/client"
-	commentsmigrations "github.com/primandproper/platform-go/v15/comments/migrations"
-	"github.com/primandproper/platform-go/v15/conformance"
-	conformanceall "github.com/primandproper/platform-go/v15/conformance/all"
-	conformancepasskeys "github.com/primandproper/platform-go/v15/conformance/passkeys"
-	conformancepasswordreset "github.com/primandproper/platform-go/v15/conformance/passwordreset"
-	conformancereservations "github.com/primandproper/platform-go/v15/conformance/reservations"
-	conformancesignin "github.com/primandproper/platform-go/v15/conformance/signin"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	dataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
-	dataprivacymigrations "github.com/primandproper/platform-go/v15/dataprivacy/migrations"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	identityclient "github.com/primandproper/platform-go/v15/identity/grpc/client"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	identitymigrations "github.com/primandproper/platform-go/v15/identity/migrations"
-	issuereportscfg "github.com/primandproper/platform-go/v15/issuereports/config"
-	issuereportsclient "github.com/primandproper/platform-go/v15/issuereports/grpc/client"
-	"github.com/primandproper/platform-go/v15/issuereports/issuereportspb"
-	issuereportsmigrations "github.com/primandproper/platform-go/v15/issuereports/migrations"
-	linksmigrations "github.com/primandproper/platform-go/v15/links/database/migrations"
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	mediaregistrycfg "github.com/primandproper/platform-go/v15/mediaregistry/config"
-	mediaregistryclient "github.com/primandproper/platform-go/v15/mediaregistry/grpc/client"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
-	mediaregistrymigrations "github.com/primandproper/platform-go/v15/mediaregistry/migrations"
-	"github.com/primandproper/platform-go/v15/notifications"
-	notificationscfg "github.com/primandproper/platform-go/v15/notifications/config"
-	notificationsclient "github.com/primandproper/platform-go/v15/notifications/grpc/client"
-	notificationsmigrations "github.com/primandproper/platform-go/v15/notifications/migrations"
-	"github.com/primandproper/platform-go/v15/notifications/notificationspb"
-	"github.com/primandproper/platform-go/v15/operations"
-	operationsmigrations "github.com/primandproper/platform-go/v15/operations/migrations"
-	"github.com/primandproper/platform-go/v15/outbox"
-	outboxcfg "github.com/primandproper/platform-go/v15/outbox/config"
-	outboxmigrations "github.com/primandproper/platform-go/v15/outbox/migrations"
-	"github.com/primandproper/platform-go/v15/service"
-	settingscfg "github.com/primandproper/platform-go/v15/settings/config"
-	settingsclient "github.com/primandproper/platform-go/v15/settings/grpc/client"
-	settingsmigrations "github.com/primandproper/platform-go/v15/settings/migrations"
-	"github.com/primandproper/platform-go/v15/settings/settingspb"
-	waitlistscfg "github.com/primandproper/platform-go/v15/waitlists/config"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
-	waitlistsclient "github.com/primandproper/platform-go/v15/waitlists/grpc/client"
-	waitlistsmigrations "github.com/primandproper/platform-go/v15/waitlists/migrations"
-	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
-	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
-	webhooksclient "github.com/primandproper/platform-go/v15/webhooks/grpc/client"
-	webhooksmigrations "github.com/primandproper/platform-go/v15/webhooks/migrations"
-	"github.com/primandproper/platform-go/v15/webhooks/webhookspb"
-	workqueuemigrations "github.com/primandproper/platform-go/v15/workqueue/migrations"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/audit/auditpb"
+	auditcfg "github.com/primandproper/platform-go/v16/audit/config"
+	auditclient "github.com/primandproper/platform-go/v16/audit/grpc/client"
+	auditmigrations "github.com/primandproper/platform-go/v16/audit/migrations"
+	oauth2clientsclient "github.com/primandproper/platform-go/v16/authentication/oauth2clients/grpc/client"
+	oauth2clientsmigrations "github.com/primandproper/platform-go/v16/authentication/oauth2clients/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/oauth2clientspb"
+	oauth2servermigrations "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/migrations"
+	passkeyscfg "github.com/primandproper/platform-go/v16/authentication/passkeys/config"
+	passkeysclient "github.com/primandproper/platform-go/v16/authentication/passkeys/grpc/client"
+	passkeysmigrations "github.com/primandproper/platform-go/v16/authentication/passkeys/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys/passkeyspb"
+	passwordresetmigrations "github.com/primandproper/platform-go/v16/authentication/passwordreset/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset/passwordresetpb"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signincfg "github.com/primandproper/platform-go/v16/authentication/signin/config"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	signinclient "github.com/primandproper/platform-go/v16/authentication/signin/grpc/client"
+	magiclinkmigrations "github.com/primandproper/platform-go/v16/authentication/signin/magiclinks/migrations"
+	recoverycodemigrations "github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes/migrations"
+	refreshtokenmigrations "github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/authentication/webauthnsessions"
+	webauthnsessionscfg "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/config"
+	webauthnsessionsmigrations "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/migrations"
+	"github.com/primandproper/platform-go/v16/billing"
+	"github.com/primandproper/platform-go/v16/billing/billingpb"
+	billingcfg "github.com/primandproper/platform-go/v16/billing/config"
+	billingclient "github.com/primandproper/platform-go/v16/billing/grpc/client"
+	billingmigrations "github.com/primandproper/platform-go/v16/billing/migrations"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/comments/commentspb"
+	commentscfg "github.com/primandproper/platform-go/v16/comments/config"
+	commentsclient "github.com/primandproper/platform-go/v16/comments/grpc/client"
+	commentsmigrations "github.com/primandproper/platform-go/v16/comments/migrations"
+	"github.com/primandproper/platform-go/v16/conformance"
+	conformanceall "github.com/primandproper/platform-go/v16/conformance/all"
+	conformancepasskeys "github.com/primandproper/platform-go/v16/conformance/passkeys"
+	conformancepasswordreset "github.com/primandproper/platform-go/v16/conformance/passwordreset"
+	conformancereservations "github.com/primandproper/platform-go/v16/conformance/reservations"
+	conformancesignin "github.com/primandproper/platform-go/v16/conformance/signin"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	dataprivacycfg "github.com/primandproper/platform-go/v16/dataprivacy/config"
+	dataprivacymigrations "github.com/primandproper/platform-go/v16/dataprivacy/migrations"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	identityclient "github.com/primandproper/platform-go/v16/identity/grpc/client"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
+	identitymigrations "github.com/primandproper/platform-go/v16/identity/migrations"
+	issuereportscfg "github.com/primandproper/platform-go/v16/issuereports/config"
+	issuereportsclient "github.com/primandproper/platform-go/v16/issuereports/grpc/client"
+	"github.com/primandproper/platform-go/v16/issuereports/issuereportspb"
+	issuereportsmigrations "github.com/primandproper/platform-go/v16/issuereports/migrations"
+	linksmigrations "github.com/primandproper/platform-go/v16/links/database/migrations"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	mediaregistrycfg "github.com/primandproper/platform-go/v16/mediaregistry/config"
+	mediaregistryclient "github.com/primandproper/platform-go/v16/mediaregistry/grpc/client"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
+	mediaregistrymigrations "github.com/primandproper/platform-go/v16/mediaregistry/migrations"
+	"github.com/primandproper/platform-go/v16/notifications"
+	notificationscfg "github.com/primandproper/platform-go/v16/notifications/config"
+	notificationsclient "github.com/primandproper/platform-go/v16/notifications/grpc/client"
+	notificationsmigrations "github.com/primandproper/platform-go/v16/notifications/migrations"
+	"github.com/primandproper/platform-go/v16/notifications/notificationspb"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationsmigrations "github.com/primandproper/platform-go/v16/operations/migrations"
+	"github.com/primandproper/platform-go/v16/outbox"
+	outboxcfg "github.com/primandproper/platform-go/v16/outbox/config"
+	outboxmigrations "github.com/primandproper/platform-go/v16/outbox/migrations"
+	"github.com/primandproper/platform-go/v16/service"
+	settingscfg "github.com/primandproper/platform-go/v16/settings/config"
+	settingsclient "github.com/primandproper/platform-go/v16/settings/grpc/client"
+	settingsmigrations "github.com/primandproper/platform-go/v16/settings/migrations"
+	"github.com/primandproper/platform-go/v16/settings/settingspb"
+	waitlistscfg "github.com/primandproper/platform-go/v16/waitlists/config"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
+	waitlistsclient "github.com/primandproper/platform-go/v16/waitlists/grpc/client"
+	waitlistsmigrations "github.com/primandproper/platform-go/v16/waitlists/migrations"
+	"github.com/primandproper/platform-go/v16/waitlists/waitlistspb"
+	webhookscfg "github.com/primandproper/platform-go/v16/webhooks/config"
+	webhooksclient "github.com/primandproper/platform-go/v16/webhooks/grpc/client"
+	webhooksmigrations "github.com/primandproper/platform-go/v16/webhooks/migrations"
+	"github.com/primandproper/platform-go/v16/webhooks/webhookspb"
+	workqueuemigrations "github.com/primandproper/platform-go/v16/workqueue/migrations"
 
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	authzhttp "github.com/primandproper/primitives-go/v2/authorization/http"
-	"github.com/primandproper/primitives-go/v2/cookies"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	distributedlockcfg "github.com/primandproper/primitives-go/v2/distributedlock/config"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	messagequeuecfg "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	"github.com/primandproper/primitives-go/v2/routing"
-	"github.com/primandproper/primitives-go/v2/routing/backends/chi"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
-	httpserver "github.com/primandproper/primitives-go/v2/server/http"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/uploads"
-	uploadscfg "github.com/primandproper/primitives-go/v2/uploads/config"
-	"github.com/primandproper/primitives-go/v2/uploads/objectstorage"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	distributedlockcfg "github.com/primandproper/primitives-go/v3/distributedlock/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	messagequeuecfg "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/routing"
+	"github.com/primandproper/primitives-go/v3/routing/backends/chi"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
+	httpserver "github.com/primandproper/primitives-go/v3/server/http"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/uploads"
+	uploadscfg "github.com/primandproper/primitives-go/v3/uploads/config"
+	"github.com/primandproper/primitives-go/v3/uploads/objectstorage"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test/must"
@@ -176,18 +178,18 @@ func assemble(t *testing.T, db *databasecfg.Config, d dialect.Dialect, waitlists
 		// its default only so the block survives normalization; the package
 		// documentation says why.
 		GRPCServer: &grpcserver.Config{MaxReceiveMessageSize: grpcserver.DefaultMaxMessageSize},
-		Tokens:     tokenConfig(t),
+		Tokens:     tokenConfig(),
 
 		// The HTTP lane: a router, the encoding it speaks, and a server on an
 		// ephemeral port. StartupDeadline is spelled out for the reason
 		// MaxReceiveMessageSize is above — a block holding only Port: 0 is
 		// released as unconfigured.
-		HTTPServer: &httpserver.Config{StartupDeadline: bootTimeout},
+		HTTPServer: &httpserver.Config{StartupDeadline: config.Duration(bootTimeout)},
 		// And the gRPC services carried over it, for a browser: gRPC-web at a
 		// prefix of the HTTP server, which the gRPC-web assertions dial, with
 		// the cookie keys its refresh token cookie seals with.
 		GRPCWeb: &service.GRPCWebConfig{PathPrefix: grpcWebPrefix},
-		Cookies: cookieConfig(t),
+		Cookies: cookieConfig(),
 		Routing: &routingcfg.Config{
 			Provider: routingcfg.ProviderChi,
 			Chi:      &chi.Config{ServiceName: "conformance", SilenceRouteLogging: true},
@@ -266,6 +268,7 @@ func assemble(t *testing.T, db *databasecfg.Config, d dialect.Dialect, waitlists
 	do.ProvideValue(i, t.Context())
 
 	service.Register(i, cfg)
+	registerKeys(t, i)
 
 	// Who is writing, for the recorder every store's hooks write through. It
 	// is the sign-in extractor's own reading, registered as a function rather
@@ -278,7 +281,7 @@ func assemble(t *testing.T, db *databasecfg.Config, d dialect.Dialect, waitlists
 	// resolves, the extractor, and the rules about rows.
 	commentable := &things{}
 	people := &directories{}
-	registerApplication(i, prefix, commentable, people)
+	registerApplication(t, i, prefix, commentable, people)
 	registerPasskeyApplication(i)
 
 	// The consumer's identity hooks, which is where an invitation's token goes
@@ -330,7 +333,7 @@ func assemble(t *testing.T, db *databasecfg.Config, d dialect.Dialect, waitlists
 	// deployment buys immediate revocation with, and what lets this harness
 	// declare Seams.ImmediateRevocation.
 	extractor, err := signingrpc.NewPrincipalExtractor(
-		do.MustInvoke[tokens.Issuer](i),
+		do.MustInvoke[tokens.IssuerVerifier](i),
 		do.MustInvoke[database.Client](i),
 		do.MustInvoke[identity.Store](i),
 		signingrpc.WithGrants(grantsOf),
@@ -704,37 +707,48 @@ func assemble(t *testing.T, db *databasecfg.Config, d dialect.Dialect, waitlists
 	})
 }
 
-// cookieConfig is a cookie manager's keys, fresh for each run.
-func cookieConfig(t *testing.T) *cookies.Config {
+// cookieConfig is a cookie manager's settings. Its keys are the ring's; see
+// registerKeys.
+func cookieConfig() *cookies.Config {
+	return &cookies.Config{Lifetime: config.Duration(24 * time.Hour)}
+}
+
+// tokenConfig is a JWT issuer, which is what signin's service signs with. Its key
+// is one registerKeys mints.
+func tokenConfig() *tokenscfg.Config {
+	return &tokenscfg.Config{
+		Provider:     tokenscfg.ProviderJWT,
+		Issuer:       "conformance",
+		Audience:     "conformance",
+		CurrentKeyID: runKeyID,
+	}
+}
+
+// runKeyID names the one key each of a run's rings holds.
+const runKeyID = "run"
+
+// registerKeys registers the key material no config carries: the keyset tokens are
+// signed under and the ring cookies are sealed with. Nothing asserts on either's
+// output; the keys are random so that no two runs could accept each other's.
+func registerKeys(t *testing.T, i do.Injector) {
 	t.Helper()
 
-	key := func() string {
-		raw := make([]byte, 32)
+	key := func() []byte {
+		raw := make([]byte, aes.KeyLength)
 		_, err := rand.Read(raw)
 		must.NoError(t, err)
 
-		return base64.StdEncoding.EncodeToString(raw)
+		return raw
 	}
 
-	return &cookies.Config{Base64EncodedHashKey: key(), Base64EncodedBlockKey: key()}
-}
-
-// tokenConfig is a JWT issuer with a key minted for this run, which is what
-// signin's service signs with. Nothing asserts on a token's contents yet; the
-// key is random so that no two runs could accept each other's.
-func tokenConfig(t *testing.T) *tokenscfg.Config {
-	t.Helper()
-
-	key := make([]byte, 32)
-	_, err := rand.Read(key)
+	cipher, err := aes.NewCipher(key())
 	must.NoError(t, err)
 
-	return &tokenscfg.Config{
-		Provider:                tokenscfg.ProviderJWT,
-		Issuer:                  "conformance",
-		Audience:                "conformance",
-		Base64EncodedSigningKey: base64.URLEncoding.EncodeToString(key),
-	}
+	ring, err := encryption.NewKeyring(runKeyID, []encryption.RingKey{{ID: runKeyID, Cipher: cipher}})
+	must.NoError(t, err)
+
+	do.ProvideValue[cookies.Encryptor](i, ring)
+	do.ProvideValue(i, tokens.Keyset{runKeyID: key()})
 }
 
 // boundAddrs are where the two servers bound.

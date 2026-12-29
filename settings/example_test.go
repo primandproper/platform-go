@@ -8,14 +8,14 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/settings"
-	"github.com/primandproper/platform-go/v15/settings/migrations"
+	"github.com/primandproper/platform-go/v16/settings"
+	"github.com/primandproper/platform-go/v16/settings/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Example shows the flow this package exists for: an administrator defines a
@@ -457,3 +457,4 @@ func (c *exampleClientConfig) GetPingWaitPeriod() time.Duration  { return time.M
 func (c *exampleClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *exampleClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *exampleClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *exampleClientConfig) GetLogQueries() bool               { return false }

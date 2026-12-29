@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue/internal/workqueuedb"
+	"github.com/primandproper/platform-go/v16/workqueue/internal/workqueuedb"
 
-	"github.com/primandproper/primitives-go/v2/batching"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/primitives-go/v3/batching"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
 )
 
 // encodedEntry is one row's worth of bound parameters, with the key already

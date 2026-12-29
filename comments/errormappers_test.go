@@ -4,10 +4,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/comments"
+	"github.com/primandproper/platform-go/v16/comments"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	httperrors "github.com/primandproper/primitives-go/v2/errors/http"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	httperrors "github.com/primandproper/primitives-go/v3/errors/http"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

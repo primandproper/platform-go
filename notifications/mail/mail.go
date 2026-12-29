@@ -4,16 +4,16 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/links"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/links"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
 
-	"github.com/primandproper/primitives-go/v2/email"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/email"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 const (

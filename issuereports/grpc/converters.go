@@ -1,8 +1,8 @@
 package grpc
 
 import (
-	"github.com/primandproper/platform-go/v15/issuereports"
-	"github.com/primandproper/platform-go/v15/issuereports/issuereportspb"
+	"github.com/primandproper/platform-go/v16/issuereports"
+	"github.com/primandproper/platform-go/v16/issuereports/issuereportspb"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

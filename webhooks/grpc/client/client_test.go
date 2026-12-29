@@ -3,10 +3,10 @@ package client_test
 import (
 	"testing"
 
-	webhooksclient "github.com/primandproper/platform-go/v15/webhooks/grpc/client"
-	"github.com/primandproper/platform-go/v15/webhooks/webhookspb"
+	webhooksclient "github.com/primandproper/platform-go/v16/webhooks/grpc/client"
+	"github.com/primandproper/platform-go/v16/webhooks/webhookspb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

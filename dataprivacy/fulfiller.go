@@ -12,21 +12,21 @@ import (
 	"sync"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/operations"
-	"github.com/primandproper/platform-go/v15/shredding"
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/operations"
+	"github.com/primandproper/platform-go/v16/shredding"
+	"github.com/primandproper/platform-go/v16/webhooks"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/panicking"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/uploads"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/panicking"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/uploads"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -407,7 +407,7 @@ func (f *Fulfiller) run(
 	// The bounded context is deliberately not reused for the bookkeeping below:
 	// on a timeout it is already done, so every write made through it — the one
 	// recording the failure included — would fail too.
-	fulfillCtx, cancel := context.WithTimeout(ctx, f.cfg.FulfillmentTimeout)
+	fulfillCtx, cancel := context.WithTimeout(ctx, f.cfg.FulfillmentTimeout.Duration())
 	defer cancel()
 
 	result, err := fulfill(fulfillCtx, req, rep)
@@ -587,7 +587,7 @@ func (f *Fulfiller) export(
 
 	req.ArtifactRef = ref
 	req.ArtifactBytes = int64(len(stored))
-	req.ExpiresAt = now.Add(f.cfg.ArtifactTTL)
+	req.ExpiresAt = now.Add(f.cfg.ArtifactTTL.Duration())
 	req.Failures = doc.Manifest.Failures
 	req.Status = StatusCompleted
 	req.CompletedAt = &now
@@ -739,7 +739,7 @@ func (f *Fulfiller) collectOne(
 		return nil, platformerrors.Newf("no dataprivacy collector registered for %q", key)
 	}
 
-	ctx, cancel := context.WithTimeout(ctx, f.cfg.CollectorTimeout)
+	ctx, cancel := context.WithTimeout(ctx, f.cfg.CollectorTimeout.Duration())
 	defer cancel()
 
 	var fragment json.RawMessage

@@ -5,16 +5,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	oauth2servercfg "github.com/primandproper/primitives-go/v2/authentication/oauth2server/config"
-	oauth2memory "github.com/primandproper/primitives-go/v2/authentication/oauth2server/memory"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/observability"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	oauth2servercfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"
+	oauth2memory "github.com/primandproper/primitives-go/v3/authentication/oauth2server/memory"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -166,7 +167,10 @@ func TestOptions_ReachTheStore(T *testing.T) {
 			ClientID:  "client",
 		}))
 
-		_, err = store.ConsumeAuthorizationCode(t.Context(), oauth2server.Hash("expired"))
+		_, err = store.RedeemAuthorizationCode(t.Context(), oauth2server.Hash("expired"),
+			func(*oauth2server.AuthorizationCode) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error) {
+				return nil, nil, errors.New("the issue function was called")
+			})
 		test.ErrorIs(t, err, oauth2server.ErrExpired)
 	})
 }

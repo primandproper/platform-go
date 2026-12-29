@@ -3,7 +3,7 @@ package database
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/links/database/migrations"
+	"github.com/primandproper/platform-go/v16/links/database/migrations"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

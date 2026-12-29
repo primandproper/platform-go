@@ -6,16 +6,16 @@ import (
 	"path"
 	"sync/atomic"
 
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/internal/routeguard"
-	operationshttp "github.com/primandproper/platform-go/v15/operations/http"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/internal/routeguard"
+	operationshttp "github.com/primandproper/platform-go/v16/operations/http"
 
-	"github.com/primandproper/primitives-go/v2/encoding"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/routing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/routing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // o11yName scopes this package's spans and logger.

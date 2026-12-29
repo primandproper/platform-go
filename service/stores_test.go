@@ -11,37 +11,36 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	oauth2clientscfg "github.com/primandproper/platform-go/v15/authentication/oauth2clients/config"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	passwordresetcfg "github.com/primandproper/platform-go/v15/authentication/passwordreset/config"
-	"github.com/primandproper/platform-go/v15/comments"
-	commentscfg "github.com/primandproper/platform-go/v15/comments/config"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	"github.com/primandproper/platform-go/v15/issuereports"
-	issuereportscfg "github.com/primandproper/platform-go/v15/issuereports/config"
-	"github.com/primandproper/platform-go/v15/links"
-	linkscfg "github.com/primandproper/platform-go/v15/links/config"
-	linksdatabase "github.com/primandproper/platform-go/v15/links/database"
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	mediaregistrycfg "github.com/primandproper/platform-go/v15/mediaregistry/config"
-	"github.com/primandproper/platform-go/v15/notifications"
-	notificationscfg "github.com/primandproper/platform-go/v15/notifications/config"
-	"github.com/primandproper/platform-go/v15/retention"
-	retentioncfg "github.com/primandproper/platform-go/v15/retention/config"
-	"github.com/primandproper/platform-go/v15/settings"
-	settingscfg "github.com/primandproper/platform-go/v15/settings/config"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	waitlistscfg "github.com/primandproper/platform-go/v15/waitlists/config"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	oauth2clientscfg "github.com/primandproper/platform-go/v16/authentication/oauth2clients/config"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	passwordresetcfg "github.com/primandproper/platform-go/v16/authentication/passwordreset/config"
+	"github.com/primandproper/platform-go/v16/comments"
+	commentscfg "github.com/primandproper/platform-go/v16/comments/config"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	"github.com/primandproper/platform-go/v16/issuereports"
+	issuereportscfg "github.com/primandproper/platform-go/v16/issuereports/config"
+	"github.com/primandproper/platform-go/v16/links"
+	linkscfg "github.com/primandproper/platform-go/v16/links/config"
+	linksdatabase "github.com/primandproper/platform-go/v16/links/database"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	mediaregistrycfg "github.com/primandproper/platform-go/v16/mediaregistry/config"
+	"github.com/primandproper/platform-go/v16/notifications"
+	notificationscfg "github.com/primandproper/platform-go/v16/notifications/config"
+	"github.com/primandproper/platform-go/v16/retention"
+	retentioncfg "github.com/primandproper/platform-go/v16/retention/config"
+	"github.com/primandproper/platform-go/v16/settings"
+	settingscfg "github.com/primandproper/platform-go/v16/settings/config"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	waitlistscfg "github.com/primandproper/platform-go/v16/waitlists/config"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile/apns"
-	mobilenotifcfg "github.com/primandproper/primitives-go/v2/notifications/mobile/config"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile/apns"
+	mobilenotifcfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/caarlos0/env/v11"
 	"github.com/samber/do/v2"
@@ -123,7 +122,7 @@ func TestRegisterStores(T *testing.T) {
 		// The reset flow's two: what delivers a link, and the engine sign-in
 		// hashes with, so a reset writes a password sign-in can verify.
 		do.ProvideValue[passwordreset.Mailer](i, stubResetMailer{})
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 
 		identityStore, err := do.Invoke[identity.Store](i)
 		must.NoError(t, err)
@@ -316,5 +315,5 @@ func offlineAPNs(t *testing.T) *apns.Config {
 	path := filepath.Join(t.TempDir(), "AuthKey.p8")
 	must.NoError(t, os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyBytes}), 0o600))
 
-	return &apns.Config{AuthKeyPath: path, KeyID: "K1", TeamID: "T1", BundleID: "com.example.app"}
+	return &apns.Config{AuthKeyPath: path, KeyID: "K1", TeamID: "T1", BundleID: "com.example.app", Environment: apns.EnvironmentSandbox}
 }

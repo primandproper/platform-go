@@ -4,14 +4,14 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/issuereports"
-	issuereportsgrpc "github.com/primandproper/platform-go/v15/issuereports/grpc"
-	"github.com/primandproper/platform-go/v15/issuereports/issuereportspb"
+	"github.com/primandproper/platform-go/v16/issuereports"
+	issuereportsgrpc "github.com/primandproper/platform-go/v16/issuereports/grpc"
+	"github.com/primandproper/platform-go/v16/issuereports/issuereportspb"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

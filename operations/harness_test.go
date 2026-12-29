@@ -5,11 +5,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // testScope is the scope the in-package tests write and read under, so that a
@@ -33,7 +33,7 @@ func (*fakeClient) Reader() database.SQLQueryExecutor { return nil }
 
 func (*fakeClient) Writer() database.SQLQueryExecutor { return nil }
 
-func (*fakeClient) WithTransaction(_ context.Context, fn func(tx database.Tx) error) error {
+func (*fakeClient) WithTransaction(_ context.Context, fn func(tx database.Tx) error, _ ...database.TxOption) error {
 	return fn(nil)
 }
 

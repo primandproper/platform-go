@@ -2,7 +2,7 @@
 PWD := $(shell pwd)
 
 # PATHS
-THIS          := github.com/primandproper/platform-go/v15
+THIS          := github.com/primandproper/platform-go/v16
 ARTIFACTS_DIR := artifacts
 SCRIPTS_DIR   := .scripts
 

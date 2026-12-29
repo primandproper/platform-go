@@ -8,7 +8,7 @@ import (
 	"sync"
 	"syscall"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // Run starts what New built, blocks until the process is asked to stop, and
@@ -37,15 +37,6 @@ func (s *Service) Run(ctx context.Context) error {
 		stop()
 
 		return platformerrors.Join(err, s.Shutdown(context.WithoutCancel(ctx)))
-	}
-
-	// The profiler is the one pillar with a start of its own, and it starts
-	// first for the same reason Pillars.Shutdown runs last: a process is worth
-	// observing from before it serves until after it stops.
-	if s.pillars.Profiler != nil {
-		if err := s.pillars.Profiler.Start(ctx); err != nil {
-			return finish(platformerrors.Wrap(err, "starting the profiler"))
-		}
 	}
 
 	for _, runner := range s.runners {

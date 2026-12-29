@@ -1,6 +1,6 @@
 /*
 Package grpc is comments on the wire: the gRPC service over
-[github.com/primandproper/platform-go/v15/comments]'s Store, the converters
+[github.com/primandproper/platform-go/v16/comments]'s Store, the converters
 between the generated messages and its types, a typed client, and the default
 permission fragment a consumer composes into their policy.
 
@@ -26,9 +26,9 @@ comments.Store, which says it on each of the two methods.
 
 # Four seams, and two of them have a default
 
-Who is calling is [github.com/primandproper/platform-go/v15/callers.Principal],
+Who is calling is [github.com/primandproper/platform-go/v16/callers.Principal],
 which a consumer's own authentication interceptor puts on the context and
-[github.com/primandproper/platform-go/v15/callers.PrincipalExtractor] reads
+[github.com/primandproper/platform-go/v16/callers.PrincipalExtractor] reads
 back. Those are one package for the whole module rather than an interface per
 surface: a deployment has one authentication interceptor and one notion of a
 caller.
@@ -137,20 +137,19 @@ that the same way each time cannot tell which field to go back to.
 	)
 
 The last of those interceptors is the one to read about before mounting this
-somewhere a browser or a mobile app can reach. grpcerrors.UnaryErrorEncodingInterceptor
-puts the whole wrapped error into the status details so a peer can reconstruct
-it, which is what makes a sentinel survive the wire — and what the status
-*message* deliberately withholds, since an error's text can name tables,
-connection strings and the permission that was missing. The two channels are not
-protecting the same thing. A deployment serving untrusted clients strips the
-detail at the edge; see that function's own documentation for the wording of
-that obligation.
+somewhere a browser or a mobile app can reach. As written it sends
+the code, the message and a registered reason, and nothing of the wrapped error,
+so a client's errors.Is matches no sentinel. Passing it grpcerrors.WithPeerDetail
+puts the whole chain into the status details so a peer can reconstruct it, along
+with everything the message deliberately withholds: an error's text can name
+tables, connection strings and the permission that was missing. That option is
+for a server whose every caller is trusted.
 
 The errormappers.Register call is not optional and is not made here. Without it
 every sentinel this service returns arrives as codes.Unknown — a reply to a
 reply included — because the mapping lives beside the sentinels in comments and
 nothing installs itself into a process-wide registry by being linked in. See
-[github.com/primandproper/platform-go/v15/errormappers].
+[github.com/primandproper/platform-go/v16/errormappers].
 */
 package grpc
 

@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

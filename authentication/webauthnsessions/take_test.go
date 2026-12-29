@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/shoenig/test"
@@ -132,7 +132,7 @@ func (c *mockClient) Writer() database.SQLQueryExecutor { return c.db }
 func (c *mockClient) Close() error                      { return c.db.Close() }
 func (c *mockClient) CurrentTime() time.Time            { return time.Now() }
 
-func (c *mockClient) WithTransaction(ctx context.Context, fn func(database.Tx) error) error {
+func (c *mockClient) WithTransaction(ctx context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 	return database.RunInTransaction(ctx, c.db,
 		func(_ context.Context, tx database.SQLQueryExecutorAndTransactionManager) { _ = tx.Rollback() }, fn)
 }

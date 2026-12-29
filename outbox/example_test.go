@@ -8,14 +8,14 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/outbox/migrations"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/outbox/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/migrate"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/migrate"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 type order struct {
@@ -36,6 +36,7 @@ func (c *exampleClientConfig) GetPingWaitPeriod() time.Duration  { return time.M
 func (c *exampleClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *exampleClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *exampleClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *exampleClientConfig) GetLogQueries() bool               { return false }
 
 // exampleDatabase stands in for the consumer's own database wiring: a client
 // with the outbox table created.

@@ -3,7 +3,7 @@ package billing
 import (
 	"testing"
 
-	"github.com/primandproper/primitives-go/v2/filtering"
+	"github.com/primandproper/primitives-go/v3/filtering"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

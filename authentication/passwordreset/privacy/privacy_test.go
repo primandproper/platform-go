@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	passwordresetmock "github.com/primandproper/platform-go/v15/authentication/passwordreset/mock"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset/privacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	passwordresetmock "github.com/primandproper/platform-go/v16/authentication/passwordreset/mock"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset/privacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -114,6 +114,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 func TestRequestScope(T *testing.T) {
 	T.Parallel()

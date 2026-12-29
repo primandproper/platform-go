@@ -54,12 +54,13 @@ happened, and a revocation that committed on its own would commit those three
 facts one at a time. An operator with nothing to join wraps it in
 database.Client.WithTransaction.
 
-# Four tables
+# Five tables
 
 	<prefix>oauth2_clients               registrations, with an optional expiry
 	<prefix>oauth2_authorization_codes   one row per issued code, spent once
 	<prefix>oauth2_access_tokens         opaque tokens, by digest
 	<prefix>oauth2_refresh_tokens        rotating tokens, grouped by family
+	<prefix>oauth2_revoked_families      families nothing may be issued into, until a deadline
 
 The DDL ships in oauth2serverstore/migrations, rendered for postgres, mysql and
 sqlite; hand SQL to database/migrate's WithGeneratedMigration and the tables are
@@ -127,7 +128,7 @@ says a guarded UPDATE and a mutex mean the same thing.
 
 # Where the SQL comes from
 
-Every statement this package executes is generated. The four tables' facts —
+Every statement this package executes is generated. The five tables' facts —
 their names, their columns in projection order, which of them a write assigns,
 and which may be NULL — are spelled once, in internal/queries. `make generate`
 renders them through database/querygen into the canonical .sql files beside that
@@ -142,7 +143,7 @@ run time, and the pairing between what a SELECT projects and what a Scan reads
 is generated rather than maintained by eye. What this package writes by hand is
 which statements it wants; it writes no SQL.
 
-Twenty-one statements for what used to be fifteen builders, and the difference
+Twenty-nine statements for what used to be fifteen builders, and the difference
 is the point rather than an inflation. A builder took the table as an argument,
 so one revocation served the access and refresh tables and one sweep served
 three — which is a statement checked against whichever table the argument

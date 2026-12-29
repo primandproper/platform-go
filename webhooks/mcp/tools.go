@@ -5,20 +5,20 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/mcptool"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	webhooksgrpc "github.com/primandproper/platform-go/v15/webhooks/grpc"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/mcptool"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	webhooksgrpc "github.com/primandproper/platform-go/v16/webhooks/grpc"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
 
 	sdkmcp "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-//go:generate go run ../../mcptool/mcpdocs -pkg mcp -out fielddocs_gen.go github.com/primandproper/platform-go/v15/webhooks.Endpoint github.com/primandproper/platform-go/v15/webhooks.Subscription github.com/primandproper/platform-go/v15/webhooks/mcp.GetEndpointInput github.com/primandproper/platform-go/v15/webhooks/mcp.ListEndpointsInput github.com/primandproper/platform-go/v15/webhooks/mcp.ListEventTypesInput github.com/primandproper/platform-go/v15/webhooks/mcp.EventTypes github.com/primandproper/platform-go/v15/webhooks/mcp.EventTypeDefinition
+//go:generate go run ../../mcptool/mcpdocs -pkg mcp -out fielddocs_gen.go github.com/primandproper/platform-go/v16/webhooks.Endpoint github.com/primandproper/platform-go/v16/webhooks.Subscription github.com/primandproper/platform-go/v16/webhooks/mcp.GetEndpointInput github.com/primandproper/platform-go/v16/webhooks/mcp.ListEndpointsInput github.com/primandproper/platform-go/v16/webhooks/mcp.ListEventTypesInput github.com/primandproper/platform-go/v16/webhooks/mcp.EventTypes github.com/primandproper/platform-go/v16/webhooks/mcp.EventTypeDefinition
 
 // surfaceName scopes this surface's spans, logger and instruments.
 const surfaceName = "webhooks_mcp"

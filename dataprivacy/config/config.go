@@ -48,16 +48,16 @@ package dataprivacycfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy/auditerasure"
-	"github.com/primandproper/platform-go/v15/operations"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy/auditerasure"
+	"github.com/primandproper/platform-go/v16/operations"
 
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/uploads"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/uploads"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -333,7 +333,7 @@ func NewFulfiller(
 		base = append(base,
 			dataprivacy.WithFulfillerUploadManager(uploader),
 			dataprivacy.WithFulfillerURLSigner(dataprivacy.NewArtifactURLSigner(
-				uploader, cfg.Service.SignedURLTTL, o.encryptor != nil, o.urlSigner...,
+				uploader, cfg.Service.SignedURLTTL.Duration(), o.encryptor != nil, o.urlSigner...,
 			)),
 		)
 	}

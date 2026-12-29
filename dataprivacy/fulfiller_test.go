@@ -7,13 +7,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations"
+	"github.com/primandproper/platform-go/v16/operations"
 
-	"github.com/primandproper/primitives-go/v2/compression"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/compression"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -1050,8 +1051,8 @@ func TestNewFulfiller(T *testing.T) {
 		// domain is still within its own allowance, which reads as a broken
 		// collector rather than a mis-sized config.
 		_, err := NewFulfiller(t.Context(), &FulfillerConfig{
-			FulfillmentTimeout: time.Minute,
-			CollectorTimeout:   time.Hour,
+			FulfillmentTimeout: primitivesconfig.Duration(time.Minute),
+			CollectorTimeout:   primitivesconfig.Duration(time.Hour),
 		}, env.client, env.newStore(t), registry)
 
 		must.Error(t, err)

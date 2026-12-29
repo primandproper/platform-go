@@ -36,7 +36,7 @@ func TestNestedPrefixesAreSpelledAsTheTopLevelSpellsThem(T *testing.T) {
 		}))
 
 		test.EqOp(t, "wh_", cfg.TablePrefix)
-		test.EqOp(t, 17*time.Second, cfg.HTTPClient.Timeout)
+		test.EqOp(t, 17*time.Second, cfg.HTTPClient.Timeout.Duration())
 		test.EqOp(t, 11, cfg.HTTPClient.MaxIdleConns)
 		test.EqOp(t, "deliveries", cfg.CircuitBreaker.Name)
 		test.EqOp(t, 0.25, cfg.CircuitBreaker.ErrorRate)
@@ -59,7 +59,7 @@ func TestNestedPrefixesAreSpelledAsTheTopLevelSpellsThem(T *testing.T) {
 			},
 		}))
 
-		test.EqOp(t, time.Duration(0), cfg.HTTPClient.Timeout)
+		test.EqOp(t, time.Duration(0), cfg.HTTPClient.Timeout.Duration())
 		test.EqOp(t, "", cfg.CircuitBreaker.Name)
 		test.EqOp(t, float64(0), cfg.CircuitBreaker.ErrorRate)
 	})
@@ -78,7 +78,7 @@ func TestNestedPrefixesAreSpelledAsTheTopLevelSpellsThem(T *testing.T) {
 			},
 		}))
 
-		test.EqOp(t, 5*time.Second, cfg.HTTPClient.Timeout)
+		test.EqOp(t, 5*time.Second, cfg.HTTPClient.Timeout.Duration())
 		test.EqOp(t, "deliveries", cfg.CircuitBreaker.Name)
 	})
 }

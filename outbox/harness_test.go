@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/outbox/migrations"
+	"github.com/primandproper/platform-go/v16/outbox/migrations"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	clockmock "github.com/primandproper/primitives-go/v2/clock/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/clock"
+	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
 
 	"github.com/shoenig/test/must"
 )
@@ -48,6 +48,7 @@ func (c *testClientConfig) GetMaxOpenConns() int {
 	return 1
 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // stubClock is a manually advanced clock. The relay reads time at claim,
 // publish, and failure, so tests that assert on backoff need to control it

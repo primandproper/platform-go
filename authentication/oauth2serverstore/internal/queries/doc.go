@@ -15,7 +15,7 @@ authentication/oauth2serverstore/internal/queriesgen. Why they are committed
 at all, when the generated Go carries the same statements in executable form, is
 the store's package comment, under "Where the SQL comes from".
 
-# Four tables, and not one standard set between them
+# Five tables, and not one standard set between them
 
 [querygen.Generator.StandardCRUD] emits the set a conventional table gets, and
 serves none of these. The three credential tables have no id: a code, an access
@@ -27,7 +27,7 @@ read by the identifier it presents, and RFC 7591 registration is open to
 anonymous callers, so a paged read over that table would be a way to enumerate
 every client an authorization server has ever accepted.
 
-None of the four carries the convention triple either. There is no
+None of the five carries the convention triple either. There is no
 last_updated_at, because none of these rows is edited — the writes here stamp a
 nullable timestamp that was NULL, which is a different thing from an update —
 and no archived_at, because a registration is deleted outright and a credential

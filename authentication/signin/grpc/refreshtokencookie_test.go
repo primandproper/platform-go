@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
-	"encoding/base64"
 	"encoding/binary"
 	"io"
 	"net"
@@ -16,16 +15,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passkeys/passkeyspb"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys/passkeyspb"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
 
-	"github.com/primandproper/primitives-go/v2/cookies"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/server/grpcweb"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/server/grpcweb"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -171,18 +173,20 @@ func (cookiePasskeys) AdminFinishLogin(context.Context, *passkeyspb.AdminFinishL
 	return &passkeyspb.AdminFinishLoginResponse{Token: &signinpb.IssuedToken{Token: "access", RefreshToken: "admin-passkey-refresh"}}, nil
 }
 
-func newCookieManager(t *testing.T) *cookies.SecureCookieManager {
+func newCookieManager(t *testing.T) *cookies.CookieManager {
 	t.Helper()
 
-	key := func() string {
-		raw := make([]byte, 32)
-		_, err := rand.Read(raw)
-		must.NoError(t, err)
+	key := make([]byte, aes.KeyLength)
+	_, err := rand.Read(key)
+	must.NoError(t, err)
 
-		return base64.StdEncoding.EncodeToString(raw)
-	}
+	cipher, err := aes.NewCipher(key)
+	must.NoError(t, err)
 
-	manager, err := cookies.NewCookieManager(&cookies.Config{Base64EncodedHashKey: key(), Base64EncodedBlockKey: key()})
+	ring, err := encryption.NewKeyring("k1", []encryption.RingKey{{ID: "k1", Cipher: cipher}})
+	must.NoError(t, err)
+
+	manager, err := cookies.NewManager(&cookies.Config{Lifetime: config.Duration(24 * time.Hour)}, ring)
 	must.NoError(t, err)
 
 	return manager
@@ -190,7 +194,7 @@ func newCookieManager(t *testing.T) *cookies.SecureCookieManager {
 
 type cookieHarness struct {
 	service *cookieSignIn
-	manager *cookies.SecureCookieManager
+	manager *cookies.CookieManager
 	server  *grpc.Server
 	url     string
 }

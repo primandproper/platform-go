@@ -9,17 +9,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/internal/routeguard"
-	"github.com/primandproper/platform-go/v15/operations"
+	"github.com/primandproper/platform-go/v16/internal/routeguard"
+	"github.com/primandproper/platform-go/v16/operations"
 
-	"github.com/primandproper/primitives-go/v2/encoding"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	httpx "github.com/primandproper/primitives-go/v2/errors/http"
-	"github.com/primandproper/primitives-go/v2/eventstream/sse"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/routing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	httpx "github.com/primandproper/primitives-go/v3/errors/http"
+	"github.com/primandproper/primitives-go/v3/eventstream/sse"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/routing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // o11yName scopes this package's spans and logger.

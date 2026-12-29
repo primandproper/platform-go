@@ -7,9 +7,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authzhttp "github.com/primandproper/primitives-go/v2/authorization/http"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

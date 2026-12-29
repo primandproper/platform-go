@@ -9,20 +9,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/dataprivacy/auditerasure"
-	"github.com/primandproper/platform-go/v15/dataprivacy/migrations"
-	"github.com/primandproper/platform-go/v15/operations"
-	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy/auditerasure"
+	"github.com/primandproper/platform-go/v16/dataprivacy/migrations"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationsmock "github.com/primandproper/platform-go/v16/operations/mock"
 
-	"github.com/primandproper/primitives-go/v2/compression"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/uploads/noop"
+	"github.com/primandproper/primitives-go/v3/compression"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/uploads/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -382,6 +382,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 func TestRegisterAuditEraser_Failures(T *testing.T) {
 	T.Parallel()

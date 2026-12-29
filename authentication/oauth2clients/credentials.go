@@ -4,8 +4,8 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The byte lengths of the two credentials this package mints.

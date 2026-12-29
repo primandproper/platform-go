@@ -4,13 +4,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/settings"
-	settingsgrpc "github.com/primandproper/platform-go/v15/settings/grpc"
-	"github.com/primandproper/platform-go/v15/settings/settingspb"
+	"github.com/primandproper/platform-go/v16/settings"
+	settingsgrpc "github.com/primandproper/platform-go/v16/settings/grpc"
+	"github.com/primandproper/platform-go/v16/settings/settingspb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

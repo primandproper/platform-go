@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/internal/oauth2clientsdb"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/internal/oauth2clientsdb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
 )
 
 // The generated row types are one projection rendered by every read — the get,

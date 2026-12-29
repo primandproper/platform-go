@@ -8,7 +8,7 @@ package meteringdb
 import (
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // ApplyMeteringConsumeParams are the arguments to ApplyMeteringConsume.

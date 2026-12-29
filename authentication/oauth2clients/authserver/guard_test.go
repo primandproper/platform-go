@@ -3,12 +3,12 @@ package authserver_test
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/authserver"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/authserver"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -66,7 +66,7 @@ func onBothPaths(
 	guarded, err := authserver.NewGuardedResolver(resolving(h.user.ID, scope), registry, h.db)
 	must.NoError(t, err)
 
-	subject, err = guarded.ResolveSubject(t.Context(), authorizeRequest(t, clientID))
+	subject, err = guarded.ResolveSubject(t.Context(), authorizeRequest(t, clientID), nil)
 	resolved = pathOutcome{subject: subject, err: err}
 
 	return authenticated, resolved

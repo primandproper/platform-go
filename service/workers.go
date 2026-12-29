@@ -5,16 +5,16 @@ import (
 	"slices"
 	"sync"
 
-	oauth2serverstorecfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	passwordresetcfg "github.com/primandproper/platform-go/v15/authentication/passwordreset/config"
-	signincfg "github.com/primandproper/platform-go/v15/authentication/signin/config"
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	sagacfg "github.com/primandproper/platform-go/v15/saga/config"
-	"github.com/primandproper/platform-go/v15/searchsync"
-	sessionscfg "github.com/primandproper/platform-go/v15/sessions/config"
+	oauth2serverstorecfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	passwordresetcfg "github.com/primandproper/platform-go/v16/authentication/passwordreset/config"
+	signincfg "github.com/primandproper/platform-go/v16/authentication/signin/config"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	sagacfg "github.com/primandproper/platform-go/v16/saga/config"
+	"github.com/primandproper/platform-go/v16/searchsync"
+	sessionscfg "github.com/primandproper/platform-go/v16/sessions/config"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/jobs"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/jobs"
 
 	"github.com/samber/do/v2"
 )

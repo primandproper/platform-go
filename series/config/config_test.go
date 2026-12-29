@@ -4,14 +4,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/series"
+	"github.com/primandproper/platform-go/v16/series"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/distributedlock"
-	"github.com/primandproper/primitives-go/v2/distributedlock/memory"
-	"github.com/primandproper/primitives-go/v2/errors"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/distributedlock"
+	"github.com/primandproper/primitives-go/v3/distributedlock/memory"
+	"github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -45,13 +46,13 @@ func TestConfig_EnsureDefaults(t *testing.T) {
 	cfg := &Config{}
 	cfg.EnsureDefaults()
 	test.EqOp(t, series.DefaultTablePrefix, cfg.TablePrefix)
-	test.EqOp(t, series.DefaultHorizon, cfg.Worker.Horizon)
+	test.EqOp(t, series.DefaultHorizon, cfg.Worker.Horizon.Duration())
 	test.EqOp(t, series.DefaultLockKey, cfg.Worker.LockKey)
 
-	set := &Config{TablePrefix: "app", Worker: series.WorkerConfig{Horizon: time.Hour}}
+	set := &Config{TablePrefix: "app", Worker: series.WorkerConfig{Horizon: primitivesconfig.Duration(time.Hour)}}
 	set.EnsureDefaults()
 	test.EqOp(t, "app", set.TablePrefix)
-	test.EqOp(t, time.Hour, set.Worker.Horizon)
+	test.EqOp(t, time.Hour, set.Worker.Horizon.Duration())
 }
 
 func TestConfig_Validate(T *testing.T) {
@@ -78,7 +79,7 @@ func TestConfig_Validate(T *testing.T) {
 	T.Run("validates the worker's half", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Worker: series.WorkerConfig{Horizon: time.Hour, Refill: 2 * time.Hour}}
+		cfg := &Config{Worker: series.WorkerConfig{Horizon: primitivesconfig.Duration(time.Hour), Refill: primitivesconfig.Duration(2 * time.Hour)}}
 		cfg.EnsureDefaults()
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))

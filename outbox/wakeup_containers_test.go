@@ -5,13 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/database/postgres/pgnotify"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
-	messagequeuemock "github.com/primandproper/primitives-go/v2/messagequeue/mock"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/database/postgres/pgnotify"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
+	messagequeuemock "github.com/primandproper/primitives-go/v3/messagequeue/mock"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -55,8 +56,8 @@ func liveRelay(t *testing.T, client database.Client, table string, opts ...Relay
 	cfg := &RelayConfig{
 		TablePrefix:  table,
 		ClaimMode:    ClaimSkipLocked,
-		PollInterval: pollFloor,
-		ReapInterval: pollFloor,
+		PollInterval: config.Duration(pollFloor),
+		ReapInterval: config.Duration(pollFloor),
 	}
 
 	relay, err := NewRelay(t.Context(), cfg, client, provider, opts...)
@@ -101,7 +102,7 @@ func TestOutbox_NotifyWakeup_Containers(T *testing.T) {
 			table := env.newTable(t)
 
 			listener, listenErr := pgnotify.NewListener(t.Context(), &pgnotify.Config{
-				ConnectionString: pg.ConnectionString,
+				ConnectionString: config.Secret(pg.ConnectionString),
 				Channel:          channel,
 			})
 			must.NoError(t, listenErr)

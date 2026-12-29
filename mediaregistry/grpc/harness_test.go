@@ -12,22 +12,22 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	mediaregistrygrpc "github.com/primandproper/platform-go/v15/mediaregistry/grpc"
-	mediaregistryclient "github.com/primandproper/platform-go/v15/mediaregistry/grpc/client"
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
-	"github.com/primandproper/platform-go/v15/mediaregistry/migrations"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	mediaregistrygrpc "github.com/primandproper/platform-go/v16/mediaregistry/grpc"
+	mediaregistryclient "github.com/primandproper/platform-go/v16/mediaregistry/grpc/client"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
+	"github.com/primandproper/platform-go/v16/mediaregistry/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/uploads"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/uploads"
 
 	"github.com/shoenig/test/must"
 	"google.golang.org/grpc"
@@ -85,6 +85,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 var prefixCounter atomic.Uint64
 
@@ -278,13 +279,13 @@ func newHarness(tb testing.TB, opts ...mediaregistrygrpc.Option) *harness {
 	listener := bufconn.Listen(1 << 20)
 	server := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
-			grpcerrors.UnaryErrorEncodingInterceptor(),
+			grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail()),
 			func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 				return handler(fromMetadata(ctx), req)
 			},
 		),
 		grpc.ChainStreamInterceptor(
-			grpcerrors.StreamErrorEncodingInterceptor(),
+			grpcerrors.StreamErrorEncodingInterceptor(grpcerrors.WithPeerDetail()),
 			func(s any, ss grpc.ServerStream, _ *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 				return handler(s, &contextStream{ServerStream: ss, ctx: fromMetadata(ss.Context())})
 			},

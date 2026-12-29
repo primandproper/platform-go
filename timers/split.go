@@ -5,10 +5,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/timers/internal/timerssplitdb"
+	"github.com/primandproper/platform-go/v16/timers/internal/timerssplitdb"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // This file is the set on MySQL and SQLite: the statements of
@@ -205,7 +205,7 @@ func (t *Timers[K]) reapSplit(ctx context.Context) (int64, error) {
 	err := t.client.WithTransaction(ctx, func(tx database.Tx) error {
 		doomed, err := t.split.SelectReapableTimers(ctx, tx, timerssplitdb.SelectReapableTimersParams{
 			TimerSet:              t.cfg.Name,
-			RetentionMicroseconds: t.cfg.Retention.Microseconds(),
+			RetentionMicroseconds: t.cfg.Retention.Duration().Microseconds(),
 			ResultLimit:           int64(t.cfg.ReapBatchSize),
 		})
 		if err != nil {
@@ -227,7 +227,7 @@ func (t *Timers[K]) reapSplit(ctx context.Context) (int64, error) {
 
 		reaped, err = t.split.DeleteReapedTimers(ctx, tx, timerssplitdb.DeleteReapedTimersParams{
 			TimerSet:              t.cfg.Name,
-			RetentionMicroseconds: t.cfg.Retention.Microseconds(),
+			RetentionMicroseconds: t.cfg.Retention.Duration().Microseconds(),
 			TimerKeys:             keys,
 		})
 		if err != nil {

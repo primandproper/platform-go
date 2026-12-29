@@ -5,14 +5,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
+	"github.com/primandproper/platform-go/v16/audit"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -34,28 +35,28 @@ func TestSweeperConfig(T *testing.T) {
 		// Zero survives: no pause is a legitimate setting for a sweep against a
 		// database nothing else is using, and defaulting it would make that
 		// unexpressible.
-		test.EqOp(t, time.Duration(0), cfg.BatchPause)
+		test.EqOp(t, time.Duration(0), cfg.BatchPause.Duration())
 	})
 
 	T.Run("EnsureDefaults keeps what was set", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &SweeperConfig{BatchSize: 7, MaxBatches: 9, BacklogCeiling: 11, BatchPause: time.Second}
+		cfg := &SweeperConfig{BatchSize: 7, MaxBatches: 9, BacklogCeiling: 11, BatchPause: primitivesconfig.Duration(time.Second)}
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, 7, cfg.BatchSize)
 		test.EqOp(t, 9, cfg.MaxBatches)
 		test.EqOp(t, 11, cfg.BacklogCeiling)
-		test.EqOp(t, time.Second, cfg.BatchPause)
+		test.EqOp(t, time.Second, cfg.BatchPause.Duration())
 	})
 
 	T.Run("a negative pause is replaced rather than accepted", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &SweeperConfig{BatchPause: -time.Second}
+		cfg := &SweeperConfig{BatchPause: primitivesconfig.Duration(-time.Second)}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultBatchPause, cfg.BatchPause)
+		test.EqOp(t, DefaultBatchPause, cfg.BatchPause.Duration())
 	})
 
 	T.Run("validates the filled config", func(t *testing.T) {
@@ -147,7 +148,7 @@ func TestNewSweeper(T *testing.T) {
 
 		// A knob left unset has a documented default, so it is not a validation
 		// failure — validating first would turn the common case into one.
-		sweeper, err := NewSweeper(t.Context(), &SweeperConfig{BatchPause: time.Second}, newTestClient(t), policies)
+		sweeper, err := NewSweeper(t.Context(), &SweeperConfig{BatchPause: primitivesconfig.Duration(time.Second)}, newTestClient(t), policies)
 		must.NoError(t, err)
 		test.EqOp(t, DefaultBacklogCeiling, sweeper.cfg.BacklogCeiling)
 	})
@@ -262,7 +263,7 @@ func TestSweeper_Sweep(T *testing.T) {
 			Target:    Table{Name: widgetsTable, Column: "created_at"},
 			Age:       24 * time.Hour,
 			BatchSize: 3,
-		}}, func(s *Sweeper) { s.cfg.BatchPause = 250 * time.Millisecond })
+		}}, func(s *Sweeper) { s.cfg.BatchPause = primitivesconfig.Duration(250 * time.Millisecond) })
 
 		result, err := sweeper.Sweep(t.Context())
 		must.NoError(t, err)

@@ -5,7 +5,8 @@ import (
 	"testing"
 	"time"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -20,8 +21,8 @@ func newTestWatcher(t *testing.T, store Store, wakeup <-chan struct{}) *Watcher 
 	// ask for. Nothing here waits on it: every test that needs a re-read drives
 	// sweep directly or sends a wake.
 	cfg := &WatcherConfig{
-		Poll:            100 * time.Millisecond,
-		MinReadInterval: time.Millisecond,
+		Poll:            primitivesconfig.Duration(100 * time.Millisecond),
+		MinReadInterval: primitivesconfig.Duration(time.Millisecond),
 	}
 
 	w, err := NewWatcher(t.Context(), cfg, &fakeClient{}, store, WithWatcherWakeup(wakeup))

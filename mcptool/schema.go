@@ -17,8 +17,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/google/jsonschema-go/jsonschema"
 )
@@ -94,10 +94,10 @@ func reflectSchema(t reflect.Type, docs Docs, types map[reflect.Type]*jsonschema
 // here, and it is kept to fields whose meaning is their type's: a field
 // documented upstream later is extracted into fieldDocs and wins over this.
 var undocumented = Docs{
-	"github.com/primandproper/primitives-go/v2/filtering.QueryFilteredResult": {
+	"github.com/primandproper/primitives-go/v3/filtering.QueryFilteredResult": {
 		"data": "Data is the rows on this page, in the order the filter asked for.",
 	},
-	"github.com/primandproper/primitives-go/v2/filtering.Pagination": {
+	"github.com/primandproper/primitives-go/v3/filtering.Pagination": {
 		"totalCount":      "TotalCount is how many rows were in scope regardless of the filter. It means nothing unless countsKnown is set.",
 		"maxResponseSize": "MaxResponseSize is the page size this page was answered with, after the default and the ceiling were applied.",
 	},
@@ -218,7 +218,7 @@ func Undescribed(schema *jsonschema.Schema) []string {
 
 // Extract reads the field doc comments of each named struct out of its
 // package's source. A spec is an import path and a type name joined by a dot:
-// "github.com/primandproper/platform-go/v15/issuereports.Report".
+// "github.com/primandproper/platform-go/v16/issuereports.Report".
 //
 // A field's description is the first paragraph of its doc comment, or of its
 // line comment where it has no doc comment, with the line breaks folded. The
@@ -353,7 +353,7 @@ func Render(pkg, name string, docs Docs) ([]byte, error) {
 	if pkg == "mcptool" {
 		qualifier = ""
 	} else {
-		b.WriteString("import \"github.com/primandproper/platform-go/v15/mcptool\"\n\n")
+		b.WriteString("import \"github.com/primandproper/platform-go/v16/mcptool\"\n\n")
 	}
 
 	fmt.Fprintf(&b, "// %s is the field doc comments the tool schemas here describe their\n", name)
@@ -413,7 +413,7 @@ func jsonName(field *reflect.StructField) (string, bool) {
 //
 // The directive is the one that runs a command whose last path element is
 // mcpdocs, however it is named: ./mcpdocs inside this module, or
-// github.com/primandproper/platform-go/v15/mcptool/mcpdocs from another.
+// github.com/primandproper/platform-go/v16/mcptool/mcpdocs from another.
 func DirectiveSpecs(file string) ([]string, error) {
 	src, err := os.ReadFile(file)
 	if err != nil {

@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
 )
@@ -18,8 +20,8 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, DefaultQueueName, cfg.QueueName)
-		test.EqOp(t, DefaultRetention, cfg.Retention)
-		test.EqOp(t, DefaultRecoverAfter, cfg.RecoverAfter)
+		test.EqOp(t, DefaultRetention, cfg.Retention.Duration())
+		test.EqOp(t, DefaultRecoverAfter, cfg.RecoverAfter.Duration())
 		test.EqOp(t, DefaultReapBatchSize, cfg.ReapBatchSize)
 		test.EqOp(t, DefaultRecoverBatchSize, cfg.RecoverBatchSize)
 
@@ -33,16 +35,16 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 
 		cfg := &Config{
 			QueueName:        "exports",
-			Retention:        time.Hour,
-			RecoverAfter:     time.Minute * 5,
+			Retention:        primitivesconfig.Duration(time.Hour),
+			RecoverAfter:     primitivesconfig.Duration(time.Minute * 5),
 			ReapBatchSize:    7,
 			RecoverBatchSize: 9,
 		}
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, "exports", cfg.QueueName)
-		test.EqOp(t, time.Hour, cfg.Retention)
-		test.EqOp(t, 5*time.Minute, cfg.RecoverAfter)
+		test.EqOp(t, time.Hour, cfg.Retention.Duration())
+		test.EqOp(t, 5*time.Minute, cfg.RecoverAfter.Duration())
 		test.EqOp(t, 7, cfg.ReapBatchSize)
 		test.EqOp(t, 9, cfg.RecoverBatchSize)
 	})
@@ -53,8 +55,8 @@ func TestConfig_Validate(T *testing.T) {
 
 	for name, mutate := range map[string]func(*Config){
 		"no queue name":            func(c *Config) { c.QueueName = "" },
-		"retention under a minute": func(c *Config) { c.Retention = time.Second },
-		"recover under a second":   func(c *Config) { c.RecoverAfter = time.Millisecond },
+		"retention under a minute": func(c *Config) { c.Retention = primitivesconfig.Duration(time.Second) },
+		"recover under a second":   func(c *Config) { c.RecoverAfter = primitivesconfig.Duration(time.Millisecond) },
 		"no reap batch":            func(c *Config) { c.ReapBatchSize = -1 },
 		"no recover batch":         func(c *Config) { c.RecoverBatchSize = -1 },
 	} {
@@ -79,12 +81,12 @@ func TestWorkerConfig(T *testing.T) {
 		cfg := &WorkerConfig{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultWorkerPoll, cfg.Poll)
-		test.EqOp(t, DefaultWorkerLease, cfg.Lease)
+		test.EqOp(t, DefaultWorkerPoll, cfg.Poll.Duration())
+		test.EqOp(t, DefaultWorkerLease, cfg.Lease.Duration())
 		test.EqOp(t, DefaultWorkerBatch, cfg.Batch)
 		test.EqOp(t, DefaultWorkerConcurrency, cfg.Concurrency)
 		test.EqOp(t, DefaultWorkerMaxAttempts, cfg.MaxAttempts)
-		test.EqOp(t, DefaultProgressInterval, cfg.ProgressInterval)
+		test.EqOp(t, DefaultProgressInterval, cfg.ProgressInterval.Duration())
 
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -96,12 +98,12 @@ func TestWorkerConfig(T *testing.T) {
 	T.Run("the progress interval must fit inside the lease", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &WorkerConfig{Lease: 10 * time.Second, ProgressInterval: 9 * time.Second}
+		cfg := &WorkerConfig{Lease: primitivesconfig.Duration(10 * time.Second), ProgressInterval: primitivesconfig.Duration(9 * time.Second)}
 		cfg.EnsureDefaults()
 
 		must.Error(t, cfg.ValidateWithContext(t.Context()))
 
-		cfg.ProgressInterval = 5 * time.Second
+		cfg.ProgressInterval = primitivesconfig.Duration(5 * time.Second)
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
 
@@ -130,8 +132,8 @@ func TestWatcherConfig(T *testing.T) {
 		cfg := &WatcherConfig{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultWatcherPoll, cfg.Poll)
-		test.EqOp(t, DefaultWatcherMinReadInterval, cfg.MinReadInterval)
+		test.EqOp(t, DefaultWatcherPoll, cfg.Poll.Duration())
+		test.EqOp(t, DefaultWatcherMinReadInterval, cfg.MinReadInterval.Duration())
 		test.EqOp(t, DefaultWatcherMaxSubscriptions, cfg.MaxSubscriptions)
 
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
@@ -142,7 +144,7 @@ func TestWatcherConfig(T *testing.T) {
 
 		cfg := &WatcherConfig{}
 		cfg.EnsureDefaults()
-		cfg.Poll = time.Millisecond
+		cfg.Poll = primitivesconfig.Duration(time.Millisecond)
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})

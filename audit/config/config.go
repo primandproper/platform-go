@@ -46,13 +46,13 @@ package auditcfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/retention"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/retention"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -252,7 +252,7 @@ func NewRetentionPolicy(ctx context.Context, cfg *Config) (retention.Policy, err
 	return retention.Policy{
 		Name:      audit.DefaultRetentionPolicyName,
 		Target:    target,
-		Age:       cfg.Retention.Retention,
+		Age:       cfg.Retention.Retention.Duration(),
 		Basis:     cfg.Retention.Basis,
 		Scope:     tenancy.Global(),
 		BatchSize: cfg.Retention.BatchSize,

@@ -7,16 +7,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/outbox/internal/outboxdb"
+	"github.com/primandproper/platform-go/v16/outbox/internal/outboxdb"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
-	messagequeuemock "github.com/primandproper/primitives-go/v2/messagequeue/mock"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
+	messagequeuemock "github.com/primandproper/primitives-go/v3/messagequeue/mock"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -111,9 +112,11 @@ func buildTestRelay(
 		ClaimMode: ClaimLease,
 		Backoff: retrycfg.Config{
 			MaxAttempts:  3,
-			InitialDelay: time.Second,
-			MaxDelay:     time.Minute,
+			InitialDelay: config.Duration(time.Second),
+			MaxDelay:     config.Duration(time.Minute),
 			Multiplier:   2,
+			// SQLite keeps whole seconds, so a jittered first delay can round down to now.
+			Jitter: retrycfg.JitterNone,
 		},
 	}
 	for _, mutate := range mutators {
@@ -879,8 +882,8 @@ func TestRelay_lifecycle(T *testing.T) {
 		relay, rec := newTestRelay(t, client, c, func(cfg *RelayConfig) {
 			// Long enough that no tick fires: anything published here was
 			// published by a cycle Close started, and Close starts none.
-			cfg.PollInterval = time.Hour
-			cfg.ReapInterval = time.Hour
+			cfg.PollInterval = config.Duration(time.Hour)
+			cfg.ReapInterval = config.Duration(time.Hour)
 		})
 
 		enqueue(t, client, newTestWriter(t, c), Message{Topic: "orders", Payload: map[string]any{"id": "a"}})

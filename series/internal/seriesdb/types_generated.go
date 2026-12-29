@@ -8,7 +8,7 @@ package seriesdb
 import (
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // AdvanceSeriesParams are the arguments to AdvanceSeries.

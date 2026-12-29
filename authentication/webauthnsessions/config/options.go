@@ -1,13 +1,13 @@
 package webauthnsessionscfg
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions"
+	"github.com/primandproper/platform-go/v16/authentication/webauthnsessions"
 
-	webauthncfg "github.com/primandproper/primitives-go/v2/authentication/webauthn/config"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	webauthncfg "github.com/primandproper/primitives-go/v3/authentication/webauthn/config"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // Option configures how NewSessionStore and NewRelyingParty assemble their

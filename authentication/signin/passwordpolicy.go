@@ -3,9 +3,9 @@ package signin
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/identity"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // PasswordPolicy decides whether a password a caller has chosen may be written.

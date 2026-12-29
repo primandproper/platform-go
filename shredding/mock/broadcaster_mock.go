@@ -7,7 +7,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/primandproper/platform-go/v15/shredding"
+	"github.com/primandproper/platform-go/v16/shredding"
 )
 
 // Ensure, that BroadcasterMock does implement shredding.Broadcaster.

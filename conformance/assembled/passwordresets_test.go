@@ -4,10 +4,10 @@ import (
 	"context"
 	"sync"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // resetMailbox is this harness's passwordreset.Mailer: the seam a consumer

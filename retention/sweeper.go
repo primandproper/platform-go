@@ -5,17 +5,18 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
+	"github.com/primandproper/platform-go/v16/audit"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/clock"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"go.opentelemetry.io/otel/attribute"
@@ -68,7 +69,7 @@ type SweeperConfig struct {
 	// one worth raising first when a nightly sweep shows up in somebody else's
 	// latency graph. Zero is permitted and means no pause, which is right for a
 	// sweep running against a database nothing else is using.
-	BatchPause time.Duration `env:"BATCH_PAUSE" json:"batchPause,omitempty" yaml:"batchPause,omitempty"`
+	BatchPause primitivesconfig.Duration `env:"BATCH_PAUSE" json:"batchPause,omitempty" yaml:"batchPause,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*SweeperConfig)(nil)
@@ -85,7 +86,7 @@ func (cfg *SweeperConfig) EnsureDefaults() {
 		cfg.BacklogCeiling = DefaultBacklogCeiling
 	}
 	if cfg.BatchPause < 0 {
-		cfg.BatchPause = DefaultBatchPause
+		cfg.BatchPause = primitivesconfig.Duration(DefaultBatchPause)
 	}
 }
 
@@ -509,7 +510,7 @@ func (s *Sweeper) sweepPolicy(ctx context.Context, policy *Policy) (*PolicyResul
 		// Paused between batches, not after the last one: a policy that has
 		// drained has nothing to be gentle about, and the pause would be paid
 		// by every other policy waiting behind it.
-		if err = s.clock.Sleep(ctx, s.cfg.BatchPause); err != nil {
+		if err = s.clock.Sleep(ctx, s.cfg.BatchPause.Duration()); err != nil {
 			break
 		}
 	}

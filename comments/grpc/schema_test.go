@@ -3,7 +3,7 @@ package grpc_test
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/comments/commentspb"
+	"github.com/primandproper/platform-go/v16/comments/commentspb"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

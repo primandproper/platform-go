@@ -8,14 +8,14 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset/migrations"
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset/migrations"
+	"github.com/primandproper/platform-go/v16/identity"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // The whole flow, in one transaction: issue a token, mail the secret, then spend
@@ -157,6 +157,7 @@ func (c *exampleConfig) GetPingWaitPeriod() time.Duration  { return time.Second 
 func (c *exampleConfig) GetMaxIdleConns() int              { return 1 }
 func (c *exampleConfig) GetMaxOpenConns() int              { return 1 }
 func (c *exampleConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *exampleConfig) GetLogQueries() bool               { return false }
 
 // The same flow through [passwordreset.Service], which owns the order and the
 // transaction so a consumer does not.
@@ -200,7 +201,7 @@ func ExampleService() {
 		&exampleDirectory{users: map[string]*identity.User{
 			"someone@example.com": {ID: "user_01", EmailAddress: "someone@example.com"},
 		}},
-		// In a deployment this is argon2.NewArgon2Authenticator(); the example
+		// In a deployment this is argon2.NewAuthenticator; the example
 		// uses something instant so the output is not a second of hashing.
 		exampleAuthenticator{},
 		mailer,

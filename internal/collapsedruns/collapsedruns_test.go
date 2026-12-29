@@ -10,15 +10,15 @@ import (
 	"testing"
 	"time"
 
-	auditmigrations "github.com/primandproper/platform-go/v15/audit/migrations"
-	refreshtokensmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
+	auditmigrations "github.com/primandproper/platform-go/v16/audit/migrations"
+	refreshtokensmigrations "github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/mysqltest"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/mysqltest"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -253,6 +253,7 @@ func (c *clientConfig) GetPingWaitPeriod() time.Duration  { return time.Second }
 func (c *clientConfig) GetMaxIdleConns() int              { return 1 }
 func (c *clientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *clientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *clientConfig) GetLogQueries() bool               { return false }
 
 // SQLite is in-process, so it runs with every `go test` — and it is the
 // dialect whose run did the most, rebuilding the refresh token table rather

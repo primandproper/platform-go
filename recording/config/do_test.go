@@ -4,12 +4,12 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	auditmock "github.com/primandproper/platform-go/v15/audit/mock"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/recording"
+	"github.com/primandproper/platform-go/v16/audit"
+	auditmock "github.com/primandproper/platform-go/v16/audit/mock"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/recording"
 
-	"github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"

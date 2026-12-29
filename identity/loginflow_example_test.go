@@ -8,25 +8,25 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/identity/migrations"
-	"github.com/primandproper/platform-go/v15/sessions"
-	sessionscache "github.com/primandproper/platform-go/v15/sessions/cache"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/identity/migrations"
+	"github.com/primandproper/platform-go/v16/sessions"
+	sessionscache "github.com/primandproper/platform-go/v16/sessions/cache"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authentication/totp"
-	"github.com/primandproper/primitives-go/v2/cache/memory"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/authentication/totp"
+	"github.com/primandproper/primitives-go/v3/cache/memory"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	otp "github.com/pquerna/otp/totp"
 )
 
 // Example_loginFlow is the sign-in this module declines to ship, written the way
-// [github.com/primandproper/primitives-go/v2/authentication]'s package
+// [github.com/primandproper/primitives-go/v3/authentication]'s package
 // documentation says to write it.
 //
 // Everything it calls is a package beside this one. What is written here — the
@@ -237,7 +237,7 @@ func (f *loginFlow) SignIn(ctx context.Context, scope tenancy.Scope, req *signIn
 			return &signInOutcome{SecondFactorRequired: true}, nil
 		}
 
-		if err = f.secondFactor.Verify(ctx, user.TwoFactorSecret, req.Code); err != nil {
+		if _, err = f.secondFactor.Verify(ctx, user.TwoFactorSecret, req.Code); err != nil {
 			return nil, errBadCredentials
 		}
 	}
@@ -326,7 +326,10 @@ func exampleFlow() (*exampleDeployment, tenancy.Scope) {
 		panic(err)
 	}
 
-	authenticator := argon2.NewArgon2Authenticator()
+	authenticator, err := argon2.NewAuthenticator(&argon2.Config{})
+	if err != nil {
+		panic(err)
+	}
 
 	// Minted once, at startup, and compared against for every handle that
 	// resolves to nobody.

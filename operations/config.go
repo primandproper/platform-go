@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
 
@@ -97,11 +99,11 @@ type Config struct {
 
 	// Retention is how long a terminal operation is kept before Reap may delete
 	// it. See DefaultRetention for why it is measured in weeks.
-	Retention time.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
+	Retention primitivesconfig.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
 
 	// RecoverAfter is how long an operation may sit pending before Recover
 	// re-enqueues it.
-	RecoverAfter time.Duration `env:"RECOVER_AFTER" json:"recoverAfter,omitempty" yaml:"recoverAfter,omitempty"`
+	RecoverAfter primitivesconfig.Duration `env:"RECOVER_AFTER" json:"recoverAfter,omitempty" yaml:"recoverAfter,omitempty"`
 
 	// ReapBatchSize caps how many terminal operations one Reap deletes.
 	ReapBatchSize int `env:"REAP_BATCH_SIZE" json:"reapBatchSize,omitempty" yaml:"reapBatchSize,omitempty"`
@@ -118,10 +120,10 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.QueueName = DefaultQueueName
 	}
 	if cfg.Retention <= 0 {
-		cfg.Retention = DefaultRetention
+		cfg.Retention = primitivesconfig.Duration(DefaultRetention)
 	}
 	if cfg.RecoverAfter <= 0 {
-		cfg.RecoverAfter = DefaultRecoverAfter
+		cfg.RecoverAfter = primitivesconfig.Duration(DefaultRecoverAfter)
 	}
 	if cfg.ReapBatchSize <= 0 {
 		cfg.ReapBatchSize = DefaultReapBatchSize
@@ -194,7 +196,7 @@ type WorkerConfig struct {
 	// Poll is how long a worker sleeps when it claimed nothing. It is a
 	// backstop: with a wakeup wired, a fresh operation is claimed in
 	// milliseconds and this only bounds how long a lost wake can delay one.
-	Poll time.Duration `env:"POLL" json:"poll,omitempty" yaml:"poll,omitempty"`
+	Poll primitivesconfig.Duration `env:"POLL" json:"poll,omitempty" yaml:"poll,omitempty"`
 
 	// Lease is how long a claimed operation is held before the fleet may take it
 	// back.
@@ -209,13 +211,13 @@ type WorkerConfig struct {
 	// A Runner that reports no progress at all is bounded by this and nothing
 	// else, and will be reclaimed and run again if it takes longer. That is the
 	// case to size this for, or to fix by reporting progress.
-	Lease time.Duration `env:"LEASE" json:"lease,omitempty" yaml:"lease,omitempty"`
+	Lease primitivesconfig.Duration `env:"LEASE" json:"lease,omitempty" yaml:"lease,omitempty"`
 
 	// RetryDelay is how long a failed operation is held back before it becomes
 	// claimable again. It is a flat delay rather than a backoff curve because
 	// MaxAttempts is what bounds a failing operation, and five attempts do not
 	// need a curve.
-	RetryDelay time.Duration `env:"RETRY_DELAY" json:"retryDelay,omitempty" yaml:"retryDelay,omitempty"`
+	RetryDelay primitivesconfig.Duration `env:"RETRY_DELAY" json:"retryDelay,omitempty" yaml:"retryDelay,omitempty"`
 
 	// ProgressInterval is how often buffered progress is written to the row.
 	//
@@ -223,7 +225,7 @@ type WorkerConfig struct {
 	// three: how fresh a watching client's view is, how quickly a cancellation
 	// is noticed, and how often the lease is extended. Shortening it makes all
 	// three more responsive at one statement per operation per interval.
-	ProgressInterval time.Duration `env:"PROGRESS_INTERVAL" json:"progressInterval,omitempty" yaml:"progressInterval,omitempty"`
+	ProgressInterval primitivesconfig.Duration `env:"PROGRESS_INTERVAL" json:"progressInterval,omitempty" yaml:"progressInterval,omitempty"`
 
 	// Batch is how many operations one pass claims.
 	Batch int `env:"BATCH" json:"batch,omitempty" yaml:"batch,omitempty"`
@@ -245,16 +247,16 @@ var _ validation.ValidatableWithContext = (*WorkerConfig)(nil)
 // EnsureDefaults fills unset knobs with the package defaults.
 func (cfg *WorkerConfig) EnsureDefaults() {
 	if cfg.Poll <= 0 {
-		cfg.Poll = DefaultWorkerPoll
+		cfg.Poll = primitivesconfig.Duration(DefaultWorkerPoll)
 	}
 	if cfg.Lease <= 0 {
-		cfg.Lease = DefaultWorkerLease
+		cfg.Lease = primitivesconfig.Duration(DefaultWorkerLease)
 	}
 	if cfg.RetryDelay <= 0 {
-		cfg.RetryDelay = DefaultWorkerRetryDelay
+		cfg.RetryDelay = primitivesconfig.Duration(DefaultWorkerRetryDelay)
 	}
 	if cfg.ProgressInterval <= 0 {
-		cfg.ProgressInterval = DefaultProgressInterval
+		cfg.ProgressInterval = primitivesconfig.Duration(DefaultProgressInterval)
 	}
 	if cfg.Batch <= 0 {
 		cfg.Batch = DefaultWorkerBatch
@@ -317,11 +319,11 @@ type WatcherConfig struct {
 	// and connection-scoped, so a listener that reconnects has missed
 	// everything sent while it was away — this is what makes that a latency
 	// problem rather than a correctness one.
-	Poll time.Duration `env:"POLL" json:"poll,omitempty" yaml:"poll,omitempty"`
+	Poll primitivesconfig.Duration `env:"POLL" json:"poll,omitempty" yaml:"poll,omitempty"`
 
 	// MinReadInterval floors how often the loop may query, however many wakes
 	// arrive.
-	MinReadInterval time.Duration `env:"MIN_READ_INTERVAL" json:"minReadInterval,omitempty" yaml:"minReadInterval,omitempty"`
+	MinReadInterval primitivesconfig.Duration `env:"MIN_READ_INTERVAL" json:"minReadInterval,omitempty" yaml:"minReadInterval,omitempty"`
 
 	// MaxSubscriptions bounds how many operations one Watcher follows at once.
 	// Watch returns ErrTooManyWatchers past it.
@@ -333,10 +335,10 @@ var _ validation.ValidatableWithContext = (*WatcherConfig)(nil)
 // EnsureDefaults fills unset knobs with the package defaults.
 func (cfg *WatcherConfig) EnsureDefaults() {
 	if cfg.Poll <= 0 {
-		cfg.Poll = DefaultWatcherPoll
+		cfg.Poll = primitivesconfig.Duration(DefaultWatcherPoll)
 	}
 	if cfg.MinReadInterval <= 0 {
-		cfg.MinReadInterval = DefaultWatcherMinReadInterval
+		cfg.MinReadInterval = primitivesconfig.Duration(DefaultWatcherMinReadInterval)
 	}
 	if cfg.MaxSubscriptions <= 0 {
 		cfg.MaxSubscriptions = DefaultWatcherMaxSubscriptions

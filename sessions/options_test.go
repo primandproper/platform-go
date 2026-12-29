@@ -4,11 +4,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -55,8 +57,8 @@ func TestStoreOptions(T *testing.T) {
 		test.EqOp(t, 2*time.Hour, o.grace)
 		test.Eq(t, c, o.clock)
 		test.Eq(t, logger, o.logger)
-		test.Eq(t, tracerProvider, o.tracerProvider)
-		test.Eq(t, metricsProvider, o.metricsProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, o.tracerProvider)
+		test.Eq[metrics.Provider](t, metricsProvider, o.metricsProvider)
 	})
 
 	// Zero is a meaningful touch interval — refresh on every read — so it has

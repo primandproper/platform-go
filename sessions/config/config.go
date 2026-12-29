@@ -17,19 +17,20 @@ import (
 	"strings"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
-	"github.com/primandproper/platform-go/v15/sessions"
-	sessionscache "github.com/primandproper/platform-go/v15/sessions/cache"
-	sessionsdatabase "github.com/primandproper/platform-go/v15/sessions/database"
-	sessionshttp "github.com/primandproper/platform-go/v15/sessions/http"
+	"github.com/primandproper/platform-go/v16/internal/scheduledjob"
+	"github.com/primandproper/platform-go/v16/sessions"
+	sessionscache "github.com/primandproper/platform-go/v16/sessions/cache"
+	sessionsdatabase "github.com/primandproper/platform-go/v16/sessions/database"
+	sessionshttp "github.com/primandproper/platform-go/v16/sessions/http"
 
-	cachecfg "github.com/primandproper/primitives-go/v2/cache/config"
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/cookies"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -67,7 +68,7 @@ type Config struct {
 	//
 	// In the environment that is an absent SWEEP_INTERVAL against
 	// SWEEP_INTERVAL=0.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// SweepJob is the scheduled sweep NewJobs renders under the database
 	// provider: the backend's Sweep, run once across a fleet under the
@@ -91,7 +92,7 @@ type Config struct {
 	// store, which already reads a non-positive idle timeout as disabled.
 	//
 	// In the environment that is an absent IDLE_TIMEOUT against IDLE_TIMEOUT=0.
-	IdleTimeout *time.Duration `env:"IDLE_TIMEOUT" json:"idleTimeout,omitempty" yaml:"idleTimeout,omitempty"`
+	IdleTimeout *config.Duration `env:"IDLE_TIMEOUT" json:"idleTimeout,omitempty" yaml:"idleTimeout,omitempty"`
 
 	// TouchInterval is how much of the idle window must elapse before a read
 	// refreshes the idle deadline. Unset leaves the store to pick one; zero
@@ -110,10 +111,10 @@ type Config struct {
 	//
 	// In the environment that is an absent TOUCH_INTERVAL against
 	// TOUCH_INTERVAL=0.
-	TouchInterval *time.Duration `env:"TOUCH_INTERVAL" json:"touchInterval,omitempty" yaml:"touchInterval,omitempty"`
+	TouchInterval *config.Duration `env:"TOUCH_INTERVAL" json:"touchInterval,omitempty" yaml:"touchInterval,omitempty"`
 
 	// Provider selects where sessions live: cache or database.
-	Provider string `env:"PROVIDER" envDefault:"cache" json:"provider,omitempty" yaml:"provider,omitempty"`
+	Provider string `env:"PROVIDER" json:"provider,omitempty" yaml:"provider,omitempty"`
 
 	// Database configures the store when Provider is database. The dialect
 	// comes from the database.Client rather than from here.
@@ -141,7 +142,7 @@ type Config struct {
 	// deployment that wants it gone anyway says so to the store, through
 	// WithStoreOptions, where nothing can mistake it for an unset environment
 	// variable.
-	AbsoluteTimeout time.Duration `env:"ABSOLUTE_TIMEOUT" json:"absoluteTimeout,omitempty" yaml:"absoluteTimeout,omitempty"`
+	AbsoluteTimeout config.Duration `env:"ABSOLUTE_TIMEOUT" json:"absoluteTimeout,omitempty" yaml:"absoluteTimeout,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*Config)(nil)
@@ -165,10 +166,10 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.Provider = ProviderCache
 	}
 	if cfg.AbsoluteTimeout == 0 {
-		cfg.AbsoluteTimeout = sessions.DefaultAbsoluteTimeout
+		cfg.AbsoluteTimeout = config.Duration(sessions.DefaultAbsoluteTimeout)
 	}
 	if cfg.IdleTimeout == nil {
-		cfg.IdleTimeout = pointer.To(sessions.DefaultIdleTimeout)
+		cfg.IdleTimeout = pointer.To(config.Duration(sessions.DefaultIdleTimeout))
 	}
 	if cfg.CookieName == "" {
 		cfg.CookieName = sessionshttp.DefaultCookieName
@@ -216,11 +217,11 @@ func (cfg *Config) provider() string {
 // whatever the caller passed.
 func (cfg *Config) storeOptions(o *options) []sessions.Option {
 	opts := []sessions.Option{
-		sessions.WithAbsoluteTimeout(cfg.AbsoluteTimeout),
+		sessions.WithAbsoluteTimeout(cfg.AbsoluteTimeout.Duration()),
 		// Dereferenced after EnsureDefaults, so a nil here is a caller that
 		// reached this method some other way; zero is the disabled idle
 		// timeout, which is exactly what the store reads it as.
-		sessions.WithIdleTimeout(pointer.Dereference(cfg.IdleTimeout)),
+		sessions.WithIdleTimeout(time.Duration(pointer.Dereference(cfg.IdleTimeout))),
 		sessions.WithLogger(o.logger),
 		sessions.WithTracerProvider(o.tracerProvider),
 		sessions.WithMetricsProvider(o.metricsProvider),
@@ -232,7 +233,7 @@ func (cfg *Config) storeOptions(o *options) []sessions.Option {
 	// default, which it clamps to the idle window; passing a zero through is a
 	// deployment overriding that.
 	if cfg.TouchInterval != nil {
-		opts = append(opts, sessions.WithTouchInterval(*cfg.TouchInterval))
+		opts = append(opts, sessions.WithTouchInterval(time.Duration(*cfg.TouchInterval)))
 	}
 
 	return append(opts, o.store...)
@@ -321,7 +322,7 @@ func newBackend[T any](
 			sessionsdatabase.WithMetricsProvider(o.metricsProvider),
 			// Bound to the caller's context: the sweep stops when whatever
 			// scope owns this store does.
-			sessionsdatabase.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+			sessionsdatabase.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 		}, o.databaseBackend...)...)
 	default:
 		return nil, errors.Wrapf(errors.ErrUnknownProvider, "session provider %q", cfg.Provider)

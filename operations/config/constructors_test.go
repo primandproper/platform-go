@@ -5,19 +5,21 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations"
-	"github.com/primandproper/platform-go/v15/workqueue"
-	workqueuecfg "github.com/primandproper/platform-go/v15/workqueue/config"
+	"github.com/primandproper/platform-go/v16/operations"
+	"github.com/primandproper/platform-go/v16/workqueue"
+	workqueuecfg "github.com/primandproper/platform-go/v16/workqueue/config"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -404,7 +406,7 @@ func TestWithTracerProvider(T *testing.T) {
 
 		o := newOptions([]Option{WithTracerProvider(tp)})
 
-		test.Eq(t, tp, o.tracerProvider)
+		test.Eq[tracing.Provider](t, tp, o.tracerProvider)
 	})
 }
 
@@ -766,7 +768,7 @@ func TestRegister_failingObservabilityIsAnError(T *testing.T) {
 // operations.Config requires.
 func invalidConfig() *Config {
 	cfg := &Config{}
-	cfg.Operations.Retention = time.Second
+	cfg.Operations.Retention = primitivesconfig.Duration(time.Second)
 
 	return cfg
 }

@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/audit/migrations"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/audit/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -31,6 +31,7 @@ func (c *sqliteClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mi
 func (c *sqliteClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *sqliteClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *sqliteClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *sqliteClientConfig) GetLogQueries() bool               { return false }
 
 // recordThrough records one entry carrying a credential field through a
 // Recorder built from cfg, and returns the entry as the Recorder rewrote it —

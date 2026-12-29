@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	cachecfg "github.com/primandproper/primitives-go/v2/cache/config"
+	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
 
 	"github.com/caarlos0/env/v11"
 	"github.com/shoenig/test"
@@ -44,15 +44,16 @@ func TestConfigParsesTheSameVariablesAcrossTheEmbedBoundary(T *testing.T) {
 
 		test.EqOp(t, ProviderCache, cfg.Provider)
 		must.NotNil(t, cfg.SweepInterval)
-		test.EqOp(t, 10*time.Minute, *cfg.SweepInterval)
+		test.EqOp(t, 10*time.Minute, cfg.SweepInterval.Duration())
 		test.EqOp(t, "wa_", cfg.Database.TablePrefix)
 		test.EqOp(t, "example.com", cfg.RelyingParty.RPID)
 		test.SliceLen(t, 1, cfg.RelyingParty.RPOrigins)
 		test.EqOp(t, cachecfg.ProviderMemory, cfg.Cache.Provider)
 	})
 
-	// The provider's default is declared on this struct and is the one variable
-	// whose absence means something, so it is asserted rather than assumed.
+	// The provider is the one variable whose absence means something, so its
+	// default is asserted rather than assumed. EnsureDefaults supplies it and not
+	// the parse: a block an unset environment filled in reads as configured.
 	T.Run("an unset provider still defaults to the table", func(t *testing.T) {
 		t.Parallel()
 
@@ -62,6 +63,9 @@ func TestConfigParsesTheSameVariablesAcrossTheEmbedBoundary(T *testing.T) {
 			Environment: map[string]string{},
 		}))
 
+		test.EqOp(t, "", cfg.Provider)
+
+		cfg.EnsureDefaults()
 		test.EqOp(t, ProviderDatabase, cfg.Provider)
 	})
 

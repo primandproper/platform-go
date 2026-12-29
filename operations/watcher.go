@@ -5,11 +5,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // watcherName scopes the watcher's spans and logger.
@@ -372,7 +372,7 @@ func (w *Watcher) count() int {
 // snapshot. Start it once, from wherever the rest of the process's background
 // work starts.
 func (w *Watcher) Run(ctx context.Context) error {
-	ticker := time.NewTicker(w.cfg.Poll)
+	ticker := time.NewTicker(w.cfg.Poll.Duration())
 	defer ticker.Stop()
 
 	// The floor between reads, held here rather than as a timestamp compared
@@ -391,13 +391,13 @@ func (w *Watcher) Run(ctx context.Context) error {
 			// A busy fleet emits a notification per progress flush per
 			// operation. Without this floor a watcher would issue one read for
 			// every one of them, which is the spin the wake was meant to save.
-			if since := time.Since(lastRead); since < w.cfg.MinReadInterval {
+			if since := time.Since(lastRead); since < w.cfg.MinReadInterval.Duration() {
 				select {
 				case <-ctx.Done():
 					return platformerrors.Wrap(ctx.Err(), "running the operations watcher")
 				case <-w.done:
 					return nil
-				case <-time.After(w.cfg.MinReadInterval - since):
+				case <-time.After(w.cfg.MinReadInterval.Duration() - since):
 				}
 			}
 		}

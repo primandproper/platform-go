@@ -9,21 +9,22 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations/migrations"
-	"github.com/primandproper/platform-go/v15/workqueue"
-	workqueuemigrations "github.com/primandproper/platform-go/v15/workqueue/migrations"
+	"github.com/primandproper/platform-go/v16/operations/migrations"
+	"github.com/primandproper/platform-go/v16/workqueue"
+	workqueuemigrations "github.com/primandproper/platform-go/v16/workqueue/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/mysql"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/mysqltest"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/mysql"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/mysqltest"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -53,6 +54,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 8 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 16 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // withClient hands fn a client over a live database of the dialect: a
 // container for Postgres and MySQL — mysqltest's default, which is stock MySQL
@@ -179,18 +181,18 @@ func newHarnessIn(t *testing.T, client database.Client, prefix string, register 
 
 	t.Cleanup(func() { _ = queue.Close(context.WithoutCancel(t.Context())) })
 
-	cfg := &Config{QueueName: name, TablePrefix: prefix, RecoverAfter: time.Second}
+	cfg := &Config{QueueName: name, TablePrefix: prefix, RecoverAfter: primitivesconfig.Duration(time.Second)}
 
 	svc, err := NewService(t.Context(), cfg, client, store, queue, registry)
 	must.NoError(t, err)
 
 	workerCfg := &WorkerConfig{
-		Lease:            10 * time.Second,
-		ProgressInterval: 100 * time.Millisecond,
+		Lease:            primitivesconfig.Duration(10 * time.Second),
+		ProgressInterval: primitivesconfig.Duration(100 * time.Millisecond),
 		Batch:            4,
 		Concurrency:      2,
 		MaxAttempts:      2,
-		RetryDelay:       10 * time.Millisecond,
+		RetryDelay:       primitivesconfig.Duration(10 * time.Millisecond),
 	}
 
 	worker, err := NewWorker(t.Context(), workerCfg, store, queue, registry)
@@ -1309,8 +1311,8 @@ func runOperationsSuite(t *testing.T, client database.Client) {
 		})
 
 		watcher, err := NewWatcher(t.Context(), &WatcherConfig{
-			Poll:            100 * time.Millisecond,
-			MinReadInterval: time.Millisecond,
+			Poll:            primitivesconfig.Duration(100 * time.Millisecond),
+			MinReadInterval: primitivesconfig.Duration(time.Millisecond),
 		}, client, h.store)
 		must.NoError(t, err)
 

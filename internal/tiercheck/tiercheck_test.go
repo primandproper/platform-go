@@ -138,6 +138,7 @@ var roster = map[string]entry{
 	"internal/mcptoolfixture":   {tier: domain, why: "the documented structs mcptool's suite extracts, at an import path a _test.go file does not have"},
 	"internal/protoconvention":  {tier: root, why: "a convention test over every .proto the module ships"},
 	"internal/routeguard":       {tier: domain, why: "the permission check the domain HTTP surfaces put in front of their guarded routes"},
+	"internal/subdefaults":      {tier: domain, why: "defaults the nested blocks of a composed config, whose EnsureDefaults are this module's"},
 	"internal/scheduledjob":     {tier: domain, why: "the defaulting and rendering every self-scheduling store's job config shares"},
 	"internal/schemaconvention": {tier: root, why: "a convention test over every package that ships DDL"},
 	"internal/scopeddl":         {tier: root, why: "a convention test over every scoped table in the module"},

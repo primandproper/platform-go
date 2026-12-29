@@ -6,13 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations"
-	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationsmock "github.com/primandproper/platform-go/v16/operations/mock"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -131,8 +131,8 @@ func TestOperationsRunner_Close(T *testing.T) {
 		loop := newBlockingLoop(0)
 		runner := newLoopRunner("worker", loop.run)
 
-		// Service.Run shuts down what it has not started yet — a profiler that
-		// will not start is the path — and a runner that waits there spends the
+		// Service.Run shuts down what it has not started yet — observability
+		// that will not build is the path — and a runner that waits there spends the
 		// whole shutdown budget on a goroutine that does not exist, then
 		// reports a drain that never happened.
 		ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)

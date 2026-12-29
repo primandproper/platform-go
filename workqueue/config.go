@@ -5,9 +5,10 @@ import (
 	"math"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue/internal/queries"
+	"github.com/primandproper/platform-go/v16/workqueue/internal/queries"
 
-	"github.com/primandproper/primitives-go/v2/database/ddl"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -91,7 +92,7 @@ type Config struct {
 	NotifyChannel string `env:"NOTIFY_CHANNEL" json:"notifyChannel,omitempty" yaml:"notifyChannel,omitempty"`
 
 	// Retention is how long a completed item is kept before Reap may delete it.
-	Retention time.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
+	Retention primitivesconfig.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
 
 	// MaxAttempts is how many times an item may be claimed before the queue
 	// stops handing it out. Zero — the default — means unlimited, which is the
@@ -133,7 +134,7 @@ type Config struct {
 	// MinWakeInterval floors the rate at which Wait returns on a wakeup, so a
 	// queue taking thousands of enqueues a second cannot drive thousands of
 	// claim round trips a second. It is inert without WithWakeup.
-	MinWakeInterval time.Duration `env:"MIN_WAKE_INTERVAL" json:"minWakeInterval,omitempty" yaml:"minWakeInterval,omitempty"`
+	MinWakeInterval primitivesconfig.Duration `env:"MIN_WAKE_INTERVAL" json:"minWakeInterval,omitempty" yaml:"minWakeInterval,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*Config)(nil)
@@ -146,7 +147,7 @@ func (cfg *Config) EnsureDefaults() {
 	cfg.table = tableFor(cfg.TablePrefix)
 
 	if cfg.Retention <= 0 {
-		cfg.Retention = DefaultRetention
+		cfg.Retention = primitivesconfig.Duration(DefaultRetention)
 	}
 	if cfg.MaxClaimBatch <= 0 {
 		cfg.MaxClaimBatch = DefaultMaxClaimBatch
@@ -158,7 +159,7 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.WriteAttempts = DefaultWriteAttempts
 	}
 	if cfg.MinWakeInterval <= 0 {
-		cfg.MinWakeInterval = DefaultMinWakeInterval
+		cfg.MinWakeInterval = primitivesconfig.Duration(DefaultMinWakeInterval)
 	}
 }
 

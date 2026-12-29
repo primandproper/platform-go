@@ -5,15 +5,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -146,11 +147,11 @@ func TestConfig_EnsureDefaultsFillsTheInvitationLifetime(t *testing.T) {
 
 	cfg := &Config{}
 	cfg.EnsureDefaults()
-	test.EqOp(t, identitygrpc.DefaultInvitationTTL, cfg.InvitationTTL)
+	test.EqOp(t, identitygrpc.DefaultInvitationTTL, cfg.InvitationTTL.Duration())
 
-	set := &Config{InvitationTTL: time.Hour}
+	set := &Config{InvitationTTL: primitivesconfig.Duration(time.Hour)}
 	set.EnsureDefaults()
-	test.EqOp(t, time.Hour, set.InvitationTTL)
+	test.EqOp(t, time.Hour, set.InvitationTTL.Duration())
 }
 
 // TestConfig_ValidateRefusesANegativeInvitationLifetime covers the one field
@@ -160,7 +161,7 @@ func TestConfig_EnsureDefaultsFillsTheInvitationLifetime(t *testing.T) {
 func TestConfig_ValidateRefusesANegativeInvitationLifetime(t *testing.T) {
 	t.Parallel()
 
-	must.Error(t, (&Config{InvitationTTL: -time.Hour}).ValidateWithContext(t.Context()))
+	must.Error(t, (&Config{InvitationTTL: primitivesconfig.Duration(-time.Hour)}).ValidateWithContext(t.Context()))
 }
 
 func TestNewService(T *testing.T) {
@@ -296,7 +297,7 @@ func TestNewServer(T *testing.T) {
 		// The configured lifetime is an option this constructor sets, so a
 		// caller's own WithInvitationTTL has to win — that ordering is what
 		// makes WithServerOptions an override rather than a suggestion.
-		srv, err := build(t, &Config{InvitationTTL: time.Hour},
+		srv, err := build(t, &Config{InvitationTTL: primitivesconfig.Duration(time.Hour)},
 			WithServerOptions(identitygrpc.WithInvitationTTL(2*time.Hour)))
 		must.NoError(t, err)
 		test.NotNil(t, srv)
@@ -308,11 +309,11 @@ func TestConfig_EnsureDefaultsFillsTheMaximumInvitationLifetime(t *testing.T) {
 
 	cfg := &Config{}
 	cfg.EnsureDefaults()
-	test.EqOp(t, identitygrpc.DefaultMaxInvitationTTL, cfg.MaxInvitationTTL)
+	test.EqOp(t, identitygrpc.DefaultMaxInvitationTTL, cfg.MaxInvitationTTL.Duration())
 
-	set := &Config{MaxInvitationTTL: time.Hour}
+	set := &Config{MaxInvitationTTL: primitivesconfig.Duration(time.Hour)}
 	set.EnsureDefaults()
-	test.EqOp(t, time.Hour, set.MaxInvitationTTL)
+	test.EqOp(t, time.Hour, set.MaxInvitationTTL.Duration())
 }
 
 // TestConfig_ValidateRefusesADefaultBeyondTheMaximum: a default lifetime longer
@@ -322,9 +323,9 @@ func TestConfig_EnsureDefaultsFillsTheMaximumInvitationLifetime(t *testing.T) {
 func TestConfig_ValidateRefusesADefaultBeyondTheMaximum(t *testing.T) {
 	t.Parallel()
 
-	err := (&Config{InvitationTTL: 2 * time.Hour, MaxInvitationTTL: time.Hour}).ValidateWithContext(t.Context())
+	err := (&Config{InvitationTTL: primitivesconfig.Duration(2 * time.Hour), MaxInvitationTTL: primitivesconfig.Duration(time.Hour)}).ValidateWithContext(t.Context())
 	test.ErrorIs(t, err, identitygrpc.ErrInvitationTTLExceedsMaximum)
 
-	must.Error(t, (&Config{MaxInvitationTTL: -time.Hour}).ValidateWithContext(t.Context()))
-	must.NoError(t, (&Config{InvitationTTL: time.Hour, MaxInvitationTTL: time.Hour}).ValidateWithContext(t.Context()))
+	must.Error(t, (&Config{MaxInvitationTTL: primitivesconfig.Duration(-time.Hour)}).ValidateWithContext(t.Context()))
+	must.NoError(t, (&Config{InvitationTTL: primitivesconfig.Duration(time.Hour), MaxInvitationTTL: primitivesconfig.Duration(time.Hour)}).ValidateWithContext(t.Context()))
 }

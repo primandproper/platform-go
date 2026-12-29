@@ -4,14 +4,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/rbac"
+	"github.com/primandproper/platform-go/v16/rbac"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/authorization/cached"
-	"github.com/primandproper/primitives-go/v2/cache"
-	"github.com/primandproper/primitives-go/v2/cache/memory"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/authorization/cached"
+	"github.com/primandproper/primitives-go/v3/cache"
+	"github.com/primandproper/primitives-go/v3/cache/memory"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -185,7 +186,7 @@ func TestNewPolicyResolver_Cached(T *testing.T) {
 
 		resolver, err := NewPolicyResolver(
 			t.Context(),
-			&Config{CacheTTL: 90 * time.Second},
+			&Config{CacheTTL: config.Duration(90 * time.Second)},
 			nil,
 			newCache(t),
 		)
@@ -286,6 +287,6 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 	T.Run("the embedded config's own rules still apply", func(t *testing.T) {
 		t.Parallel()
 
-		test.Error(t, (&Config{CacheTTL: -time.Second}).ValidateWithContext(t.Context()))
+		test.Error(t, (&Config{CacheTTL: config.Duration(-time.Second)}).ValidateWithContext(t.Context()))
 	})
 }

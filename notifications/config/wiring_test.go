@@ -11,17 +11,17 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/notifications"
-	notificationscfg "github.com/primandproper/platform-go/v15/notifications/config"
-	"github.com/primandproper/platform-go/v15/notifications/migrations"
+	"github.com/primandproper/platform-go/v16/notifications"
+	notificationscfg "github.com/primandproper/platform-go/v16/notifications/config"
+	"github.com/primandproper/platform-go/v16/notifications/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile/apns"
-	mobilecfg "github.com/primandproper/primitives-go/v2/notifications/mobile/config"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile/apns"
+	mobilecfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -76,7 +76,7 @@ func apnsConfig(t *testing.T) *apns.Config {
 	path := filepath.Join(t.TempDir(), "AuthKey.p8")
 	must.NoError(t, os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyBytes}), 0o600))
 
-	return &apns.Config{AuthKeyPath: path, KeyID: "K1", TeamID: "T1", BundleID: "com.example.app"}
+	return &apns.Config{AuthKeyPath: path, KeyID: "K1", TeamID: "T1", BundleID: "com.example.app", Environment: apns.EnvironmentSandbox}
 }
 
 func TestBothHalvesCloseTheFeedbackLoop(t *testing.T) {

@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
 )
@@ -56,7 +58,7 @@ func TestEnforcerConfig(T *testing.T) {
 		cfg := &EnforcerConfig{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultStaleness, cfg.Staleness)
+		test.EqOp(t, DefaultStaleness, cfg.Staleness.Duration())
 		test.EqOp(t, DefaultCachePrefix, cfg.CachePrefix)
 		must.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -64,10 +66,10 @@ func TestEnforcerConfig(T *testing.T) {
 	T.Run("keeps what was set", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &EnforcerConfig{Staleness: time.Second, CachePrefix: "usage:", FailOpen: true}
+		cfg := &EnforcerConfig{Staleness: primitivesconfig.Duration(time.Second), CachePrefix: "usage:", FailOpen: true}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Second, cfg.Staleness)
+		test.EqOp(t, time.Second, cfg.Staleness.Duration())
 		test.EqOp(t, "usage:", cfg.CachePrefix)
 		test.True(t, cfg.FailOpen)
 	})
@@ -88,9 +90,9 @@ func TestFlusherConfig(T *testing.T) {
 		cfg := &FlusherConfig{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultFlushLeaseDuration, cfg.LeaseDuration)
-		test.EqOp(t, DefaultFlushTimeout, cfg.FlushTimeout)
-		test.EqOp(t, DefaultEventRetention, cfg.EventRetention)
+		test.EqOp(t, DefaultFlushLeaseDuration, cfg.LeaseDuration.Duration())
+		test.EqOp(t, DefaultFlushTimeout, cfg.FlushTimeout.Duration())
+		test.EqOp(t, DefaultEventRetention, cfg.EventRetention.Duration())
 		test.EqOp(t, DefaultFlushBatchSize, cfg.BatchSize)
 		test.EqOp(t, DefaultFlushConcurrency, cfg.Concurrency)
 		test.EqOp(t, DefaultMaxFlushAttempts, cfg.MaxAttempts)
@@ -104,9 +106,9 @@ func TestFlusherConfig(T *testing.T) {
 		t.Parallel()
 
 		cfg := &FlusherConfig{
-			LeaseDuration:  2 * time.Minute,
-			FlushTimeout:   time.Second,
-			EventRetention: time.Hour,
+			LeaseDuration:  primitivesconfig.Duration(2 * time.Minute),
+			FlushTimeout:   primitivesconfig.Duration(time.Second),
+			EventRetention: primitivesconfig.Duration(time.Hour),
 			BatchSize:      7,
 			Concurrency:    2,
 			MaxAttempts:    3,
@@ -127,7 +129,7 @@ func TestFlusherConfig(T *testing.T) {
 		// The one cross-field rule in this package. Two flushers posting the same
 		// total concurrently produces two sequence numbers for one delta, which is
 		// the duplicate charge no idempotency key can undo.
-		cfg := &FlusherConfig{FlushTimeout: time.Minute, LeaseDuration: time.Minute}
+		cfg := &FlusherConfig{FlushTimeout: primitivesconfig.Duration(time.Minute), LeaseDuration: primitivesconfig.Duration(time.Minute)}
 		cfg.EnsureDefaults()
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
@@ -136,7 +138,7 @@ func TestFlusherConfig(T *testing.T) {
 	T.Run("accepts a lease that comfortably exceeds a post", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &FlusherConfig{FlushTimeout: time.Minute, LeaseDuration: time.Minute + time.Nanosecond}
+		cfg := &FlusherConfig{FlushTimeout: primitivesconfig.Duration(time.Minute), LeaseDuration: primitivesconfig.Duration(time.Minute + time.Nanosecond)}
 		cfg.EnsureDefaults()
 
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))

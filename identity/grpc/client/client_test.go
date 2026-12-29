@@ -3,9 +3,9 @@ package client_test
 import (
 	"testing"
 
-	identityclient "github.com/primandproper/platform-go/v15/identity/grpc/client"
+	identityclient "github.com/primandproper/platform-go/v16/identity/grpc/client"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

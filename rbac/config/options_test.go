@@ -4,16 +4,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/rbac"
+	"github.com/primandproper/platform-go/v16/rbac"
 
-	"github.com/primandproper/primitives-go/v2/authorization/cached"
-	authorizationcfg "github.com/primandproper/primitives-go/v2/authorization/config"
-	"github.com/primandproper/primitives-go/v2/authorization/static"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/authorization/cached"
+	authorizationcfg "github.com/primandproper/primitives-go/v3/authorization/config"
+	"github.com/primandproper/primitives-go/v3/authorization/static"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -134,8 +136,8 @@ func TestOptions_observability(T *testing.T) {
 		})
 
 		test.Eq(t, logger, o.logger)
-		test.Eq(t, tracerProvider, o.tracerProvider)
-		test.Eq(t, metricsProvider, o.metricsProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, o.tracerProvider)
+		test.Eq[metrics.Provider](t, metricsProvider, o.metricsProvider)
 	})
 
 	T.Run("WithPillars supplies every dependency this package takes", func(t *testing.T) {

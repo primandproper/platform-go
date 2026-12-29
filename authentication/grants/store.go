@@ -3,8 +3,8 @@ package grants
 import (
 	"context"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Store is the third-party grant table: one standing credential per subject per

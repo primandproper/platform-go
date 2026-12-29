@@ -7,7 +7,7 @@ hear it at all.
 It is three calls a consumer otherwise writes for itself, and the third is the
 one that gets written wrong. [notifications.Registry.ListDevicesByPrincipals]
 resolves recipients to tokens in one query,
-[github.com/primandproper/primitives-go/v2/notifications/mobile.PushNotificationSender]
+[github.com/primandproper/primitives-go/v3/notifications/mobile.PushNotificationSender]
 sends to one token at a time, and
 [notifications.Registry.InvalidateDeviceToken] removes a token the provider has
 permanently rejected. Both halves have shipped since this package's parent did;

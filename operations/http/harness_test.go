@@ -6,13 +6,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations"
+	"github.com/primandproper/platform-go/v16/operations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // stubClient is the database.Client the Watcher constructor takes.
@@ -30,7 +30,7 @@ func (stubClient) Reader() database.SQLQueryExecutor { return nil }
 
 func (stubClient) Writer() database.SQLQueryExecutor { return nil }
 
-func (stubClient) WithTransaction(_ context.Context, fn func(database.Tx) error) error {
+func (stubClient) WithTransaction(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 	return fn(nil)
 }
 

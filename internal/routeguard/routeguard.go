@@ -4,10 +4,10 @@ import (
 	"context"
 	nethttp "net/http"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authzhttp "github.com/primandproper/primitives-go/v2/authorization/http"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/routing"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/routing"
 )
 
 type (

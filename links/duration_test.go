@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/encoding"
+	"github.com/primandproper/primitives-go/v3/encoding"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

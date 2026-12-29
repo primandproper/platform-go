@@ -3,7 +3,7 @@ package devices
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin/devices/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin/devices/migrations"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/binary"
 
-	"github.com/primandproper/platform-go/v15/authentication/grants/internal/queries"
+	"github.com/primandproper/platform-go/v16/authentication/grants/internal/queries"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // associatedDataLabel opens every token's associated data, so a ciphertext this

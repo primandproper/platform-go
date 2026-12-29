@@ -6,13 +6,13 @@ import (
 	"log"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/timers"
-	"github.com/primandproper/platform-go/v15/timers/migrations"
+	"github.com/primandproper/platform-go/v16/timers"
+	"github.com/primandproper/platform-go/v16/timers/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/migrate"
-	"github.com/primandproper/primitives-go/v2/database/postgres/pgnotify"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/migrate"
+	"github.com/primandproper/primitives-go/v3/database/postgres/pgnotify"
 )
 
 // Every example here is compiled but not run, and carries a nolint saying so.
@@ -91,7 +91,7 @@ func ExampleTimers_Schedule_inTransaction() {
 
 	trial := trialID("trial-9f1c")
 
-	err := database.WithTransaction(ctx, exampleClient, func(tx database.Tx) error {
+	err := exampleClient.WithTransaction(ctx, func(tx database.Tx) error {
 		if err := startTrial(ctx, tx, trial); err != nil {
 			return err
 		}

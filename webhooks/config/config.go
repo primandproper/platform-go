@@ -17,15 +17,15 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/webhooks"
 
-	"github.com/primandproper/primitives-go/v2/circuitbreaking"
-	circuitbreakingcfg "github.com/primandproper/primitives-go/v2/circuitbreaking/config"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/httpclient"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/circuitbreaking"
+	circuitbreakingcfg "github.com/primandproper/primitives-go/v3/circuitbreaking/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/httpclient"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"go.opentelemetry.io/otel/attribute"
@@ -79,8 +79,8 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.EmitterTopic = DefaultEmitterTopic
 	}
 
-	cfg.HTTPClient.EnsureDefaults()
-	cfg.CircuitBreaker.EnsureDefaults()
+	cfg.HTTPClient = cfg.HTTPClient.WithDefaults()
+	cfg.CircuitBreaker = cfg.CircuitBreaker.WithDefaults()
 	cfg.Worker.EnsureDefaults()
 }
 
@@ -321,7 +321,7 @@ func NewWorker(
 	// third party and is the single most useful span this package emits.
 	client, err := httpclient.NewHTTPClient(append(
 		cfg.HTTPClient.Options(),
-		httpclient.WithTimeout(cfg.Worker.RequestTimeout),
+		httpclient.WithTimeout(cfg.Worker.RequestTimeout.Duration()),
 		httpclient.WithTracing(true),
 		httpclient.WithLogger(logger),
 		httpclient.WithTracerProvider(tracerProvider),
@@ -389,7 +389,7 @@ func EnsureHTTPClient(cfg *Config) (*http.Client, error) {
 
 	return httpclient.NewHTTPClient(append(
 		cfg.HTTPClient.Options(),
-		httpclient.WithTimeout(cfg.Worker.RequestTimeout),
+		httpclient.WithTimeout(cfg.Worker.RequestTimeout.Duration()),
 		httpclient.WithTracing(true),
 	)...)
 }

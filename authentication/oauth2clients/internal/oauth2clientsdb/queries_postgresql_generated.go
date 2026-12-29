@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 const archiveRegisteredClientPostgreSQL = `UPDATE {{prefix}}oauth2_registered_clients SET

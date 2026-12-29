@@ -6,32 +6,33 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	passwordresetcfg "github.com/primandproper/platform-go/v15/authentication/passwordreset/config"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signincfg "github.com/primandproper/platform-go/v15/authentication/signin/config"
-	"github.com/primandproper/platform-go/v15/comments"
-	commentscfg "github.com/primandproper/platform-go/v15/comments/config"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	mediaregistrycfg "github.com/primandproper/platform-go/v15/mediaregistry/config"
-	"github.com/primandproper/platform-go/v15/outbox"
-	outboxcfg "github.com/primandproper/platform-go/v15/outbox/config"
-	settingscfg "github.com/primandproper/platform-go/v15/settings/config"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	passwordresetcfg "github.com/primandproper/platform-go/v16/authentication/passwordreset/config"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signincfg "github.com/primandproper/platform-go/v16/authentication/signin/config"
+	"github.com/primandproper/platform-go/v16/comments"
+	commentscfg "github.com/primandproper/platform-go/v16/comments/config"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	mediaregistrycfg "github.com/primandproper/platform-go/v16/mediaregistry/config"
+	"github.com/primandproper/platform-go/v16/outbox"
+	outboxcfg "github.com/primandproper/platform-go/v16/outbox/config"
+	settingscfg "github.com/primandproper/platform-go/v16/settings/config"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	distributedlockcfg "github.com/primandproper/primitives-go/v2/distributedlock/config"
-	emailcfg "github.com/primandproper/primitives-go/v2/email/config"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/httpclient"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	messagequeuecfg "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	distributedlockcfg "github.com/primandproper/primitives-go/v3/distributedlock/config"
+	emailcfg "github.com/primandproper/primitives-go/v3/email/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/httpclient"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	messagequeuecfg "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -119,7 +120,7 @@ func TestNew(T *testing.T) {
 				Pool:  jobs.PoolConfig{Topic: "jobs"},
 			},
 			JobsScheduler: &jobscfg.SchedulerConfig{
-				Scheduler: jobs.SchedulerConfig{DefaultLeaseTTL: time.Minute},
+				Scheduler: jobs.SchedulerConfig{DefaultLeaseTTL: config.Duration(time.Minute)},
 				Lock:      distributedlockcfg.Config{Provider: distributedlockcfg.MemoryProvider},
 			},
 		}
@@ -274,7 +275,7 @@ func TestNew(T *testing.T) {
 		must.NoError(t, cfg.ValidateWithContext(t.Context()))
 
 		i := newInjector(t, cfg)
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 
 		svc, err := New(i)
 		must.Error(t, err)
@@ -316,7 +317,7 @@ func TestNew(T *testing.T) {
 		i := newInjector(t, cfg)
 		identitycfg.RegisterService(i)
 		do.ProvideValue[passwordreset.Mailer](i, stubResetMailer{})
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 		do.ProvideValue(i, policy)
 
 		svc, err := New(i)
@@ -476,4 +477,14 @@ func notInvoked(t *testing.T, i do.Injector) []string {
 	}
 
 	return missing
+}
+
+// newArgon2 is a password hasher at its default cost.
+func newArgon2(tb testing.TB) *argon2.Authenticator {
+	tb.Helper()
+
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	return hasher
 }

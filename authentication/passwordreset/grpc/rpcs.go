@@ -3,9 +3,9 @@ package grpc
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset/passwordresetpb"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset/passwordresetpb"
 
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/types/known/timestamppb"

@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/primandproper/primitives-go/v2/email"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/retry"
+	"github.com/primandproper/primitives-go/v3/email"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/retry"
 )
 
 // Drainer takes queued mail off the topic, renders it through the consumer's
@@ -95,7 +95,7 @@ func (d *Drainer) Handle(ctx context.Context, payload []byte) error {
 		return op.Error(retry.Unretryable(ErrNothingRendered), "rendering %s mail", m.Kind)
 	}
 
-	if err = d.emailer.SendEmail(ctx, rendered); err != nil {
+	if _, err = d.emailer.SendEmail(ctx, rendered); err != nil {
 		return op.Error(err, "sending %s mail", m.Kind)
 	}
 

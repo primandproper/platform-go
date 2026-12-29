@@ -3,7 +3,7 @@ package outboxcfg
 import (
 	"testing"
 
-	messagequeuecfg "github.com/primandproper/primitives-go/v2/messagequeue/config"
+	messagequeuecfg "github.com/primandproper/primitives-go/v3/messagequeue/config"
 
 	"github.com/caarlos0/env/v11"
 	"github.com/shoenig/test"

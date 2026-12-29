@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/retention"
+	"github.com/primandproper/platform-go/v16/retention"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -30,6 +31,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 func newTestClient(t *testing.T) database.Client {
 	t.Helper()
@@ -101,7 +103,7 @@ func TestNewSweeper(T *testing.T) {
 	T.Run("carries the configured knobs through", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Sweeper: retention.SweeperConfig{BatchSize: 25, BatchPause: time.Second}}
+		cfg := &Config{Sweeper: retention.SweeperConfig{BatchSize: 25, BatchPause: primitivesconfig.Duration(time.Second)}}
 
 		sweeper, err := NewSweeper(t.Context(), cfg, newTestClient(t), testPolicies())
 		must.NoError(t, err)

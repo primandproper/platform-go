@@ -3,13 +3,13 @@ package shredding
 import (
 	"context"
 
-	"github.com/primandproper/primitives-go/v2/encoding"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // DefaultInvalidationTopic is the topic a shred is announced on when a
@@ -110,7 +110,7 @@ type invalidationHandler struct {
 // Observability is optional and defaults to nothing, as everywhere else here. A
 // deployment that names none of it gets a working handler and no way to tell
 // that it is working.
-func NewInvalidationHandler(invalidator Invalidator, opts ...InvalidationOption) (messagequeue.ConsumerFunc, error) {
+func NewInvalidationHandler(invalidator Invalidator, opts ...InvalidationOption) (messagequeue.Handler, error) {
 	if invalidator == nil {
 		return nil, ErrNilInvalidator
 	}
@@ -154,15 +154,15 @@ func NewInvalidationHandler(invalidator Invalidator, opts ...InvalidationOption)
 	return h.handle, nil
 }
 
-// handle is the ConsumerFunc.
-func (h *invalidationHandler) handle(ctx context.Context, data []byte) error {
+// handle is the messagequeue.Handler.
+func (h *invalidationHandler) handle(ctx context.Context, msg messagequeue.Message) error {
 	ctx, op := h.o11y.BeginCustom(ctx, "handle_shredding_invalidation")
 	defer op.End()
 
 	h.receivedCounter.Add(ctx, 1)
 
 	var subject Subject
-	if err := h.codec.Unmarshal(ctx, data, &subject); err != nil {
+	if err := h.codec.Unmarshal(ctx, msg.Body, &subject); err != nil {
 		h.rejectedCounter.Add(ctx, 1)
 
 		return op.Error(err, "decoding shredding invalidation")

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	_ "github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	_ "github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -73,7 +73,7 @@ func (c *faultyClient) Writer() database.SQLQueryExecutor {
 	return &faultyExecutor{inner: c.Client.Writer(), closed: c.closed, faults: c.faults}
 }
 
-func (c *faultyClient) WithTransaction(ctx context.Context, fn func(database.Tx) error) error {
+func (c *faultyClient) WithTransaction(ctx context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 	return c.Client.WithTransaction(ctx, func(q database.Tx) error {
 		return fn(database.NewTxForTesting(&faultyExecutor{inner: q, closed: c.closed, faults: c.faults}))
 	})

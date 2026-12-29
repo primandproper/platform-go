@@ -4,12 +4,12 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/billing"
+	"github.com/primandproper/platform-go/v16/billing"
 
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // subscribe is the Subscribed action: what a consumer's payment provider

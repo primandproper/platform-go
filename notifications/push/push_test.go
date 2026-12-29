@@ -5,13 +5,13 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/notifications"
-	notificationsmock "github.com/primandproper/platform-go/v15/notifications/mock"
-	"github.com/primandproper/platform-go/v15/notifications/push"
+	"github.com/primandproper/platform-go/v16/notifications"
+	notificationsmock "github.com/primandproper/platform-go/v16/notifications/mock"
+	"github.com/primandproper/platform-go/v16/notifications/push"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

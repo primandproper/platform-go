@@ -3,15 +3,15 @@ package signincfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/magiclinks"
-	"github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/magiclinks"
+	"github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 )
 
 // Directory is the service's directory and its verifications in one value,
@@ -79,18 +79,18 @@ func NewService(
 		signin.WithTOTPIssuer(cfg.TOTPIssuer),
 		signin.WithAdminServiceRoles(cfg.AdminServiceRoles...),
 		signin.WithSecondFactorPolicy(secondFactors[cfg.SecondFactor]),
-		signin.WithTokenTTL(cfg.TokenTTL),
-		signin.WithAdminTokenTTL(cfg.AdminTokenTTL),
-		signin.WithImpersonationTokenTTL(cfg.ImpersonationTokenTTL),
+		signin.WithTokenTTL(cfg.TokenTTL.Duration()),
+		signin.WithAdminTokenTTL(cfg.AdminTokenTTL.Duration()),
+		signin.WithImpersonationTokenTTL(cfg.ImpersonationTokenTTL.Duration()),
 		signin.WithHandleReminderMailer(options.handleReminderMailer),
 		signin.WithProfileUpdater(options.profileUpdater),
-		signin.WithHandleReminderFloor(cfg.HandleReminderFloor),
+		signin.WithHandleReminderFloor(cfg.HandleReminderFloor.Duration()),
 	}
 
 	if block := cfg.Registration; !block.Disabled {
 		serviceOpts = append(serviceOpts,
 			signin.WithRegistrar(options.registrar),
-			signin.WithVerificationLinkTTL(block.VerificationLinkTTL),
+			signin.WithVerificationLinkTTL(block.VerificationLinkTTL.Duration()),
 		)
 	}
 
@@ -111,7 +111,7 @@ func NewService(
 			refreshtokens.WithLogger(options.logger),
 			refreshtokens.WithTracerProvider(options.tracerProvider),
 			refreshtokens.WithMetricsProvider(options.metricsProvider),
-			refreshtokens.WithSweeper(sweepCtx, pointer.Dereference(cfg.RefreshTokens.SweepInterval)),
+			refreshtokens.WithSweeper(sweepCtx, pointer.Dereference(cfg.RefreshTokens.SweepInterval).Duration()),
 		}, options.refreshTokens...)...)
 	if err != nil {
 		return nil, errors.Wrap(err, "building the refresh token store")
@@ -119,8 +119,8 @@ func NewService(
 
 	serviceOpts = append(serviceOpts,
 		signin.WithRefreshTokenStore(refreshTokenStore),
-		signin.WithRefreshTokenTTL(cfg.RefreshTokens.TTL),
-		signin.WithAdminRefreshTokenTTL(cfg.RefreshTokens.AdminTTL),
+		signin.WithRefreshTokenTTL(cfg.RefreshTokens.TTL.Duration()),
+		signin.WithAdminRefreshTokenTTL(cfg.RefreshTokens.AdminTTL.Duration()),
 	)
 
 	if cfg.RefreshTokens.RefuseSupersededTokens {
@@ -133,7 +133,7 @@ func NewService(
 				magiclinks.WithLogger(options.logger),
 				magiclinks.WithTracerProvider(options.tracerProvider),
 				magiclinks.WithMetricsProvider(options.metricsProvider),
-				magiclinks.WithSweeper(sweepCtx, pointer.Dereference(block.SweepInterval)),
+				magiclinks.WithSweeper(sweepCtx, pointer.Dereference(block.SweepInterval).Duration()),
 			}, options.magicLinks...)...)
 		if storeErr != nil {
 			return nil, errors.Wrap(storeErr, "building the sign-in link store")
@@ -142,8 +142,8 @@ func NewService(
 		serviceOpts = append(serviceOpts,
 			signin.WithMagicLinkStore(store),
 			signin.WithMagicLinkMailer(options.magicLinkMailer),
-			signin.WithMagicLinkTTL(block.TTL),
-			signin.WithMagicLinkRequestFloor(block.RequestFloor),
+			signin.WithMagicLinkTTL(block.TTL.Duration()),
+			signin.WithMagicLinkRequestFloor(block.RequestFloor.Duration()),
 		)
 	}
 

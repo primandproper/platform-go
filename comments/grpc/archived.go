@@ -3,10 +3,10 @@ package grpc
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/internal/archivegate"
+	"github.com/primandproper/platform-go/v16/internal/archivegate"
 
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
 )
 
 // Archived comments are behind the grant that archives them, on every paged

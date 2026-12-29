@@ -11,15 +11,15 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	"github.com/primandproper/primitives-go/v2/clock"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	"github.com/primandproper/primitives-go/v3/clock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
 )
 
 const (
@@ -259,7 +259,7 @@ func (f *Flusher) Flush(ctx context.Context) (*FlushResult, error) {
 
 	var errs []error
 
-	claimed, err := f.store.ClaimFlushable(ctx, now, f.cfg.BatchSize, f.cfg.MaxAttempts, now.Add(f.cfg.LeaseDuration))
+	claimed, err := f.store.ClaimFlushable(ctx, now, f.cfg.BatchSize, f.cfg.MaxAttempts, now.Add(f.cfg.LeaseDuration.Duration()))
 	if err != nil {
 		errs = append(errs, platformerrors.Wrap(err, "claiming flushable metering totals"))
 	} else {
@@ -275,7 +275,7 @@ func (f *Flusher) Flush(ctx context.Context) (*FlushResult, error) {
 	f.backlogGauge.Record(ctx, result.Claimed-result.Flushed-result.Skipped)
 
 	if !f.cfg.DisableReap {
-		reaped, reapErr := f.store.ReapEvents(ctx, now.Add(-f.cfg.EventRetention), f.cfg.ReapBatchSize)
+		reaped, reapErr := f.store.ReapEvents(ctx, now.Add(-f.cfg.EventRetention.Duration()), f.cfg.ReapBatchSize)
 		if reapErr != nil {
 			errs = append(errs, platformerrors.Wrap(reapErr, "reaping metering usage events"))
 		} else if reaped > 0 {
@@ -415,7 +415,7 @@ func (f *Flusher) report(ctx context.Context, total *Total, ref ProviderRef, del
 	// Bounded so a provider that hangs cannot hold the lease past its expiry and
 	// let a second flusher start posting the same delta. The config validation
 	// enforces LeaseDuration > FlushTimeout for exactly this reason.
-	ctx, cancel := context.WithTimeout(ctx, f.cfg.FlushTimeout)
+	ctx, cancel := context.WithTimeout(ctx, f.cfg.FlushTimeout.Duration())
 	defer cancel()
 
 	defer op.Time(ctx, f.clock, f.postHist, meterAttr(total.Meter))()

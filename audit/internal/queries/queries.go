@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/querygen"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/querygen"
 )
 
 // The two tables audit owns, at their canonical spelling — what the emitted

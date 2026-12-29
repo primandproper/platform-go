@@ -7,14 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	auditmock "github.com/primandproper/platform-go/v15/audit/mock"
+	"github.com/primandproper/platform-go/v16/audit"
+	auditmock "github.com/primandproper/platform-go/v16/audit/mock"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -198,7 +199,7 @@ func TestService_AuditRecording(T *testing.T) {
 	T.Run("confirm and cancel are recorded with a reason", func(t *testing.T) {
 		t.Parallel()
 
-		env := newAuditServiceEnv(t, &ServiceConfig{ConfirmationWindow: 72 * time.Hour})
+		env := newAuditServiceEnv(t, &ServiceConfig{ConfirmationWindow: primitivesconfig.Duration(72 * time.Hour)})
 
 		confirmed, err := env.svc.Submit(t.Context(), testScope, testSubject, RequestErasure)
 		must.NoError(t, err)

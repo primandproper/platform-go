@@ -20,13 +20,14 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/phonecodes"
-	"github.com/primandproper/platform-go/v15/authentication/phonecodes/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/phonecodes"
+	"github.com/primandproper/platform-go/v16/authentication/phonecodes/migrations"
 
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -44,7 +45,7 @@ type Config struct {
 	// which is right when a scheduler calls Sweep for the fleet instead and
 	// wrong when nothing does, since the table then keeps every number anybody
 	// was ever texted a code at.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// TablePrefix is the namespace prepended to the code table's name. It must
 	// match the prefix the migrations were rendered with. Unset renders the
@@ -53,11 +54,11 @@ type Config struct {
 
 	// Lifetime is how long a code stays redeemable. Unset takes
 	// phonecodes.DefaultLifetime.
-	Lifetime time.Duration `env:"LIFETIME" json:"lifetime,omitempty" yaml:"lifetime,omitempty"`
+	Lifetime config.Duration `env:"LIFETIME" json:"lifetime,omitempty" yaml:"lifetime,omitempty"`
 
 	// Retention is how long past its deadline a row is kept before the sweeper
 	// may collect it. Unset takes phonecodes.DefaultRetention.
-	Retention time.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
+	Retention config.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
 
 	// CodeLength is how many digits a code has, between phonecodes.MinCodeLength
 	// and phonecodes.MaxCodeLength. Unset takes phonecodes.DefaultCodeLength.
@@ -84,7 +85,7 @@ func (cfg *Config) EnsureDefaults() {
 	}
 
 	if cfg.Lifetime == 0 {
-		cfg.Lifetime = phonecodes.DefaultLifetime
+		cfg.Lifetime = config.Duration(phonecodes.DefaultLifetime)
 	}
 
 	if cfg.MaxAttempts == 0 {
@@ -92,7 +93,7 @@ func (cfg *Config) EnsureDefaults() {
 	}
 
 	if cfg.Retention == 0 {
-		cfg.Retention = phonecodes.DefaultRetention
+		cfg.Retention = config.Duration(phonecodes.DefaultRetention)
 	}
 
 	cfg.SweepInterval = cfgnorm.EnsureSweepInterval(cfg.SweepInterval, DefaultSweepInterval)
@@ -146,10 +147,10 @@ func NewStore(ctx context.Context, cfg *Config, client database.Client, opts ...
 	base := []phonecodes.Option{
 		phonecodes.WithTablePrefix(cfg.TablePrefix),
 		phonecodes.WithCodeLength(cfg.CodeLength),
-		phonecodes.WithLifetime(cfg.Lifetime),
+		phonecodes.WithLifetime(cfg.Lifetime.Duration()),
 		phonecodes.WithMaxAttempts(cfg.MaxAttempts),
-		phonecodes.WithRetention(cfg.Retention),
-		phonecodes.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+		phonecodes.WithRetention(cfg.Retention.Duration()),
+		phonecodes.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 		phonecodes.WithLogger(options.logger),
 		phonecodes.WithTracerProvider(options.tracerProvider),
 		phonecodes.WithMetricsProvider(options.metricsProvider),

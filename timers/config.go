@@ -5,9 +5,10 @@ import (
 	"math"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/timers/internal/queries"
+	"github.com/primandproper/platform-go/v16/timers/internal/queries"
 
-	"github.com/primandproper/primitives-go/v2/database/ddl"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -106,7 +107,7 @@ type Config struct {
 	NotifyChannel string `env:"NOTIFY_CHANNEL" json:"notifyChannel,omitempty" yaml:"notifyChannel,omitempty"`
 
 	// Retention is how long a fired timer is kept before Reap may delete it.
-	Retention time.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
+	Retention primitivesconfig.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
 
 	// MaxAttempts is how many times a timer may be claimed before the set stops
 	// handing it out.
@@ -145,7 +146,7 @@ type Config struct {
 	// MinWakeInterval floors how long Wait sleeps. It bounds both a wake storm
 	// and the spin that a due-but-unclaimable timer would otherwise cause; see
 	// Wait.
-	MinWakeInterval time.Duration `env:"MIN_WAKE_INTERVAL" json:"minWakeInterval,omitempty" yaml:"minWakeInterval,omitempty"`
+	MinWakeInterval primitivesconfig.Duration `env:"MIN_WAKE_INTERVAL" json:"minWakeInterval,omitempty" yaml:"minWakeInterval,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*Config)(nil)
@@ -155,7 +156,7 @@ func (cfg *Config) EnsureDefaults() {
 	cfg.table = tableFor(cfg.TablePrefix)
 
 	if cfg.Retention <= 0 {
-		cfg.Retention = DefaultRetention
+		cfg.Retention = primitivesconfig.Duration(DefaultRetention)
 	}
 	if cfg.MaxAttempts == 0 {
 		cfg.MaxAttempts = DefaultMaxAttempts
@@ -170,7 +171,7 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.WriteAttempts = DefaultWriteAttempts
 	}
 	if cfg.MinWakeInterval <= 0 {
-		cfg.MinWakeInterval = DefaultMinWakeInterval
+		cfg.MinWakeInterval = primitivesconfig.Duration(DefaultMinWakeInterval)
 	}
 }
 

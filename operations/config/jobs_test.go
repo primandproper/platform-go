@@ -6,9 +6,10 @@ import (
 	"testing"
 	"time"
 
-	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
+	operationsmock "github.com/primandproper/platform-go/v16/operations/mock"
 
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	"github.com/primandproper/primitives-go/v3/config"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -31,10 +32,11 @@ func TestNewJobs(T *testing.T) {
 
 		test.EqOp(t, RecoverJobName, built[0].Name)
 		test.EqOp(t, DefaultRecoverInterval, built[0].Interval)
-		test.EqOp(t, DefaultRecoverLeaseTTL, built[0].LeaseTTL)
+		// Derived by the scheduler: neither default outlasts its interval.
+		test.EqOp(t, time.Duration(0), built[0].LeaseTTL)
 		test.EqOp(t, ReapJobName, built[1].Name)
 		test.EqOp(t, DefaultReapInterval, built[1].Interval)
-		test.EqOp(t, DefaultReapLeaseTTL, built[1].LeaseTTL)
+		test.EqOp(t, time.Duration(0), built[1].LeaseTTL)
 
 		must.NoError(t, built[0].Run(t.Context()))
 		must.NoError(t, built[1].Run(t.Context()))
@@ -84,7 +86,7 @@ func TestNewJobs(T *testing.T) {
 		t.Parallel()
 
 		_, err := NewJobs(t.Context(), &Config{
-			Recover: jobscfg.JobConfig{Schedule: "* * * * *", Interval: time.Minute},
+			Recover: jobscfg.JobConfig{Schedule: "* * * * *", Interval: config.Duration(time.Minute)},
 		}, &operationsmock.ServiceMock{})
 		test.Error(t, err)
 	})

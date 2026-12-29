@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/charset"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/charset"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // definition is a Definition with its state type erased.

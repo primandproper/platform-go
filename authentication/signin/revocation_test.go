@@ -4,13 +4,12 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
 
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -460,7 +459,7 @@ func TestService_AfterRevokeSignIns_RefusesAStoreThatCannotNameTheFamily(T *test
 
 		e = newRefreshEnv(t)
 
-		svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"},
+		svc, err := signin.NewService(e.client, e.store, newArgon2(t), e.issuer, []string{"owner"},
 			signin.WithHooks(e.hooks),
 			signin.WithRefreshTokenStore(bareReuseStore{SQLStore: e.refresh}),
 		)

@@ -1,12 +1,12 @@
 package http
 
 import (
-	operationshttp "github.com/primandproper/platform-go/v15/operations/http"
+	operationshttp "github.com/primandproper/platform-go/v16/operations/http"
 
-	authzhttp "github.com/primandproper/primitives-go/v2/authorization/http"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (

@@ -3,17 +3,19 @@ package meteringcfg
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/metering"
+	"github.com/primandproper/platform-go/v16/metering"
 
-	"github.com/primandproper/primitives-go/v2/analytics"
-	analyticsmock "github.com/primandproper/primitives-go/v2/analytics/mock"
-	"github.com/primandproper/primitives-go/v2/cache"
-	cachemock "github.com/primandproper/primitives-go/v2/cache/mock"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/analytics"
+	analyticsmock "github.com/primandproper/primitives-go/v3/analytics/mock"
+	"github.com/primandproper/primitives-go/v3/cache"
+	cachemock "github.com/primandproper/primitives-go/v3/cache/mock"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 )
@@ -35,8 +37,8 @@ func TestOptions(T *testing.T) {
 		})
 
 		test.Eq(t, logger, o.logger)
-		test.Eq(t, tracerProvider, o.tracerProvider)
-		test.Eq(t, metricsProvider, o.metricsProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, o.tracerProvider)
+		test.Eq[metrics.Provider](t, metricsProvider, o.metricsProvider)
 	})
 
 	T.Run("nil options are ignored", func(t *testing.T) {

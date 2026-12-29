@@ -4,19 +4,20 @@ import (
 	"context"
 	"database/sql"
 	stderrors "errors"
+	"io"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/internal/oauth2serverdb"
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/internal/oauth2serverdb"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/migrations"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 )
 
 // serviceName names the loggers, spans, and instruments this store emits.
@@ -30,7 +31,11 @@ const serviceName = "oauth2server_database"
 // supplies the separator.
 const DefaultTablePrefix = ""
 
-var _ oauth2server.Store = (*Store)(nil)
+var (
+	_ oauth2server.Store   = (*Store)(nil)
+	_ oauth2server.Sweeper = (*Store)(nil)
+	_ io.Closer            = (*Store)(nil)
+)
 
 // Store keeps every authorization server record in SQL tables.
 //
@@ -109,7 +114,7 @@ func NewStore(cfg *Config, db database.Client, opts ...Option) (_ *Store, err er
 		return nil, err
 	}
 
-	// The four table names live nowhere else in this package: the canonical
+	// The five table names live nowhere else in this package: the canonical
 	// spellings are internal/queries' and the separator is database/ddl's, so a
 	// namespaced deployment cannot end up with two renderings of one name.
 	if s.q, err = oauth2serverdb.New(qd, ddl.Qualify(cfg.TablePrefix)); err != nil {
@@ -204,8 +209,8 @@ func (s *Store) GetClient(ctx context.Context, clientID string) (*oauth2server.C
 	return client, nil
 }
 
-// DeleteClient removes a registration. A registration that was already gone is
-// not an error.
+// DeleteClient removes a registration and revokes every family it issued, in one
+// transaction. A registration that was already gone is not an error.
 func (s *Store) DeleteClient(ctx context.Context, clientID string) error {
 	ctx, op := s.o11y.Begin(ctx)
 	defer op.End()
@@ -214,8 +219,11 @@ func (s *Store) DeleteClient(ctx context.Context, clientID string) error {
 		return oauth2server.ErrEmptyIdentifier
 	}
 
-	if _, err := s.q.DeleteClient(ctx, s.db.Writer(),
-		oauth2serverdb.DeleteClientParams{ID: clientID}); err != nil {
+	if err := s.db.WithTransaction(ctx, func(q database.Tx) error {
+		_, endErr := s.endClient(ctx, q, clientID, s.now())
+
+		return endErr
+	}, database.RetryOnConflict(conflictAttempts)); err != nil {
 		return op.Error(err, "removing client registration")
 	}
 
@@ -234,6 +242,17 @@ func (s *Store) CreateAuthorizationCode(ctx context.Context, code *oauth2server.
 		return oauth2server.ErrEmptyIdentifier
 	}
 
+	// Read rather than locked. A revocation landing between this and the insert
+	// leaves a row behind, and redeeming it is what refuses it.
+	revoked, err := s.familyRevoked(ctx, s.db.Writer(), code.FamilyID, s.now())
+	if err != nil {
+		return op.Error(err, "storing authorization code")
+	}
+
+	if revoked {
+		return oauth2server.ErrFamilyRevoked
+	}
+
 	affected, err := s.q.CreateAuthorizationCode(ctx, s.db.Writer(), createAuthorizationCodeParams(code))
 	if err != nil {
 		return op.Error(err, "storing authorization code")
@@ -246,103 +265,55 @@ func (s *Store) CreateAuthorizationCode(ctx context.Context, code *oauth2server.
 	return nil
 }
 
-// ConsumeAuthorizationCode marks a code redeemed and returns it.
-//
-// One guarded UPDATE decides it, and the SELECT that follows only explains what
-// the UPDATE already settled. That ordering is the whole reason this store can
-// be swapped for the map-backed one: the check and the mark are a single
-// statement, so two requests carrying one code cannot both be told they won.
-func (s *Store) ConsumeAuthorizationCode(ctx context.Context, hash string) (*oauth2server.AuthorizationCode, error) {
+// RedeemAuthorizationCode consumes a code and stores the pair issued for it, in
+// one transaction. See exchange.
+func (s *Store) RedeemAuthorizationCode(
+	ctx context.Context,
+	codeHash string,
+	issue func(*oauth2server.AuthorizationCode) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error),
+) (*oauth2server.AuthorizationCode, error) {
 	ctx, op := s.o11y.Begin(ctx)
 	defer op.End()
 
-	if hash == "" {
-		return nil, oauth2server.ErrEmptyIdentifier
-	}
-
-	var (
-		code    *oauth2server.AuthorizationCode
-		outcome error
-	)
-
-	if err := s.db.WithTransaction(ctx, func(q database.Tx) error {
-		now := s.now()
-
-		affected, execErr := s.q.ConsumeAuthorizationCode(ctx, q, oauth2serverdb.ConsumeAuthorizationCodeParams{
-			RedeemedAt: stamp(now),
-			Hash:       hash,
-			Now:        now,
-		})
-		if execErr != nil {
-			return platformerrors.Wrap(execErr, "redeeming authorization code")
-		}
-
-		row, readErr := s.q.GetAuthorizationCode(ctx, q, oauth2serverdb.GetAuthorizationCodeParams{Hash: hash})
-		if readErr != nil {
-			if stderrors.Is(readErr, sql.ErrNoRows) {
-				outcome = oauth2server.ErrNotFound
-
-				return nil
+	code, outcome, err := exchange(ctx, s, codeHash, issue, &credential[oauth2server.AuthorizationCode]{
+		consume: func(ctx context.Context, q database.Tx, now time.Time) (int64, error) {
+			return s.q.ConsumeAuthorizationCode(ctx, q, oauth2serverdb.ConsumeAuthorizationCodeParams{
+				RedeemedAt: stamp(now),
+				Hash:       codeHash,
+				Now:        now,
+			})
+		},
+		read: func(ctx context.Context, q database.Tx) (*oauth2server.AuthorizationCode, error) {
+			row, readErr := s.q.GetAuthorizationCode(ctx, q, oauth2serverdb.GetAuthorizationCodeParams{Hash: codeHash})
+			if readErr != nil {
+				return nil, readErr
 			}
 
-			return platformerrors.Wrap(readErr, "reading authorization code")
-		}
+			return codeFromRow(&row)
+		},
+		standing: func(c *oauth2server.AuthorizationCode) standing {
+			return standing{familyID: c.FamilyID, redeemedAt: c.RedeemedAt}
+		},
+		unredeemed: func(c *oauth2server.AuthorizationCode) *oauth2server.AuthorizationCode {
+			presented := c.Clone()
+			presented.RedeemedAt = time.Time{}
 
-		record, convertErr := codeFromRow(&row)
-		if convertErr != nil {
-			return convertErr
-		}
-
-		if affected > 0 {
-			// This request is the one that spent it. The row was re-read rather
-			// than reconstructed so that what the caller acts on is what is
-			// actually stored, redeemed_at included.
-			code = record
-
-			return nil
-		}
-
-		// Zero rows affected, and the row exists, so the predicate refused it.
-		// Which half refused it is the difference between "somebody replayed
-		// this" and "this timed out", and only the first one revokes anything.
-		code, outcome = redemptionOutcome(record, record.RedeemedAt, now, record.ExpiresAt)
-
-		return nil
-	}); err != nil {
+			return presented
+		},
+	})
+	if err != nil {
 		return nil, op.Error(err, "redeeming authorization code")
 	}
 
 	return code, outcome
 }
 
-// CreateAccessToken records an issued access token.
-func (s *Store) CreateAccessToken(ctx context.Context, token *oauth2server.AccessToken) error {
-	ctx, op := s.o11y.Begin(ctx)
-	defer op.End()
-
-	if token == nil {
-		return oauth2server.ErrNilRecord
-	}
-	if token.Hash == "" {
-		return oauth2server.ErrEmptyIdentifier
-	}
-
-	affected, err := s.q.CreateAccessToken(ctx, s.db.Writer(), createAccessTokenParams(token))
-	if err != nil {
-		return op.Error(err, "storing access token")
-	}
-
-	if affected == 0 {
-		return oauth2server.ErrRecordExists
-	}
-
-	return nil
-}
-
 // GetAccessToken reads an access token.
-func (s *Store) GetAccessToken(ctx context.Context, hash string) (*oauth2server.AccessToken, error) {
+func (s *Store) GetAccessToken(ctx context.Context, lookup oauth2server.AccessTokenLookup) (*oauth2server.AccessToken, error) {
 	ctx, op := s.o11y.Begin(ctx)
 	defer op.End()
+
+	hash := lookup.Hash()
 
 	if hash == "" {
 		return nil, oauth2server.ErrEmptyIdentifier
@@ -358,7 +329,18 @@ func (s *Store) GetAccessToken(ctx context.Context, hash string) (*oauth2server.
 		return nil, op.Error(err, "reading access token")
 	}
 
-	if !token.Active(s.now()) {
+	now := s.now()
+
+	if !token.Active(now) {
+		return nil, oauth2server.ErrExpired
+	}
+
+	revoked, err := s.familyRevoked(ctx, s.db.Writer(), token.FamilyID, now)
+	if err != nil {
+		return nil, op.Error(err, "reading access token")
+	}
+
+	if revoked {
 		return nil, oauth2server.ErrExpired
 	}
 
@@ -388,92 +370,43 @@ func (s *Store) RevokeAccessToken(ctx context.Context, hash string) error {
 	return nil
 }
 
-// CreateRefreshToken records an issued refresh token.
-func (s *Store) CreateRefreshToken(ctx context.Context, token *oauth2server.RefreshToken) error {
+// RotateRefreshToken consumes a refresh token and stores its successors, in one
+// transaction. See exchange.
+func (s *Store) RotateRefreshToken(
+	ctx context.Context,
+	tokenHash string,
+	issue func(*oauth2server.RefreshToken) (*oauth2server.AccessToken, *oauth2server.RefreshToken, error),
+) (*oauth2server.RefreshToken, error) {
 	ctx, op := s.o11y.Begin(ctx)
 	defer op.End()
 
-	if token == nil {
-		return oauth2server.ErrNilRecord
-	}
-	if token.Hash == "" {
-		return oauth2server.ErrEmptyIdentifier
-	}
-
-	affected, err := s.q.CreateRefreshToken(ctx, s.db.Writer(), createRefreshTokenParams(token))
-	if err != nil {
-		return op.Error(err, "storing refresh token")
-	}
-
-	if affected == 0 {
-		return oauth2server.ErrRecordExists
-	}
-
-	return nil
-}
-
-// ConsumeRefreshToken marks a refresh token redeemed and returns it. See
-// ConsumeAuthorizationCode for why it is one guarded UPDATE.
-func (s *Store) ConsumeRefreshToken(ctx context.Context, hash string) (*oauth2server.RefreshToken, error) {
-	ctx, op := s.o11y.Begin(ctx)
-	defer op.End()
-
-	if hash == "" {
-		return nil, oauth2server.ErrEmptyIdentifier
-	}
-
-	var (
-		token   *oauth2server.RefreshToken
-		outcome error
-	)
-
-	if err := s.db.WithTransaction(ctx, func(q database.Tx) error {
-		now := s.now()
-
-		affected, execErr := s.q.ConsumeRefreshToken(ctx, q, oauth2serverdb.ConsumeRefreshTokenParams{
-			RedeemedAt: stamp(now),
-			Hash:       hash,
-			Now:        now,
-		})
-		if execErr != nil {
-			return platformerrors.Wrap(execErr, "rotating refresh token")
-		}
-
-		row, readErr := s.q.GetRefreshToken(ctx, q, oauth2serverdb.GetRefreshTokenParams{Hash: hash})
-		if readErr != nil {
-			if stderrors.Is(readErr, sql.ErrNoRows) {
-				outcome = oauth2server.ErrNotFound
-
-				return nil
+	token, outcome, err := exchange(ctx, s, tokenHash, issue, &credential[oauth2server.RefreshToken]{
+		consume: func(ctx context.Context, q database.Tx, now time.Time) (int64, error) {
+			return s.q.ConsumeRefreshToken(ctx, q, oauth2serverdb.ConsumeRefreshTokenParams{
+				RedeemedAt: stamp(now),
+				Hash:       tokenHash,
+				Now:        now,
+			})
+		},
+		read: func(ctx context.Context, q database.Tx) (*oauth2server.RefreshToken, error) {
+			row, readErr := s.q.GetRefreshToken(ctx, q, oauth2serverdb.GetRefreshTokenParams{Hash: tokenHash})
+			if readErr != nil {
+				return nil, readErr
 			}
 
-			return platformerrors.Wrap(readErr, "reading refresh token")
-		}
+			return refreshTokenFromRow(&row)
+		},
+		standing: func(t *oauth2server.RefreshToken) standing {
+			return standing{familyID: t.FamilyID, redeemedAt: t.RedeemedAt}
+		},
+		unredeemed: func(t *oauth2server.RefreshToken) *oauth2server.RefreshToken {
+			presented := t.Clone()
+			presented.RedeemedAt = time.Time{}
 
-		record, convertErr := refreshTokenFromRow(&row)
-		if convertErr != nil {
-			return convertErr
-		}
-
-		if affected > 0 {
-			token = record
-
-			return nil
-		}
-
-		// A revoked token is reported as expired rather than as a replay: it
-		// was never exchanged, so calling it reuse would revoke a family every
-		// time somebody signs out and their client retries.
-		if !record.RevokedAt.IsZero() {
-			outcome = oauth2server.ErrExpired
-
-			return nil
-		}
-
-		token, outcome = redemptionOutcome(record, record.RedeemedAt, now, record.ExpiresAt)
-
-		return nil
-	}); err != nil {
+			return presented
+		},
+	})
+	if err != nil {
 		return nil, op.Error(err, "rotating refresh token")
 	}
 
@@ -500,45 +433,42 @@ func (s *Store) GetRefreshToken(ctx context.Context, hash string) (*oauth2server
 	}
 
 	// Redeemed is deliberately not a reason to withhold it — see the interface.
-	if !token.RevokedAt.IsZero() || !s.now().Before(token.ExpiresAt) {
+	now := s.now()
+
+	if !token.RevokedAt.IsZero() || !now.Before(token.ExpiresAt) {
+		return nil, oauth2server.ErrExpired
+	}
+
+	revoked, err := s.familyRevoked(ctx, s.db.Writer(), token.FamilyID, now)
+	if err != nil {
+		return nil, op.Error(err, "reading refresh token")
+	}
+
+	if revoked {
 		return nil, oauth2server.ErrExpired
 	}
 
 	return token, nil
 }
 
-// RevokeRefreshToken marks one refresh token revoked.
-func (s *Store) RevokeRefreshToken(ctx context.Context, hash string) error {
-	ctx, op := s.o11y.Begin(ctx)
-	defer op.End()
-
-	if hash == "" {
-		return oauth2server.ErrEmptyIdentifier
-	}
-
-	if _, err := s.q.RevokeRefreshToken(ctx, s.db.Writer(), oauth2serverdb.RevokeRefreshTokenParams{
-		RevokedAt: stamp(s.now()),
-		Hash:      hash,
-	}); err != nil {
-		return op.Error(err, "revoking refresh token")
-	}
-
-	return nil
-}
-
-// RevokeFamily revokes every access and refresh token in a family.
+// RevokeFamily revokes every access and refresh token in a family and records the
+// family as revoked until the instant given.
 //
-// Both statements run in one transaction. A partial revocation is the worst
+// The record is what stops a rotation already in flight: it may commit its
+// successors after these statements have looked for tokens to mark, and every
+// read and every exchange refuses a family recorded here.
+//
+// All of it runs in one transaction. A partial revocation is the worst
 // available outcome here: it is reached only by detecting a token reuse, and
 // leaving half a family live means the response to a detected theft was to
 // revoke some of what the thief holds.
 //
-// The two are separate named statements rather than one over a table name the
+// The two token statements are separate named statements rather than one over a table name the
 // store substitutes. They are the same shape and they are checked against two
 // different tables, which is the whole reason a corpus is enumerated: a column
 // that exists on one and not the other is a failed generate rather than a
 // runtime error on whichever half ran second.
-func (s *Store) RevokeFamily(ctx context.Context, familyID string) (int64, error) {
+func (s *Store) RevokeFamily(ctx context.Context, familyID string, until time.Time) (int64, error) {
 	ctx, op := s.o11y.Begin(ctx)
 	defer op.End()
 
@@ -546,9 +476,17 @@ func (s *Store) RevokeFamily(ctx context.Context, familyID string) (int64, error
 		return 0, oauth2server.ErrEmptyIdentifier
 	}
 
+	if until.IsZero() {
+		return 0, oauth2server.ErrZeroDeadline
+	}
+
 	var revoked int64
 
 	if err := s.db.WithTransaction(ctx, func(q database.Tx) error {
+		// The token rows come first because they are what queues two of these for one
+		// family behind each other. Recording first deadlocks them on MySQL, where the
+		// insert that finds the family already recorded holds a shared lock on it that
+		// the extension then has to upgrade.
 		now := stamp(s.now())
 
 		access, execErr := s.q.RevokeAccessTokenFamily(ctx, q, oauth2serverdb.RevokeAccessTokenFamilyParams{
@@ -567,10 +505,14 @@ func (s *Store) RevokeFamily(ctx context.Context, familyID string) (int64, error
 			return platformerrors.Wrap(execErr, "revoking refresh token family")
 		}
 
+		if recordErr := s.recordRevoked(ctx, q, familyID, until); recordErr != nil {
+			return recordErr
+		}
+
 		revoked = access + refresh
 
 		return nil
-	}); err != nil {
+	}, database.RetryOnConflict(conflictAttempts)); err != nil {
 		return 0, op.Error(err, "revoking token family")
 	}
 
@@ -659,6 +601,10 @@ func (s *Store) RevokeSubject(ctx context.Context, tx database.Tx, subjectID str
 
 // Sweep removes every row past its deadline.
 //
+// A lapsed registration goes the way DeleteClient takes one, revoking what it
+// issued, so a lapse is not a quieter way out than a deletion. That runs before
+// the rest, because it reads the rows the rest removes.
+//
 // One statement per table, in one transaction, no batching. The rows are small
 // and each table's expires_at index makes the delete proportional to what is
 // actually dead rather than to the table; a deployment that outgrows that wants
@@ -684,6 +630,27 @@ func (s *Store) Sweep(ctx context.Context) (int64, error) {
 	if err := s.db.WithTransaction(ctx, func(q database.Tx) error {
 		horizon := s.now()
 
+		// A registration with no expiry stores NULL and must not be reached by a
+		// predicate that would read that as the beginning of time. The horizon is
+		// a pointer for the same reason: sqlc reads an argument's nullability off
+		// the column it is compared against, and that column is the nullable one.
+		lapsed, execErr := s.q.ListLapsedClients(ctx, q,
+			oauth2serverdb.ListLapsedClientsParams{Now: &horizon})
+		if execErr != nil {
+			return platformerrors.Wrap(execErr, "listing lapsed client registrations")
+		}
+
+		var clients int64
+
+		for i := range lapsed {
+			ended, endErr := s.endClient(ctx, q, lapsed[i].ID, horizon)
+			if endErr != nil {
+				return endErr
+			}
+
+			clients += ended
+		}
+
 		codes, execErr := s.q.SweepAuthorizationCodes(ctx, q,
 			oauth2serverdb.SweepAuthorizationCodesParams{Now: horizon})
 		if execErr != nil {
@@ -702,21 +669,16 @@ func (s *Store) Sweep(ctx context.Context) (int64, error) {
 			return platformerrors.Wrap(execErr, "sweeping expired refresh tokens")
 		}
 
-		// Clients are swept by their own statement, because a registration with
-		// no expiry stores NULL and must not be reached by a predicate that
-		// would read that as the beginning of time. Its horizon is a pointer
-		// for the same reason: sqlc reads an argument's nullability off the
-		// column it is compared against, and that column is the nullable one.
-		clients, execErr := s.q.SweepClients(ctx, q,
-			oauth2serverdb.SweepClientsParams{Now: &horizon})
+		families, execErr := s.q.SweepRevokedFamilies(ctx, q,
+			oauth2serverdb.SweepRevokedFamiliesParams{Now: horizon})
 		if execErr != nil {
-			return platformerrors.Wrap(execErr, "sweeping lapsed client registrations")
+			return platformerrors.Wrap(execErr, "sweeping elapsed family revocations")
 		}
 
-		swept = codes + access + refresh + clients
+		swept = codes + access + refresh + clients + families
 
 		return nil
-	}); err != nil {
+	}, database.RetryOnConflict(conflictAttempts)); err != nil {
 		s.sweepErrorsCounter.Add(ctx, 1)
 
 		return 0, op.Error(err, "sweeping expired oauth2 records")
@@ -767,28 +729,4 @@ func (s *Store) readError(op observability.Operation, err error, description str
 	}
 
 	return op.Error(err, "%s", description)
-}
-
-// redemptionOutcome explains a consume that the guarded UPDATE refused.
-//
-// It is shared by the code and refresh paths because the rule is the same one
-// and getting it different in two places is exactly how a store ends up
-// reporting a replay for something that merely expired. A replayed credential
-// comes back with its record — the caller needs it to revoke what the
-// credential issued — and an expired one does not, because there is nothing to
-// revoke and the record would only invite the caller to act on it.
-func redemptionOutcome[T any](record *T, redeemedAt, now, expiresAt time.Time) (*T, error) {
-	if !redeemedAt.IsZero() {
-		return record, oauth2server.ErrAlreadyRedeemed
-	}
-
-	if !now.Before(expiresAt) {
-		return nil, oauth2server.ErrExpired
-	}
-
-	// Neither redeemed nor expired, and yet the UPDATE matched nothing. The
-	// only way to reach this is another transaction changing the row between
-	// the two statements, which the transaction is supposed to prevent — so it
-	// is reported as unusable rather than quietly retried.
-	return nil, oauth2server.ErrExpired
 }

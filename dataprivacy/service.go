@@ -7,21 +7,21 @@ import (
 	"io"
 	"maps"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/operations"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/operations"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/uploads"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/uploads"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -239,7 +239,7 @@ func (s *StoreService) Submit(
 	held := t == RequestErasure && s.cfg.ConfirmationWindow > 0
 	if held {
 		req.Status = StatusAwaitingConfirmation
-		req.ExpiresAt = now.Add(s.cfg.ConfirmationWindow)
+		req.ExpiresAt = now.Add(s.cfg.ConfirmationWindow.Duration())
 	}
 
 	op.Set(requestIDKey, req.ID).Set(statusKey, string(req.Status))
@@ -536,7 +536,7 @@ func (s *StoreService) Download(ctx context.Context, scope *tenancy.Scope, reque
 
 	url, err := signer.SignedURL(ctx, req.ArtifactRef, &uploads.SignedURLOptions{
 		Method: "GET",
-		Expiry: s.cfg.SignedURLTTL,
+		Expiry: s.cfg.SignedURLTTL.Duration(),
 	})
 	if err != nil {
 		// Implementing URLSigner is not being able to sign. objectstorage's

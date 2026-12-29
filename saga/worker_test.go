@@ -9,8 +9,9 @@ import (
 	"testing"
 	"time"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/retry"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/retry"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -969,7 +970,7 @@ func TestWorker_Lifecycle(T *testing.T) {
 		registry := registryWith(t, "orders", noopStep("one"))
 
 		cfg := testWorkerConfig()
-		cfg.PollInterval = time.Millisecond
+		cfg.PollInterval = primitivesconfig.Duration(time.Millisecond)
 
 		worker, err := NewWorker(t.Context(), cfg, env.client, store, registry, newScopedLocker(t))
 		must.NoError(t, err)
@@ -1049,7 +1050,7 @@ func TestNewWorker(T *testing.T) {
 		registry := registryWith(t, "orders", noopStep("one"))
 
 		cfg := testWorkerConfig()
-		cfg.LeaseDuration = time.Second
+		cfg.LeaseDuration = primitivesconfig.Duration(time.Second)
 
 		_, err := NewWorker(t.Context(), cfg, env.client, store, registry, newScopedLocker(t))
 		test.Error(t, err)

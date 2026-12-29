@@ -15,7 +15,7 @@ import (
 	"database/sql"
 	"sync/atomic"
 
-	"github.com/primandproper/primitives-go/v2/database"
+	"github.com/primandproper/primitives-go/v3/database"
 )
 
 // Tx is a database.Tx that counts every statement sent through it.

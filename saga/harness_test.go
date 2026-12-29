@@ -11,23 +11,24 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/saga/internal/queries"
-	"github.com/primandproper/platform-go/v15/saga/migrations"
+	"github.com/primandproper/platform-go/v16/saga/internal/queries"
+	"github.com/primandproper/platform-go/v16/saga/migrations"
 
-	cachememory "github.com/primandproper/primitives-go/v2/cache/memory"
-	"github.com/primandproper/primitives-go/v2/clock"
-	clockmock "github.com/primandproper/primitives-go/v2/clock/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/distributedlock"
-	lockmemory "github.com/primandproper/primitives-go/v2/distributedlock/memory"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/idempotency"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	metricsmock "github.com/primandproper/primitives-go/v2/observability/metrics/mock"
+	cachememory "github.com/primandproper/primitives-go/v3/cache/memory"
+	"github.com/primandproper/primitives-go/v3/clock"
+	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/distributedlock"
+	lockmemory "github.com/primandproper/primitives-go/v3/distributedlock/memory"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/idempotency"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsmock "github.com/primandproper/primitives-go/v3/observability/metrics/mock"
 
 	"github.com/shoenig/test/must"
 	"go.opentelemetry.io/otel/metric"
@@ -62,6 +63,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // stubClock is a manually advanced clock. Backoff, delays, and leases are all
 // functions of elapsed time and these tests need minutes of it, so they control
@@ -280,13 +282,13 @@ func testWorkerConfig() *WorkerConfig {
 	cfg := &WorkerConfig{}
 	cfg.EnsureDefaults()
 
-	cfg.PollInterval = time.Millisecond
+	cfg.PollInterval = config.Duration(time.Millisecond)
 	cfg.Backoff.MaxAttempts = 2
-	cfg.Backoff.InitialDelay = time.Millisecond
-	cfg.Backoff.MaxDelay = time.Millisecond
+	cfg.Backoff.InitialDelay = config.Duration(time.Millisecond)
+	cfg.Backoff.MaxDelay = config.Duration(time.Millisecond)
 	cfg.CompensationBackoff.MaxAttempts = 2
-	cfg.CompensationBackoff.InitialDelay = time.Millisecond
-	cfg.CompensationBackoff.MaxDelay = time.Millisecond
+	cfg.CompensationBackoff.InitialDelay = config.Duration(time.Millisecond)
+	cfg.CompensationBackoff.MaxDelay = config.Duration(time.Millisecond)
 
 	return cfg
 }

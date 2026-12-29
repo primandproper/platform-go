@@ -7,16 +7,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/webauthnsessions/migrations"
 
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/shoenig/test/must"
@@ -55,6 +55,7 @@ func (c *testClientConfig) GetMaxOpenConns() int {
 }
 
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // fakeClock is a Clock whose reading only moves when a test moves it, ticking
 // on whatever the ambient time package provides.
@@ -208,6 +209,7 @@ func (l *recordingLogger) count(message string) int {
 func testSession(challenge string) *webauthn.SessionData {
 	return &webauthn.SessionData{
 		Challenge:            challenge,
+		Ceremony:             webauthn.CeremonyLogin,
 		RelyingPartyID:       "example.com",
 		UserID:               []byte("user-handle"),
 		AllowedCredentialIDs: [][]byte{[]byte("credential-one")},
