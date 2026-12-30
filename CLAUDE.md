@@ -17,7 +17,7 @@ which this module requires. Single module, Go 1.27.
 
 ```bash
 make format         # Format all Go code (imports, field alignment, tag alignment, gofmt)
-make lint           # Run golangci-lint (Docker) + shellcheck
+make lint           # Run golangci-lint (Docker) + shellcheck + the code tour check
 make format lint    # Typical workflow: format then lint
 make test           # Run tests (race detector, shuffle, failfast)
 make build          # Build all packages
@@ -183,6 +183,18 @@ reader opened the file for. The test is whether the copies face the same seam.
   `.scripts/test.sh false` runs the suite without them
 - `make test` runs every package (`./...`)
 - Test command: `CGO_ENABLED=1 RUN_CONTAINER_TESTS=<true|false> go test -shuffle=on -race -vet=all -failfast`
+
+## Code tours
+
+`.tours/` holds guided tours of this code, walked with [Docent](https://github.com/primandproper/docent). Keeping them
+true is part of changing the code:
+
+- If your change edits code a tour points at, or makes a tour's prose untrue, update the tour in the same PR.
+- `make lint_tours` names the steps whose code changed. Code that only moved passes. It can't see prose made wrong by
+  a change elsewhere, so look for that yourself: `rg <name> .tours` for whatever you renamed or removed.
+- For each step it names, read the step and fix what's no longer true, then run
+  `docent stamp --working-tree <tour>`. Never stamp without reading: the stamp says the step is still right.
+- `docent guide` is the authoring guide. New code doesn't need a new tour unless one is asked for.
 
 ## Linting
 
