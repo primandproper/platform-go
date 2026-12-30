@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
 )
@@ -22,12 +24,12 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		cfg := validConfig()
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultRetention, cfg.Retention)
+		test.EqOp(t, DefaultRetention, cfg.Retention.Duration())
 		test.EqOp(t, DefaultMaxAttempts, cfg.MaxAttempts)
 		test.EqOp(t, DefaultMaxClaimBatch, cfg.MaxClaimBatch)
 		test.EqOp(t, DefaultReapBatchSize, cfg.ReapBatchSize)
 		test.EqOp(t, uint(DefaultWriteAttempts), cfg.WriteAttempts)
-		test.EqOp(t, DefaultMinWakeInterval, cfg.MinWakeInterval)
+		test.EqOp(t, DefaultMinWakeInterval, cfg.MinWakeInterval.Duration())
 		test.EqOp(t, "scheduled_timers", cfg.resolvedTable())
 	})
 
@@ -35,11 +37,11 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		t.Parallel()
 
 		cfg := validConfig()
-		cfg.Retention = time.Hour
+		cfg.Retention = primitivesconfig.Duration(time.Hour)
 		cfg.MaxClaimBatch = 7
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Hour, cfg.Retention)
+		test.EqOp(t, time.Hour, cfg.Retention.Duration())
 		test.EqOp(t, 7, cfg.MaxClaimBatch)
 	})
 
@@ -79,10 +81,10 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		t.Parallel()
 
 		for name, mutate := range map[string]func(*Config){
-			"sub-second retention":     func(cfg *Config) { cfg.Retention = time.Millisecond },
+			"sub-second retention":     func(cfg *Config) { cfg.Retention = primitivesconfig.Duration(time.Millisecond) },
 			"empty claim batch":        func(cfg *Config) { cfg.MaxClaimBatch = -1 },
 			"empty reap batch":         func(cfg *Config) { cfg.ReapBatchSize = -1 },
-			"sub-millisecond wake":     func(cfg *Config) { cfg.MinWakeInterval = time.Microsecond },
+			"sub-millisecond wake":     func(cfg *Config) { cfg.MinWakeInterval = primitivesconfig.Duration(time.Microsecond) },
 			"no write attempts at all": func(cfg *Config) { cfg.WriteAttempts = 0 },
 		} {
 			cfg := validConfig()
@@ -139,9 +141,9 @@ func TestWorkerConfig(T *testing.T) {
 		cfg := &WorkerConfig{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultWorkerPoll, cfg.Poll)
-		test.EqOp(t, DefaultWorkerLease, cfg.Lease)
-		test.EqOp(t, DefaultWorkerRetryDelay, cfg.RetryDelay)
+		test.EqOp(t, DefaultWorkerPoll, cfg.Poll.Duration())
+		test.EqOp(t, DefaultWorkerLease, cfg.Lease.Duration())
+		test.EqOp(t, DefaultWorkerRetryDelay, cfg.RetryDelay.Duration())
 		test.EqOp(t, DefaultWorkerBatch, cfg.Batch)
 		test.EqOp(t, DefaultWorkerConcurrency, cfg.Concurrency)
 

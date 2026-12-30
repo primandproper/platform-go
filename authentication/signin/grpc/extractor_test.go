@@ -11,26 +11,26 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	signinclient "github.com/primandproper/platform-go/v15/authentication/signin/grpc/client"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
-	refreshmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/identity/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	signinclient "github.com/primandproper/platform-go/v16/authentication/signin/grpc/client"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
+	refreshmigrations "github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/identity/migrations"
 
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens/jwt"
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens/jwt"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -71,7 +71,7 @@ func rolePolicy(_ context.Context, principal callers.Principal) (authorization.G
 type extractorHarness struct {
 	db     database.Client
 	store  identity.Store
-	signer *jwt.Signer
+	signer *jwt.Issuer
 	svc    *signin.Service
 
 	// refresh is the store svc mints refresh tokens into, for the tests that
@@ -117,10 +117,11 @@ func newExtractorHarness(t *testing.T) *extractorHarness {
 	refreshStore, err := refreshtokens.NewSQLStore(&refreshtokens.Config{TablePrefix: prefix}, db)
 	must.NoError(t, err)
 
-	signer, err := jwt.NewSigner("extractor", "extractor", []byte("a-signing-key-for-the-extractor-suite"))
+	signer, err := jwt.NewIssuer("extractor", "extractor", "k1",
+		tokens.Keyset{"k1": tokens.SigningKey("a-signing-key-for-the-extractor-suite")})
 	must.NoError(t, err)
 
-	svc, err := signin.NewService(db, store, argon2.NewArgon2Authenticator(), signer, []string{"owner"},
+	svc, err := signin.NewService(db, store, newArgon2(t), signer, []string{"owner"},
 		signin.WithAdminServiceRoles(serviceAdminRole),
 		signin.WithRefreshTokenStore(refreshStore),
 		signin.WithImpersonationPolicy(func(context.Context, *identity.User, *identity.User) error { return nil }),
@@ -463,7 +464,7 @@ func TestPrincipalExtractor_WithSignInCheck(T *testing.T) {
 	T.Run("a token its login has replaced names nobody, where the service refuses them", func(t *testing.T) {
 		t.Parallel()
 
-		refusing, err := signin.NewService(h.db, h.store, argon2.NewArgon2Authenticator(), h.signer, []string{"owner"},
+		refusing, err := signin.NewService(h.db, h.store, newArgon2(t), h.signer, []string{"owner"},
 			signin.WithRefreshTokenStore(h.refresh),
 			signin.WithSupersededTokenRefusal(),
 		)
@@ -927,7 +928,7 @@ func TestPrincipalExtractor_interceptor(T *testing.T) {
 	T.Run("a token with no ID, under a check refusing superseded tokens, is unauthenticated, not unavailable", func(t *testing.T) {
 		t.Parallel()
 
-		refusing, err := signin.NewService(h.db, h.store, argon2.NewArgon2Authenticator(), h.signer, []string{"owner"},
+		refusing, err := signin.NewService(h.db, h.store, newArgon2(t), h.signer, []string{"owner"},
 			signin.WithRefreshTokenStore(h.refresh),
 			signin.WithSupersededTokenRefusal(),
 		)
@@ -977,4 +978,14 @@ func (failingDirectory) GetPrincipal(
 	context.Context, database.SQLQueryExecutor, tenancy.Scope, string, string,
 ) (*identity.Principal, error) {
 	return nil, platformerrors.New("the directory's database is down")
+}
+
+// newArgon2 is a password hasher at its default cost.
+func newArgon2(tb testing.TB) *argon2.Authenticator {
+	tb.Helper()
+
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	return hasher
 }

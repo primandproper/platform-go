@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/series/migrations"
+	"github.com/primandproper/platform-go/v16/series/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 )
@@ -36,6 +36,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return max(1, c.maxOpenConns) }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // The tenants the suite stores series in. otherScope is the neighbor whose rows
 // must never appear in testScope's answers.

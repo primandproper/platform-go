@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/identity"
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"google.golang.org/protobuf/reflect/protoreflect"

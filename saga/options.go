@@ -1,11 +1,11 @@
 package saga
 
 import (
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/idempotency"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/idempotency"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // OutboxPublisherOption configures an outbox-backed EventPublisher.

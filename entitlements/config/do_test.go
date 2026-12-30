@@ -4,15 +4,15 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/entitlements"
-	"github.com/primandproper/platform-go/v15/metering"
+	"github.com/primandproper/platform-go/v16/entitlements"
+	"github.com/primandproper/platform-go/v16/metering"
 
-	"github.com/primandproper/primitives-go/v2/cache"
-	"github.com/primandproper/primitives-go/v2/cache/memory"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/featureflags"
-	featureflagsnoop "github.com/primandproper/primitives-go/v2/featureflags/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/cache"
+	"github.com/primandproper/primitives-go/v3/cache/memory"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/featureflags"
+	featureflagsnoop "github.com/primandproper/primitives-go/v3/featureflags/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"

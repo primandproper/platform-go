@@ -3,12 +3,12 @@ package signin
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/identity"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // RecoveryCodeStore is where a user's recovery codes live, and it is optional: a
@@ -16,7 +16,7 @@ import (
 // two recovery code doors refuse with [ErrRecoveryCodesNotConfigured].
 //
 // This module ships a SQL implementation,
-// [github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes],
+// [github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes],
 // together with the DDL it needs.
 //
 // What an implementation owes its callers is not "these methods". It is the
@@ -291,7 +291,7 @@ func (s *Service) checkSecondFactorCode(
 	code string,
 	acceptRecoveryCode bool,
 ) (bool, error) {
-	if err := s.verifier.Verify(ctx, user.TwoFactorSecret, code); err == nil {
+	if _, err := s.verifier.Verify(ctx, user.TwoFactorSecret, code); err == nil {
 		return false, nil
 	}
 

@@ -5,17 +5,17 @@ import (
 	stderrors "errors"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/identity"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -55,7 +55,7 @@ const padKey = "password_reset.padded"
 // other people's email addresses, and one that could also read the whole
 // directory or archive a user is one that could be made to.
 //
-// The write is [github.com/primandproper/platform-go/v15/identity.CredentialStore]'s,
+// The write is [github.com/primandproper/platform-go/v16/identity.CredentialStore]'s,
 // and it is reached as a store rather than through identity's Service
 // deliberately. identity.Service.UpdateUserPassword opens a transaction of its
 // own, which is the one thing this flow cannot afford: [Store.Consume] decides

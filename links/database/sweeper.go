@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/links/database/internal/linksdb"
+	"github.com/primandproper/platform-go/v16/links/database/internal/linksdb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 )
 
 // sweptKey is this store's one observability key.

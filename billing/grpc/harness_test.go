@@ -8,19 +8,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/billing"
-	"github.com/primandproper/platform-go/v15/billing/billingpb"
-	billinggrpc "github.com/primandproper/platform-go/v15/billing/grpc"
-	"github.com/primandproper/platform-go/v15/billing/migrations"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/errormappers"
+	"github.com/primandproper/platform-go/v16/billing"
+	"github.com/primandproper/platform-go/v16/billing/billingpb"
+	billinggrpc "github.com/primandproper/platform-go/v16/billing/grpc"
+	"github.com/primandproper/platform-go/v16/billing/migrations"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/errormappers"
 
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 )
@@ -82,6 +82,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // prefixCounter names a fresh set of tables per subtest, since the external id
 // columns carry unique indexes and subtests share one database.

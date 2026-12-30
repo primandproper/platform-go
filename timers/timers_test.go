@@ -9,10 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
+	"github.com/primandproper/primitives-go/v3/clock"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/shoenig/test"
@@ -42,7 +43,7 @@ func (c *stubClient) Reader() database.SQLQueryExecutor { return nil }
 func (c *stubClient) Writer() database.SQLQueryExecutor { return nil }
 func (c *stubClient) Close() error                      { return nil }
 func (c *stubClient) CurrentTime() time.Time            { return time.Time{} }
-func (c *stubClient) WithTransaction(context.Context, func(database.Tx) error) error {
+func (c *stubClient) WithTransaction(context.Context, func(database.Tx) error, ...database.TxOption) error {
 	return nil
 }
 
@@ -269,7 +270,7 @@ func failingClient(err error) database.Client {
 		DialectFunc: func() dialect.Dialect { return dialect.Postgres },
 		WriterFunc:  func() database.SQLQueryExecutor { return exec },
 		ReaderFunc:  func() database.SQLQueryExecutor { return exec },
-		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error) error {
+		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 			return fn(database.NewTxForTesting(exec))
 		},
 	}
@@ -355,7 +356,7 @@ func TestNew_RejectsAConfigThatSurvivesDefaulting(T *testing.T) {
 	T.Parallel()
 
 	_, err := New[string](T.Context(),
-		&Config{Name: "trials", MinWakeInterval: time.Nanosecond}, postgresClient())
+		&Config{Name: "trials", MinWakeInterval: primitivesconfig.Duration(time.Nanosecond)}, postgresClient())
 
 	must.Error(T, err)
 	test.StrContains(T, err.Error(), "validating timers config")

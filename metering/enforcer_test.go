@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/cache"
-	cachemock "github.com/primandproper/primitives-go/v2/cache/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
+	"github.com/primandproper/primitives-go/v3/cache"
+	cachemock "github.com/primandproper/primitives-go/v3/cache/mock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -97,7 +97,7 @@ func TestNewQuotaEnforcer(T *testing.T) {
 			WithEnforcerLogger(nil), WithEnforcerTracerProvider(nil), WithEnforcerMetricsProvider(nil))
 		must.NoError(t, err)
 
-		test.EqOp(t, DefaultStaleness, enforcer.cfg.Staleness)
+		test.EqOp(t, DefaultStaleness, enforcer.cfg.Staleness.Duration())
 		test.EqOp(t, DefaultCachePrefix, enforcer.cfg.CachePrefix)
 		test.NotNil(t, enforcer.clock)
 		test.NotNil(t, enforcer.quotas)

@@ -4,12 +4,12 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/identity"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

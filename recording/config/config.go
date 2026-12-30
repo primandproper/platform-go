@@ -34,13 +34,13 @@ package recordingcfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/recording"
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/recording"
+	"github.com/primandproper/platform-go/v16/webhooks"
 
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

@@ -8,15 +8,15 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/shredding"
-	"github.com/primandproper/platform-go/v15/shredding/migrations"
+	"github.com/primandproper/platform-go/v16/shredding"
+	"github.com/primandproper/platform-go/v16/shredding/migrations"
 
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption"
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption/aes"
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption/kms/local"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/kms/local"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
 )
 
 // The lifecycle in full: a column encrypted under its subject's own key, and
@@ -154,3 +154,4 @@ func (c *exampleClientConfig) GetPingWaitPeriod() time.Duration  { return time.M
 func (c *exampleClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *exampleClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *exampleClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *exampleClientConfig) GetLogQueries() bool               { return false }

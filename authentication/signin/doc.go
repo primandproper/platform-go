@@ -15,7 +15,7 @@ nothing, and holds no schema of its own.
 The refusals are one sentinel. An unknown handle, a wrong password and a wrong
 second-factor code all come back as [ErrInvalidCredentials], because telling
 them apart is telling an attacker which half of the guess was right —
-[github.com/primandproper/primitives-go/v2/authentication.Authenticator] says as
+[github.com/primandproper/primitives-go/v3/authentication.Authenticator] says as
 much where it declines to ship a mismatch sentinel of its own, and this is the
 caller it meant. An unknown handle also costs the same password hash a known one
 does, so the two are not told apart by a stopwatch either.
@@ -56,7 +56,7 @@ stolen token from a shared session nobody can see into a detected event that
 signs both parties out.
 
 Where those tokens live is
-[github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens],
+[github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens],
 and it is a subpackage rather than a table this package holds because it is
 optional: a service built without [WithRefreshTokenStore] mints one token per
 sign-in and owns no schema at all, which is what this package was before rotation
@@ -162,7 +162,7 @@ single-use codes, minted by [Service.ReplaceRecoveryCodes] behind the password
 and a second factor, shown once, and kept on paper.
 
 They live in
-[github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes],
+[github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes],
 a third optional store beside the other two, and the seam is
 [RecoveryCodeStore]. A service built without [WithRecoveryCodeStore] behaves
 exactly as it did before they existed. One built with it accepts a recovery code
@@ -283,7 +283,7 @@ proves nothing new about how it began.
 # What is not here
 
 No session. This package hands back tokens. What a consumer does with them — a
-cookie through [github.com/primandproper/platform-go/v15/sessions], an
+cookie through [github.com/primandproper/platform-go/v16/sessions], an
 Authorization header, a gRPC credential — is theirs. Nothing in this package
 reads a request.
 
@@ -303,7 +303,7 @@ gives.
 A family is not a counter-example to that, and the distinction is worth stating
 because the two are easy to confuse. A family is a group of credentials this
 package minted; a session is a record of a caller that something turns a request
-back into. [github.com/primandproper/platform-go/v15/sessions] has a store, an
+back into. [github.com/primandproper/platform-go/v16/sessions] has a store, an
 identifier and a revocation of its own, and it is a different mechanism for a
 different job — which is why the vocabulary here is "family" throughout, and why
 the one place the two spellings meet is [ClaimFamilyID], where a wire convention
@@ -311,9 +311,9 @@ is translated once.
 
 No passkeys and no password reset. Each is a flow of its own over an engine
 this module already ships —
-[github.com/primandproper/primitives-go/v2/authentication/webauthn],
-[github.com/primandproper/platform-go/v15/authentication/passwordreset],
-[github.com/primandproper/platform-go/v15/links] — and each is its own addition
+[github.com/primandproper/primitives-go/v3/authentication/webauthn],
+[github.com/primandproper/platform-go/v16/authentication/passwordreset],
+[github.com/primandproper/platform-go/v16/links] — and each is its own addition
 rather than a branch inside the password flow.
 
 # Registration, and the credential it carries
@@ -360,7 +360,7 @@ is refused for anybody who does.
 That refusal is what keeps the second one narrow. An outstanding link furnishes
 an account that has no password, once; against an account that has one it can do
 nothing, and somebody who has forgotten theirs goes through
-[github.com/primandproper/platform-go/v15/authentication/passwordreset] instead.
+[github.com/primandproper/platform-go/v16/authentication/passwordreset] instead.
 Attaching does not spend the link, so the same click can go on to verify — which
 is the order a consumer doing both from one page wants.
 

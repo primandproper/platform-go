@@ -4,13 +4,14 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
-	refreshtokenmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
+	refreshtokenmigrations "github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -35,7 +36,8 @@ func TestNewJobs(T *testing.T) {
 
 		test.EqOp(t, RefreshTokenSweepJobName, built[0].Name)
 		test.EqOp(t, DefaultSweepInterval, built[0].Interval)
-		test.EqOp(t, DefaultSweepJobLeaseTTL, built[0].LeaseTTL)
+		// Derived by the scheduler: the default is shorter than the interval.
+		test.EqOp(t, time.Duration(0), built[0].LeaseTTL)
 
 		must.NoError(t, built[0].Run(t.Context()))
 		test.EqOp(t, 1, calls)

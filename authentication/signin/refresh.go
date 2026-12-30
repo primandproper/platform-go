@@ -4,13 +4,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/identity"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/idempotency"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/idempotency"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // RefreshToken is one stored refresh token, as a RefreshTokenStore hands it
@@ -58,7 +58,7 @@ type RefreshToken struct {
 	// ended as a unit when a spent token is presented again.
 	//
 	// It is deliberately not called a session.
-	// [github.com/primandproper/platform-go/v15/sessions] is a different package
+	// [github.com/primandproper/platform-go/v16/sessions] is a different package
 	// with its own store and its own revocation, and one mechanism answering to
 	// one name in two places is the drift a shared vocabulary exists to prevent.
 	FamilyID string `json:"familyID"`
@@ -277,7 +277,7 @@ func (e *RefreshTokenReusedError) Unwrap() error { return ErrRefreshTokenReused 
 // RefreshTokenStore is where a sign-in's refresh tokens live.
 //
 // This module ships a SQL implementation together with the DDL it needs —
-// [github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens]
+// [github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens]
 // — so adopting rotation does not mean writing this. The interface exists
 // because the flow and its storage are genuinely separable, and because a
 // service that names none of it mints no refresh tokens at all: rotation is
@@ -336,7 +336,7 @@ func (e *RefreshTokenReusedError) Unwrap() error { return ErrRefreshTokenReused 
 //
 // The third answer is a key the client mints once per logical exchange, outside
 // its retry loop, and sends on every attempt — the convention
-// [github.com/primandproper/primitives-go/v2/idempotency] already defines, and
+// [github.com/primandproper/primitives-go/v3/idempotency] already defines, and
 // the metadata entry this package's own gRPC client stamps on this one RPC. The
 // store records that key with the spend, so a later
 // presentation of the same token bearing the same key is recognizable as the
@@ -593,7 +593,7 @@ type RefreshTokenStore interface {
 // row, so a user banned, terminated or removed from the account since they
 // signed in is refused here rather than carried by a family for as long as it
 // lives. On this module's directory that refusal is
-// [github.com/primandproper/platform-go/v15/identity.ErrSignInNotAdmitted], which
+// [github.com/primandproper/platform-go/v16/identity.ErrSignInNotAdmitted], which
 // identity.Store.GetPrincipal returns instead of a Principal; [ErrUserBanned],
 // [ErrUserTerminated] and [ErrUserUnverified] are what a [Directory] that does not
 // enforce status of its own produces here. Either way the exchange refuses and
@@ -617,7 +617,7 @@ type RefreshTokenStore interface {
 // token reads from here as the theft it is indistinguishable from.
 //
 // A caller that puts an idempotency key on ctx —
-// [github.com/primandproper/primitives-go/v2/idempotency.WithKey], which this
+// [github.com/primandproper/primitives-go/v3/idempotency.WithKey], which this
 // module's gRPC surface fills from the conventional `idempotency-key` metadata —
 // gets the other answer, through [RefreshTokenStore.RedeemIdempotently]. The retry is answered with a *fresh* successor
 // and the one the lost response carried is revoked, so the client ends up with

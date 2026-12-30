@@ -3,7 +3,7 @@ package rbac
 import (
 	"testing"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
+	"github.com/primandproper/primitives-go/v3/authorization"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

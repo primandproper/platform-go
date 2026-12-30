@@ -5,15 +5,15 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/internal/sentinelmatrix"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/internal/sentinelmatrix"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	httperrors "github.com/primandproper/primitives-go/v2/errors/http"
-	"github.com/primandproper/primitives-go/v2/observability"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	httperrors "github.com/primandproper/primitives-go/v3/errors/http"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -368,7 +368,7 @@ func TestRegister_installsTheClientSafeReasons(T *testing.T) {
 func TestRegister_theReasonSurvivesStripping(T *testing.T) {
 	T.Parallel()
 
-	interceptor := grpcerrors.UnaryErrorEncodingInterceptor()
+	interceptor := grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail())
 
 	_, err := interceptor(
 		T.Context(),

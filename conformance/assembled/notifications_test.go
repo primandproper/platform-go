@@ -3,10 +3,10 @@ package assembled_test
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/notifications"
+	"github.com/primandproper/platform-go/v16/notifications"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // notify is the Notified action: what a consumer's application does when

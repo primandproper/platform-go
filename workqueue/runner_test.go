@@ -9,7 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue/internal/workqueuedb"
+	"github.com/primandproper/platform-go/v16/workqueue/internal/workqueuedb"
+
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -19,10 +21,10 @@ import (
 // test and still satisfy the cross-field rule between Lease and ExtendInterval.
 func runnerConfig() *RunnerConfig {
 	return &RunnerConfig{
-		Poll:           10 * time.Millisecond,
-		Lease:          time.Second,
-		ExtendInterval: 100 * time.Millisecond,
-		RetryDelay:     time.Minute,
+		Poll:           primitivesconfig.Duration(10 * time.Millisecond),
+		Lease:          primitivesconfig.Duration(time.Second),
+		ExtendInterval: primitivesconfig.Duration(100 * time.Millisecond),
+		RetryDelay:     primitivesconfig.Duration(time.Minute),
 		Batch:          10,
 		Concurrency:    4,
 	}
@@ -57,14 +59,14 @@ func TestNewRunner(T *testing.T) {
 			func(context.Context, Item[string]) error { return nil })
 		must.NoError(t, err)
 
-		test.EqOp(t, DefaultRunnerPoll, r.cfg.Poll)
-		test.EqOp(t, DefaultRunnerLease, r.cfg.Lease)
+		test.EqOp(t, DefaultRunnerPoll, r.cfg.Poll.Duration())
+		test.EqOp(t, DefaultRunnerLease, r.cfg.Lease.Duration())
 		test.EqOp(t, DefaultRunnerBatch, r.cfg.Batch)
 		test.EqOp(t, DefaultRunnerConcurrency, r.cfg.Concurrency)
 
 		// Derived from the lease rather than taken from a constant, so a
 		// shortened lease shortens the heartbeat that keeps it alive.
-		test.EqOp(t, DefaultRunnerLease/DefaultRunnerExtendDivisor, r.cfg.ExtendInterval)
+		test.EqOp(t, DefaultRunnerLease/DefaultRunnerExtendDivisor, r.cfg.ExtendInterval.Duration())
 	})
 
 	// A runner with nothing to call would claim every item and complete it,
@@ -146,7 +148,7 @@ func TestNewRunner(T *testing.T) {
 		// path. Against the declared batch of ten, a pass of two reads as short,
 		// this Poll is taken, and the second claim never arrives inside the
 		// deadline below.
-		cfg.Poll = time.Hour
+		cfg.Poll = primitivesconfig.Duration(time.Hour)
 
 		var claims atomic.Int64
 
@@ -181,8 +183,8 @@ func TestNewRunner(T *testing.T) {
 		queue, _ := stubbedQueue(t)
 
 		cfg := runnerConfig()
-		cfg.Lease = time.Second
-		cfg.ExtendInterval = 900 * time.Millisecond
+		cfg.Lease = primitivesconfig.Duration(time.Second)
+		cfg.ExtendInterval = primitivesconfig.Duration(900 * time.Millisecond)
 
 		_, err := NewRunner(t.Context(), cfg, queue,
 			func(context.Context, Item[string]) error { return nil })
@@ -262,7 +264,7 @@ func TestRunner_Pass(T *testing.T) {
 		// Held back rather than handed straight back: without the delay a failing
 		// item comes right back and spins against whatever it failed on.
 		for i := range released {
-			test.EqOp(t, r.cfg.RetryDelay.Microseconds(), released[i].DelayMicroseconds)
+			test.EqOp(t, r.cfg.RetryDelay.Duration().Microseconds(), released[i].DelayMicroseconds)
 		}
 	})
 
@@ -410,8 +412,8 @@ func TestRunner_ExtendsWhileAHandlerRuns(T *testing.T) {
 	extended := make(chan struct{}, 1)
 
 	r, stub := newTestRunner(T, func(cfg *RunnerConfig) {
-		cfg.Lease = time.Second
-		cfg.ExtendInterval = 100 * time.Millisecond
+		cfg.Lease = primitivesconfig.Duration(time.Second)
+		cfg.ExtendInterval = primitivesconfig.Duration(100 * time.Millisecond)
 	}, func(ctx context.Context, _ Item[string]) error {
 		// Held open until the heartbeat has fired at least once, rather than for
 		// a fixed stretch: the property is that an extension arrives while the
@@ -444,7 +446,7 @@ func TestRunner_ExtendsWhileAHandlerRuns(T *testing.T) {
 	completed, released, extensions := stub.calls()
 	must.Greater(T, 0, len(extensions))
 	test.Eq(T, []string{"slow"}, extensions[0].ItemKeys)
-	test.EqOp(T, r.cfg.Lease.Microseconds(), extensions[0].LeaseMicroseconds)
+	test.EqOp(T, r.cfg.Lease.Duration().Microseconds(), extensions[0].LeaseMicroseconds)
 
 	// The claim's own name, so an extension from a worker that lost the item
 	// matches nothing rather than pinning it to a claim nobody is working under.
@@ -464,8 +466,8 @@ func TestRunner_StopsExtendingAFinishedItem(T *testing.T) {
 	T.Parallel()
 
 	r, stub := newTestRunner(T, func(cfg *RunnerConfig) {
-		cfg.Lease = time.Second
-		cfg.ExtendInterval = 100 * time.Millisecond
+		cfg.Lease = primitivesconfig.Duration(time.Second)
+		cfg.ExtendInterval = primitivesconfig.Duration(100 * time.Millisecond)
 	}, func(_ context.Context, item Item[string]) error {
 		if item.Key == "quick" {
 			return nil

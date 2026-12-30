@@ -77,16 +77,18 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	magiclinkmigrations "github.com/primandproper/platform-go/v15/authentication/signin/magiclinks/migrations"
-	recoverycodemigrations "github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes/migrations"
-	refreshtokenmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
-	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	magiclinkmigrations "github.com/primandproper/platform-go/v16/authentication/signin/magiclinks/migrations"
+	recoverycodemigrations "github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes/migrations"
+	refreshtokenmigrations "github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens/migrations"
+	"github.com/primandproper/platform-go/v16/internal/scheduledjob"
+	"github.com/primandproper/platform-go/v16/internal/subdefaults"
 
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/errors"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/errors"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -155,22 +157,22 @@ type Config struct {
 
 	// TokenTTL is how long an ordinary sign-in's token lives. Unset takes
 	// signin.DefaultTokenTTL.
-	TokenTTL time.Duration `env:"TOKEN_TTL" json:"tokenTTL,omitempty" yaml:"tokenTTL,omitempty"`
+	TokenTTL config.Duration `env:"TOKEN_TTL" json:"tokenTTL,omitempty" yaml:"tokenTTL,omitempty"`
 
 	// AdminTokenTTL is how long an administrative sign-in's token lives. Unset
 	// takes signin.DefaultAdminTokenTTL.
-	AdminTokenTTL time.Duration `env:"ADMIN_TOKEN_TTL" json:"adminTokenTTL,omitempty" yaml:"adminTokenTTL,omitempty"`
+	AdminTokenTTL config.Duration `env:"ADMIN_TOKEN_TTL" json:"adminTokenTTL,omitempty" yaml:"adminTokenTTL,omitempty"`
 
 	// ImpersonationTokenTTL is how long an impersonation token lives. Unset
 	// takes signin.DefaultImpersonationTokenTTL. It does nothing without a
 	// registered signin.ImpersonationPolicy, which is what opens the door.
-	ImpersonationTokenTTL time.Duration `env:"IMPERSONATION_TOKEN_TTL" json:"impersonationTokenTTL,omitempty" yaml:"impersonationTokenTTL,omitempty"`
+	ImpersonationTokenTTL config.Duration `env:"IMPERSONATION_TOKEN_TTL" json:"impersonationTokenTTL,omitempty" yaml:"impersonationTokenTTL,omitempty"`
 
 	// HandleReminderFloor is the minimum time Service.RequestHandleReminder
 	// takes. Unset takes signin.DefaultHandleReminderFloor. Set it above the
 	// slowest mail send the deployment makes, as signin.WithHandleReminderFloor
 	// explains.
-	HandleReminderFloor time.Duration `env:"HANDLE_REMINDER_FLOOR" json:"handleReminderFloor,omitempty" yaml:"handleReminderFloor,omitempty"`
+	HandleReminderFloor config.Duration `env:"HANDLE_REMINDER_FLOOR" json:"handleReminderFloor,omitempty" yaml:"handleReminderFloor,omitempty"`
 }
 
 // RefreshTokensConfig is refresh-token rotation's block.
@@ -180,7 +182,7 @@ type RefreshTokensConfig struct {
 	// SweepInterval is how often expired rows are removed. Unset takes
 	// DefaultSweepInterval. Zero starts no sweeper, which is correct only when a
 	// scheduler calls Sweep for the fleet instead.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// TablePrefix is the namespace prepended to the refresh token table's name.
 	// It must match the prefix the migrations were rendered with.
@@ -197,11 +199,11 @@ type RefreshTokensConfig struct {
 
 	// TTL is how long an ordinary sign-in lasts. Unset takes
 	// signin.DefaultRefreshTokenTTL.
-	TTL time.Duration `env:"TTL" json:"ttl,omitempty" yaml:"ttl,omitempty"`
+	TTL config.Duration `env:"TTL" json:"ttl,omitempty" yaml:"ttl,omitempty"`
 
 	// AdminTTL is how long an administrative sign-in lasts. Unset takes
 	// signin.DefaultAdminRefreshTokenTTL.
-	AdminTTL time.Duration `env:"ADMIN_TTL" json:"adminTTL,omitempty" yaml:"adminTTL,omitempty"`
+	AdminTTL config.Duration `env:"ADMIN_TTL" json:"adminTTL,omitempty" yaml:"adminTTL,omitempty"`
 
 	// RefuseSupersededTokens makes signin.Service.CheckSignIn refuse an access
 	// token its login has since replaced, as signin.WithSupersededTokenRefusal
@@ -218,7 +220,7 @@ type MagicLinksConfig struct {
 
 	// SweepInterval is how often expired rows are removed. Unset takes
 	// DefaultSweepInterval. Zero starts no sweeper.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// TablePrefix is the namespace prepended to the sign-in link table's name.
 	// It must match the prefix the migrations were rendered with.
@@ -226,12 +228,12 @@ type MagicLinksConfig struct {
 
 	// TTL is how long a sign-in link stays redeemable. Unset takes
 	// signin.DefaultMagicLinkTTL.
-	TTL time.Duration `env:"TTL" json:"ttl,omitempty" yaml:"ttl,omitempty"`
+	TTL config.Duration `env:"TTL" json:"ttl,omitempty" yaml:"ttl,omitempty"`
 
 	// RequestFloor is the minimum time Service.RequestMagicLink takes. Unset
 	// takes signin.DefaultMagicLinkRequestFloor. Set it above the slowest mail
 	// send the deployment makes. signin.WithMagicLinkRequestFloor explains why.
-	RequestFloor time.Duration `env:"REQUEST_FLOOR" json:"requestFloor,omitempty" yaml:"requestFloor,omitempty"`
+	RequestFloor config.Duration `env:"REQUEST_FLOOR" json:"requestFloor,omitempty" yaml:"requestFloor,omitempty"`
 }
 
 // RecoveryCodesConfig is the recovery codes block.
@@ -269,7 +271,7 @@ type RegistrationConfig struct {
 
 	// VerificationLinkTTL is how long the link minted at registration stays
 	// answerable. Unset takes signin.DefaultVerificationLinkTTL.
-	VerificationLinkTTL time.Duration `env:"VERIFICATION_LINK_TTL" json:"verificationLinkTTL,omitempty" yaml:"verificationLinkTTL,omitempty"`
+	VerificationLinkTTL config.Duration `env:"VERIFICATION_LINK_TTL" json:"verificationLinkTTL,omitempty" yaml:"verificationLinkTTL,omitempty"`
 }
 
 var (
@@ -353,13 +355,13 @@ func (cfg *RegistrationConfig) ValidateWithContext(ctx context.Context) error {
 // holds one whose nil MagicLinks means the door is off.
 //
 // The three blocks held by value are defaulted here directly, because
-// cfgnorm.EnsureSubDefaults reaches only the pointer blocks.
+// subdefaults.Ensure reaches only the pointer blocks.
 func (cfg *Config) ValidateWithContext(ctx context.Context) error {
 	if err := cfgnorm.UnconfiguredToNil(cfg); err != nil {
 		return err
 	}
 
-	if err := cfgnorm.EnsureSubDefaults(cfg); err != nil {
+	if err := subdefaults.Ensure(cfg); err != nil {
 		return err
 	}
 

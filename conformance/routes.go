@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	dataprivacyhttp "github.com/primandproper/platform-go/v15/dataprivacy/http"
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
-	operationshttp "github.com/primandproper/platform-go/v15/operations/http"
+	dataprivacyhttp "github.com/primandproper/platform-go/v16/dataprivacy/http"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
+	operationshttp "github.com/primandproper/platform-go/v16/operations/http"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
+	"github.com/primandproper/primitives-go/v3/authorization"
 )
 
 // httpRoster is every route this module's HTTP surfaces mount, as the key

@@ -7,15 +7,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
 
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -362,7 +361,7 @@ func TestService_Register_agreements(T *testing.T) {
 		directory, err := identity.NewService(e.client, e.store, identity.WithHooks(hooks))
 		must.NoError(t, err)
 
-		svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"owner"},
+		svc, err := signin.NewService(e.client, e.store, newArgon2(t), e.issuer, []string{"owner"},
 			signin.WithRegistrar(directory),
 		)
 		must.NoError(t, err)
@@ -493,7 +492,7 @@ func TestService_Register_defaultOwnerRoles(T *testing.T) {
 
 		e := newEnv(t)
 
-		svc, err := signin.NewService(e.client, e.store, argon2.NewArgon2Authenticator(), e.issuer, []string{"founder"},
+		svc, err := signin.NewService(e.client, e.store, newArgon2(t), e.issuer, []string{"founder"},
 			append([]signin.ServiceOption{signin.WithRegistrar(e.directory)}, opts...)...)
 		must.NoError(t, err)
 

@@ -6,12 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	capitalismnoop "github.com/primandproper/primitives-go/v2/capitalism/noop"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	capitalismnoop "github.com/primandproper/primitives-go/v3/capitalism/noop"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -116,8 +117,8 @@ func TestNewFlusher(T *testing.T) {
 		// lease, and two flushers posting the same total concurrently is the
 		// duplicate charge no idempotency key can undo.
 		_, err := NewFlusher(t.Context(), &FlusherConfig{
-			FlushTimeout:  time.Minute,
-			LeaseDuration: time.Second,
+			FlushTimeout:  primitivesconfig.Duration(time.Minute),
+			LeaseDuration: primitivesconfig.Duration(time.Second),
 		}, store, mapper, &recordingReporter{})
 
 		test.Error(t, err)
@@ -846,7 +847,7 @@ func TestFlusher_backoff(T *testing.T) {
 		delay := env.flusher.backoff(attempts)
 
 		test.Greater(T, time.Duration(0), delay, test.Sprintf("attempts %d", attempts))
-		test.LessEq(T, env.flusher.cfg.Backoff.MaxDelay, delay, test.Sprintf("attempts %d", attempts))
+		test.LessEq(T, env.flusher.cfg.Backoff.MaxDelay.Duration(), delay, test.Sprintf("attempts %d", attempts))
 	}
 
 	// The floor, exercised rather than argued about. The loop above asks for a

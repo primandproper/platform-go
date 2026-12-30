@@ -5,53 +5,55 @@ import (
 	"net/http"
 	"slices"
 	"sync"
+	"testing"
 
-	"github.com/primandproper/platform-go/v15/audit/auditpb"
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	oauth2clientsgrpc "github.com/primandproper/platform-go/v15/authentication/oauth2clients/grpc"
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/oauth2clientspb"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/billing/billingpb"
-	billinggrpc "github.com/primandproper/platform-go/v15/billing/grpc"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/comments"
-	"github.com/primandproper/platform-go/v15/comments/commentspb"
-	commentsgrpc "github.com/primandproper/platform-go/v15/comments/grpc"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	dataprivacyhttp "github.com/primandproper/platform-go/v15/dataprivacy/http"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	"github.com/primandproper/platform-go/v15/issuereports"
-	issuereportsgrpc "github.com/primandproper/platform-go/v15/issuereports/grpc"
-	"github.com/primandproper/platform-go/v15/issuereports/issuereportspb"
-	mediaregistrygrpc "github.com/primandproper/platform-go/v15/mediaregistry/grpc"
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
-	notificationsgrpc "github.com/primandproper/platform-go/v15/notifications/grpc"
-	"github.com/primandproper/platform-go/v15/operations"
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	operationshttp "github.com/primandproper/platform-go/v15/operations/http"
-	"github.com/primandproper/platform-go/v15/privacyadapters"
-	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/platform-go/v15/settings"
-	settingsgrpc "github.com/primandproper/platform-go/v15/settings/grpc"
-	"github.com/primandproper/platform-go/v15/settings/settingspb"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
-	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	webhooksgrpc "github.com/primandproper/platform-go/v15/webhooks/grpc"
+	"github.com/primandproper/platform-go/v16/audit/auditpb"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	oauth2clientsgrpc "github.com/primandproper/platform-go/v16/authentication/oauth2clients/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/oauth2clientspb"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/billing/billingpb"
+	billinggrpc "github.com/primandproper/platform-go/v16/billing/grpc"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/comments"
+	"github.com/primandproper/platform-go/v16/comments/commentspb"
+	commentsgrpc "github.com/primandproper/platform-go/v16/comments/grpc"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	dataprivacyhttp "github.com/primandproper/platform-go/v16/dataprivacy/http"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
+	"github.com/primandproper/platform-go/v16/issuereports"
+	issuereportsgrpc "github.com/primandproper/platform-go/v16/issuereports/grpc"
+	"github.com/primandproper/platform-go/v16/issuereports/issuereportspb"
+	mediaregistrygrpc "github.com/primandproper/platform-go/v16/mediaregistry/grpc"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
+	notificationsgrpc "github.com/primandproper/platform-go/v16/notifications/grpc"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	operationshttp "github.com/primandproper/platform-go/v16/operations/http"
+	"github.com/primandproper/platform-go/v16/privacyadapters"
+	"github.com/primandproper/platform-go/v16/service"
+	"github.com/primandproper/platform-go/v16/settings"
+	settingsgrpc "github.com/primandproper/platform-go/v16/settings/grpc"
+	"github.com/primandproper/platform-go/v16/settings/settingspb"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
+	"github.com/primandproper/platform-go/v16/waitlists/waitlistspb"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	webhooksgrpc "github.com/primandproper/platform-go/v16/webhooks/grpc"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
+	"github.com/shoenig/test/must"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -65,7 +67,9 @@ import (
 // Each surface below mounts only because something here made its dependency
 // resolvable, which is service.RegisterTransports' absence rule doing its job —
 // a surface over half a service is not a surface.
-func registerApplication(i do.Injector, prefix string, commentable *things, people *directories) {
+func registerApplication(tb testing.TB, i do.Injector, prefix string, commentable *things, people *directories) {
+	tb.Helper()
+
 	// The declarations. Which kinds of thing accept comments, and which events
 	// an application publishes, are the application's to say.
 	do.ProvideValue(i, comments.Targets{thingType: commentable.definition()})
@@ -111,7 +115,7 @@ func registerApplication(i do.Injector, prefix string, commentable *things, peop
 
 	// The one password engine. The sign-in block resolves it, and so does the
 	// reset flow below, so a reset writes a password sign-in can check.
-	do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+	do.ProvideValue[authentication.Authenticator](i, newArgon2(tb))
 
 	// Two services built by hand, the way each package's documentation says a
 	// consumer builds it, from what the composition root already registered.
@@ -562,4 +566,14 @@ func reservingRequest(ctx context.Context) bool {
 	reserving, ok := ctx.Value(reservingKey{}).(bool)
 
 	return ok && reserving
+}
+
+// newArgon2 is a password hasher at its default cost.
+func newArgon2(tb testing.TB) *argon2.Authenticator {
+	tb.Helper()
+
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	return hasher
 }

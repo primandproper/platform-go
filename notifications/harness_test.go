@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/notifications/migrations"
+	"github.com/primandproper/platform-go/v16/notifications/migrations"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	clockmock "github.com/primandproper/primitives-go/v2/clock/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/clock"
+	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 )
@@ -64,6 +64,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // stubClock is a manually advanced clock. The read stamp and the last-seen stamp
 // are the two values this store writes from a clock, and the tests that care

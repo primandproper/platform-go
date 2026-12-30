@@ -1,11 +1,11 @@
 package grpc
 
 import (
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	"github.com/primandproper/platform-go/v15/rbac"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
+	"github.com/primandproper/platform-go/v16/rbac"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 )
 
 // The permissions this service's methods require, in authorization's

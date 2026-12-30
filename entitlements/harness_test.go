@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/metering"
-	meteringmock "github.com/primandproper/platform-go/v15/metering/mock"
+	"github.com/primandproper/platform-go/v16/metering"
+	meteringmock "github.com/primandproper/platform-go/v16/metering/mock"
 
-	"github.com/primandproper/primitives-go/v2/cache"
-	"github.com/primandproper/primitives-go/v2/cache/memory"
-	"github.com/primandproper/primitives-go/v2/featureflags"
-	featureflagsmock "github.com/primandproper/primitives-go/v2/featureflags/mock"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/cache"
+	"github.com/primandproper/primitives-go/v3/cache/memory"
+	"github.com/primandproper/primitives-go/v3/featureflags"
+	featureflagsmock "github.com/primandproper/primitives-go/v3/featureflags/mock"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 )
@@ -151,7 +151,7 @@ func enabledFlags(enabled ...string) featureflags.FeatureFlagManager {
 
 			return ok, nil
 		},
-		CloseFunc: func() error { return nil },
+		ShutdownFunc: func(context.Context) error { return nil },
 	}
 }
 
@@ -187,7 +187,7 @@ func capturingFlags(enabled ...string) (
 
 			return ok, nil
 		},
-		CloseFunc: func() error { return nil },
+		ShutdownFunc: func(context.Context) error { return nil },
 	}
 
 	return manager, func() []featureflags.EvaluationContext {
@@ -204,7 +204,7 @@ func failingFlags(err error) featureflags.FeatureFlagManager {
 		CanUseFeatureFunc: func(context.Context, string, featureflags.EvaluationContext) (bool, error) {
 			return false, err
 		},
-		CloseFunc: func() error { return nil },
+		ShutdownFunc: func(context.Context) error { return nil },
 	}
 }
 

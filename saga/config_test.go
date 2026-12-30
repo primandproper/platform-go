@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
 )
@@ -17,12 +19,12 @@ func TestWorkerConfig_EnsureDefaults(T *testing.T) {
 		cfg := &WorkerConfig{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, DefaultPollInterval, cfg.PollInterval)
-		test.EqOp(t, DefaultStatsInterval, cfg.StatsInterval)
-		test.EqOp(t, DefaultLeaseDuration, cfg.LeaseDuration)
-		test.EqOp(t, DefaultLockTTL, cfg.LockTTL)
-		test.EqOp(t, DefaultAdvanceTimeout, cfg.AdvanceTimeout)
-		test.EqOp(t, DefaultStepTimeout, cfg.StepTimeout)
+		test.EqOp(t, DefaultPollInterval, cfg.PollInterval.Duration())
+		test.EqOp(t, DefaultStatsInterval, cfg.StatsInterval.Duration())
+		test.EqOp(t, DefaultLeaseDuration, cfg.LeaseDuration.Duration())
+		test.EqOp(t, DefaultLockTTL, cfg.LockTTL.Duration())
+		test.EqOp(t, DefaultAdvanceTimeout, cfg.AdvanceTimeout.Duration())
+		test.EqOp(t, DefaultStepTimeout, cfg.StepTimeout.Duration())
 		test.EqOp(t, DefaultBatchSize, cfg.BatchSize)
 		test.EqOp(t, DefaultConcurrency, cfg.Concurrency)
 		test.EqOp(t, DefaultLockKeyPrefix, cfg.LockKeyPrefix)
@@ -39,12 +41,12 @@ func TestWorkerConfig_EnsureDefaults(T *testing.T) {
 		t.Parallel()
 
 		cfg := &WorkerConfig{
-			PollInterval:         2 * time.Second,
-			StatsInterval:        90 * time.Second,
-			LeaseDuration:        20 * time.Minute,
-			LockTTL:              21 * time.Minute,
-			AdvanceTimeout:       4 * time.Minute,
-			StepTimeout:          time.Minute,
+			PollInterval:         primitivesconfig.Duration(2 * time.Second),
+			StatsInterval:        primitivesconfig.Duration(90 * time.Second),
+			LeaseDuration:        primitivesconfig.Duration(20 * time.Minute),
+			LockTTL:              primitivesconfig.Duration(21 * time.Minute),
+			AdvanceTimeout:       primitivesconfig.Duration(4 * time.Minute),
+			StepTimeout:          primitivesconfig.Duration(time.Minute),
 			BatchSize:            7,
 			Concurrency:          3,
 			LockKeyPrefix:        "custom:",
@@ -53,8 +55,8 @@ func TestWorkerConfig_EnsureDefaults(T *testing.T) {
 		cfg.CompensationBackoff.MaxAttempts = 4
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, 2*time.Second, cfg.PollInterval)
-		test.EqOp(t, 90*time.Second, cfg.StatsInterval)
+		test.EqOp(t, 2*time.Second, cfg.PollInterval.Duration())
+		test.EqOp(t, 90*time.Second, cfg.StatsInterval.Duration())
 		test.EqOp(t, 7, cfg.BatchSize)
 		test.EqOp(t, "custom:", cfg.LockKeyPrefix)
 		test.EqOp(t, uint(4), cfg.CompensationBackoff.MaxAttempts)
@@ -91,7 +93,7 @@ func TestWorkerConfig_ValidateWithContext(T *testing.T) {
 
 		cfg := &WorkerConfig{}
 		cfg.EnsureDefaults()
-		cfg.StepTimeout = cfg.AdvanceTimeout + time.Second
+		cfg.StepTimeout = primitivesconfig.Duration(cfg.AdvanceTimeout.Duration() + time.Second)
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})

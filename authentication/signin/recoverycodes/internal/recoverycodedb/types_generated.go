@@ -8,7 +8,7 @@ package recoverycodedb
 import (
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // CountUnspentRecoveryCodesParams are the arguments to CountUnspentRecoveryCodes.

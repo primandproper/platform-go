@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/settings/migrations"
+	"github.com/primandproper/platform-go/v16/settings/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

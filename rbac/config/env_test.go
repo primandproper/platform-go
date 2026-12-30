@@ -40,7 +40,7 @@ func TestConfigParsesTheSameVariablesAcrossTheEmbedBoundary(T *testing.T) {
 		}))
 
 		test.EqOp(t, "database", cfg.Provider)
-		test.EqOp(t, 90*time.Second, cfg.CacheTTL)
+		test.EqOp(t, 90*time.Second, cfg.CacheTTL.Duration())
 		must.NotNil(t, cfg.Database)
 		test.EqOp(t, "authz_", cfg.Database.TablePrefix)
 	})
@@ -59,7 +59,7 @@ func TestConfigParsesTheSameVariablesAcrossTheEmbedBoundary(T *testing.T) {
 			},
 		}))
 
-		test.EqOp(t, 30*time.Second, cfg.CacheTTL)
+		test.EqOp(t, 30*time.Second, cfg.CacheTTL.Duration())
 		must.NotNil(t, cfg.Database)
 		test.EqOp(t, "authz_", cfg.Database.TablePrefix)
 	})

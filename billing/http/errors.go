@@ -1,14 +1,14 @@
 package http
 
 import (
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The sentinels this package returns. All of them are construction refusals: a
 // delivery that fails is answered with a status code rather than an error,
 // because the provider on the other end reads nothing else.
 var (
-	// ErrNilPaymentManager indicates a nil capitalism.PaymentManager. It is the
+	// ErrNilPaymentManager indicates a nil capitalism.WebhookHandler. It is the
 	// half that verifies a delivery, and an endpoint without it would be
 	// reconciling bytes anybody could have sent.
 	ErrNilPaymentManager = platformerrors.Wrap(platformerrors.ErrNilInputParameter, "nil payment manager for a billing webhook")

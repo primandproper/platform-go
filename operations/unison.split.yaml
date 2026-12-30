@@ -37,7 +37,7 @@ options:
   type_overrides:
     # Scope binds as the type, not a string derived from it, so an unset scope
     # is a driver error instead of a wider result set.
-    - {column: "*.scope", go_type: github.com/primandproper/primitives-go/v2/tenancy.Scope}
+    - {column: "*.scope", go_type: github.com/primandproper/primitives-go/v3/tenancy.Scope}
     # id and kind are binary strings on MySQL, so that they compare byte for
     # byte as they do everywhere else, and a binary string is []byte to the
     # analyzer. What crosses the seam is still the text the store was handed.

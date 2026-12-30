@@ -3,12 +3,12 @@ package dataprivacycfg
 import (
 	"context"
 
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption"
-	encryptioncfg "github.com/primandproper/primitives-go/v2/cryptography/encryption/config"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/uploads"
-	"github.com/primandproper/primitives-go/v2/uploads/objectstorage"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/uploads"
+	"github.com/primandproper/primitives-go/v3/uploads/objectstorage"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

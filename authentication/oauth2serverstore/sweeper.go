@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 )
 
 // sweptKey is this store's one observability key.
@@ -25,7 +25,7 @@ func (s *Store) sweepEvery(ctx context.Context, interval time.Duration) {
 			return
 		case <-ticker.Chan():
 			// Logged rather than returned: nothing is waiting on this
-			// goroutine, and a sweep that fails is four tables that grow for
+			// goroutine, and a sweep that fails is five tables that grow for
 			// another interval, not a token that misbehaves.
 			if _, err := s.Sweep(ctx); err != nil {
 				s.o11y.Logger().Error("sweeping expired oauth2 records", err)

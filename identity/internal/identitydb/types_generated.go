@@ -8,7 +8,7 @@ package identitydb
 import (
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // AnonymizeInvitationsFromUserParams are the arguments to AnonymizeInvitationsFromUser.

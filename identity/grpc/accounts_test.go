@@ -4,10 +4,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

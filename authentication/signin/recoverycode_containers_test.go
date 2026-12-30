@@ -7,21 +7,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes"
-	recoverymigrations "github.com/primandproper/platform-go/v15/authentication/signin/recoverycodes/migrations"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitymigrations "github.com/primandproper/platform-go/v15/identity/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes"
+	recoverymigrations "github.com/primandproper/platform-go/v16/authentication/signin/recoverycodes/migrations"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitymigrations "github.com/primandproper/platform-go/v16/identity/migrations"
 
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authentication/totp"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/mysql"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/mysqltest"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	"github.com/primandproper/primitives-go/v3/authentication/totp"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/mysql"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/mysqltest"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -44,6 +43,7 @@ func (c *serverClientConfig) GetPingWaitPeriod() time.Duration  { return time.Se
 func (c *serverClientConfig) GetMaxIdleConns() int              { return 4 }
 func (c *serverClientConfig) GetMaxOpenConns() int              { return 16 }
 func (c *serverClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *serverClientConfig) GetLogQueries() bool               { return false }
 
 // waitForServer polls until the server accepts a trivial statement, because a
 // container logs that it is ready slightly before it is.
@@ -103,7 +103,7 @@ func runConcurrentRecoverySignIns(t *testing.T, client database.Client, d dialec
 
 	hooks := &recoveryHooks{}
 
-	svc, err := signin.NewService(client, store, argon2.NewArgon2Authenticator(), &fakeIssuer{}, []string{"owner"},
+	svc, err := signin.NewService(client, store, newArgon2(t), &fakeIssuer{}, []string{"owner"},
 		signin.WithHooks(hooks),
 		signin.WithRecoveryCodeStore(codes),
 	)
@@ -111,7 +111,7 @@ func runConcurrentRecoverySignIns(t *testing.T, client database.Client, d dialec
 
 	const password = "correct horse battery staple"
 
-	hashed, err := argon2.NewArgon2Authenticator().HashPassword(t.Context(), password)
+	hashed, err := newArgon2(t).HashPassword(t.Context(), password)
 	must.NoError(t, err)
 
 	registration, err := directory.Register(t.Context(), testScope,

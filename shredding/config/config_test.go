@@ -6,18 +6,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/shredding"
-	"github.com/primandproper/platform-go/v15/shredding/migrations"
+	"github.com/primandproper/platform-go/v16/shredding"
+	"github.com/primandproper/platform-go/v16/shredding/migrations"
 
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption"
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption/aes"
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption/kms/local"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
-	messagequeuemock "github.com/primandproper/primitives-go/v2/messagequeue/mock"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/kms/local"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
+	messagequeuemock "github.com/primandproper/primitives-go/v3/messagequeue/mock"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -39,6 +40,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 func newMigratedClient(t *testing.T) database.Client {
 	t.Helper()
@@ -82,19 +84,19 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 
 		test.EqOp(t, shredding.DefaultTablePrefix, cfg.TablePrefix)
 		test.EqOp(t, shredding.DefaultInvalidationTopic, cfg.InvalidationTopic)
-		test.EqOp(t, shredding.DefaultKeyTTL, cfg.KeyTTL)
+		test.EqOp(t, shredding.DefaultKeyTTL, cfg.KeyTTL.Duration())
 		test.EqOp(t, shredding.DefaultMaxCachedKeys, cfg.MaxCachedKeys)
 	})
 
 	T.Run("leaves what was set alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{TablePrefix: "app", InvalidationTopic: "shreds", KeyTTL: time.Minute, MaxCachedKeys: 8}
+		cfg := &Config{TablePrefix: "app", InvalidationTopic: "shreds", KeyTTL: primitivesconfig.Duration(time.Minute), MaxCachedKeys: 8}
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, "app", cfg.TablePrefix)
 		test.EqOp(t, "shreds", cfg.InvalidationTopic)
-		test.EqOp(t, time.Minute, cfg.KeyTTL)
+		test.EqOp(t, time.Minute, cfg.KeyTTL.Duration())
 		test.EqOp(t, 8, cfg.MaxCachedKeys)
 	})
 
@@ -123,7 +125,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 
 		// Zero is a legitimate setting that turns caching off. Negative would
 		// do the same while reading like it configured something.
-		cfg := &Config{InvalidationTopic: "shreds", KeyTTL: -time.Minute}
+		cfg := &Config{InvalidationTopic: "shreds", KeyTTL: primitivesconfig.Duration(-time.Minute)}
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -235,7 +237,7 @@ func TestNewInvalidationConsumer(T *testing.T) {
 		var subscribed string
 
 		provider := &messagequeuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(_ context.Context, topic string, _ messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(_ context.Context, topic string, _ messagequeue.Handler, _ ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				subscribed = topic
 
 				return &messagequeuemock.ConsumerMock{}, nil
@@ -259,7 +261,7 @@ func TestNewInvalidationConsumer(T *testing.T) {
 		var subscribed string
 
 		provider := &messagequeuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(_ context.Context, topic string, _ messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(_ context.Context, topic string, _ messagequeue.Handler, _ ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				subscribed = topic
 
 				return &messagequeuemock.ConsumerMock{}, nil
@@ -294,7 +296,7 @@ func TestNewInvalidationConsumer(T *testing.T) {
 
 		sentinel := errors.New("bus is down")
 		provider := &messagequeuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(context.Context, string, messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(context.Context, string, messagequeue.Handler, ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				return nil, sentinel
 			},
 		}

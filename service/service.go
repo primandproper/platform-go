@@ -6,32 +6,32 @@ import (
 	"sync"
 	"time"
 
-	dataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
-	"github.com/primandproper/platform-go/v15/metering"
-	"github.com/primandproper/platform-go/v15/operations"
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/recording"
-	"github.com/primandproper/platform-go/v15/saga"
-	"github.com/primandproper/platform-go/v15/webhooks"
+	dataprivacycfg "github.com/primandproper/platform-go/v16/dataprivacy/config"
+	"github.com/primandproper/platform-go/v16/metering"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/recording"
+	"github.com/primandproper/platform-go/v16/saga"
+	"github.com/primandproper/platform-go/v16/webhooks"
 
-	"github.com/primandproper/primitives-go/v2/analytics"
-	"github.com/primandproper/primitives-go/v2/config/injection"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/distributedlock"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/featureflags"
-	"github.com/primandproper/primitives-go/v2/healthcheck"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
-	"github.com/primandproper/primitives-go/v2/notifications/async"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/ratelimiting"
-	"github.com/primandproper/primitives-go/v2/secrets"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
-	httpserver "github.com/primandproper/primitives-go/v2/server/http"
-	"github.com/primandproper/primitives-go/v2/uploads"
+	"github.com/primandproper/primitives-go/v3/analytics"
+	"github.com/primandproper/primitives-go/v3/config/injection"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/distributedlock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/featureflags"
+	"github.com/primandproper/primitives-go/v3/healthcheck"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
+	"github.com/primandproper/primitives-go/v3/notifications/async"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/ratelimiting"
+	"github.com/primandproper/primitives-go/v3/secrets"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
+	httpserver "github.com/primandproper/primitives-go/v3/server/http"
+	"github.com/primandproper/primitives-go/v3/uploads"
 
 	"github.com/samber/do/v2"
 )
@@ -131,7 +131,7 @@ func New(i do.Injector, opts ...Option) (*Service, error) {
 	svc := &Service{
 		logger:          logging.NewNamedLogger(pillars.Logger, cfg.Name),
 		pillars:         pillars,
-		shutdownTimeout: cfg.ShutdownTimeout,
+		shutdownTimeout: cfg.ShutdownTimeout.Duration(),
 	}
 
 	// A Config that was validated has a timeout; one assembled in code and
@@ -276,8 +276,8 @@ func (s *Service) resolveInfrastructure(r *resolver) {
 // because everything below them can still report, flag, or notify while it
 // shuts down.
 func (s *Service) resolveClients(r *resolver) {
-	resolve(r, func(rep analytics.EventReporter) { s.addCloser("analytics reporter", rep.Close) })
-	resolve(r, func(m featureflags.FeatureFlagManager) { s.addCloser("feature flag manager", closeErr(m)) })
+	resolve(r, func(rep analytics.EventReporter) { s.addCloser("analytics reporter", rep.Shutdown) })
+	resolve(r, func(m featureflags.FeatureFlagManager) { s.addCloser("feature flag manager", m.Shutdown) })
 	resolve(r, func(n async.AsyncNotifier) { s.addCloser("async notifier", closeErr(n)) })
 }
 

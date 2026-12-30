@@ -3,16 +3,16 @@ package oauth2serverstorecfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore"
-	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore"
+	"github.com/primandproper/platform-go/v16/internal/scheduledjob"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	oauth2servercfg "github.com/primandproper/primitives-go/v2/authentication/oauth2server/config"
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	oauth2servercfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -42,7 +42,7 @@ var providers = []string{ProviderMemory, ProviderDatabase}
 // their own; YAML does not, which is what the `yaml:",inline"` is for.
 type Config struct {
 	// Provider selects where the records live: memory or database.
-	Provider string `env:"PROVIDER" envDefault:"database" json:"provider,omitempty" yaml:"provider,omitempty"`
+	Provider string `env:"PROVIDER" json:"provider,omitempty" yaml:"provider,omitempty"`
 
 	// Database configures the store when Provider is database. The dialect
 	// comes from the database.Client rather than from here.
@@ -67,7 +67,7 @@ func (cfg *Config) EnsureDefaults() {
 		cfg.Provider = ProviderDatabase
 	}
 
-	cfg.Config.EnsureDefaults()
+	cfg.Config = cfg.WithDefaults()
 
 	scheduledjob.EnsureDefaults(&cfg.SweepJob, oauth2server.DefaultSweepInterval, DefaultSweepJobLeaseTTL)
 }
@@ -144,7 +144,7 @@ func NewStore(ctx context.Context, cfg *Config, db database.Client, opts ...Opti
 			oauth2serverstore.WithMetricsProvider(o.metricsProvider),
 			// Bound to the caller's context: the sweep stops when whatever
 			// scope owns this store does.
-			oauth2serverstore.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+			oauth2serverstore.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 		}, o.databaseStore...)...)
 		if err != nil {
 			return nil, err

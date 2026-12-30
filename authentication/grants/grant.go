@@ -5,8 +5,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Grant is one standing credential a third party gave this deployment: the

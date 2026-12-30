@@ -3,13 +3,13 @@ package notificationscfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/notifications"
-	"github.com/primandproper/platform-go/v15/recording"
-	recordingcfg "github.com/primandproper/platform-go/v15/recording/config"
+	"github.com/primandproper/platform-go/v16/notifications"
+	"github.com/primandproper/platform-go/v16/recording"
+	recordingcfg "github.com/primandproper/platform-go/v16/recording/config"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"github.com/samber/do/v2"
 )

@@ -5,14 +5,14 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/dataprivacy"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
 
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption"
-	encryptioncfg "github.com/primandproper/primitives-go/v2/cryptography/encryption/config"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/uploads"
-	uploadsnoop "github.com/primandproper/primitives-go/v2/uploads/noop"
-	"github.com/primandproper/primitives-go/v2/uploads/objectstorage"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/uploads"
+	uploadsnoop "github.com/primandproper/primitives-go/v3/uploads/noop"
+	"github.com/primandproper/primitives-go/v3/uploads/objectstorage"
 
 	"github.com/caarlos0/env/v11"
 	"github.com/samber/do/v2"

@@ -7,15 +7,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/operations"
-	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationsmock "github.com/primandproper/platform-go/v16/operations/mock"
 
-	"github.com/primandproper/primitives-go/v2/eventstream/sse"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/eventstream/sse"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -66,7 +67,7 @@ func TestOptions(T *testing.T) {
 		test.EqOp(t, "/jobs", o.basePath)
 		test.Eq(t, []string{"jobs", "async"}, o.tags)
 		test.Eq(t, logger, o.logger)
-		test.Eq(t, tracerProvider, o.tracerProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, o.tracerProvider)
 		test.EqOp(t, time.Second, o.heartbeat)
 		test.EqOp(t, 5*time.Second, o.reconnectDelay.Duration())
 	})

@@ -115,13 +115,13 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/notifications"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/notifications"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // The registry keys these are normally registered under. Each names the section

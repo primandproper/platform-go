@@ -3,10 +3,10 @@ package grpc_test
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/settings"
-	settingsgrpc "github.com/primandproper/platform-go/v15/settings/grpc"
+	"github.com/primandproper/platform-go/v16/settings"
+	settingsgrpc "github.com/primandproper/platform-go/v16/settings/grpc"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

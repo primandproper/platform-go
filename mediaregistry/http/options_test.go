@@ -4,9 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -50,7 +51,7 @@ func TestOptions(T *testing.T) {
 		test.EqOp(t, "/api/v1/files", o.basePath)
 		test.Eq(t, []string{"files", "media"}, o.tags)
 		test.Eq(t, logger, o.logger)
-		test.Eq(t, tracerProvider, o.tracerProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, o.tracerProvider)
 	})
 
 	T.Run("nil options are ignored", func(t *testing.T) {

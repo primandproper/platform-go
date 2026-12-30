@@ -6,8 +6,8 @@ package mcptoolfixture
 import (
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Row is a documented struct for the extractor to read.

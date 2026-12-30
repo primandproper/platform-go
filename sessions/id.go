@@ -3,8 +3,8 @@ package sessions
 import (
 	"context"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/random"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/random"
 )
 
 // NewID mints a session identifier: DefaultIDByteLength bytes from the

@@ -41,10 +41,10 @@ authentication/signin's client takes of a token.
 package client
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/oauth2clientspb"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/oauth2clientspb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 
 	"google.golang.org/grpc"
 )

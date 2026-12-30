@@ -6,15 +6,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/callers"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/callers"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	idempotencygrpc "github.com/primandproper/primitives-go/v2/idempotency/grpc"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	idempotencygrpc "github.com/primandproper/primitives-go/v3/idempotency/grpc"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

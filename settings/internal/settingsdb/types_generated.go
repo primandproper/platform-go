@@ -8,7 +8,7 @@ package settingsdb
 import (
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // ArchiveDefinitionParams are the arguments to ArchiveDefinition.

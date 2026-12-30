@@ -27,7 +27,7 @@ boilerplate — code that is short enough to look like it does not need a librar
 and dangerous enough that the mistakes are vulnerabilities rather than bugs.
 
 The token is stored as a digest and never as itself. What goes in the column is
-[github.com/primandproper/primitives-go/v2/cryptography/hashing.Hasher] applied
+[github.com/primandproper/primitives-go/v3/cryptography/hashing.Hasher] applied
 to the secret, hex-encoded; the secret exists once, in the [Issuance] returned
 by [Store.Issue], and this package never has a place to put it again. That is
 what makes a database copy — a backup, a read replica, a support engineer's
@@ -63,13 +63,13 @@ requires already holding the token.
 
 They run in the caller's transaction, and that is what makes the ordering
 question go away. [Store.Consume] takes a
-[github.com/primandproper/primitives-go/v2/database.Tx] and [Store.Verify] takes
-the wider [github.com/primandproper/primitives-go/v2/database.SQLQueryExecutor],
+[github.com/primandproper/primitives-go/v3/database.Tx] and [Store.Verify] takes
+the wider [github.com/primandproper/primitives-go/v3/database.SQLQueryExecutor],
 so the submit verifies, consumes, writes the new password hash through whatever
 store owns users, and calls [Store.RevokeForUser] for the links that were
 outstanding — all of it in one transaction, committing or unwinding together. A
 caller with genuinely nothing to join opens one with
-[github.com/primandproper/primitives-go/v2/database.Client.WithTransaction] and
+[github.com/primandproper/primitives-go/v3/database.Client.WithTransaction] and
 passes the Tx it is handed.
 
 Two transactions is what that removes, and it is the gap worth naming: a
@@ -84,7 +84,7 @@ two commits avoids both. One commit does.
 The paragraph above says what a correct caller does, and [Service] is that
 caller. It is the store's sibling rather than a package of its own — the package
 that owns the tokens is the one that should own the sequence that spends them —
-and it mirrors [github.com/primandproper/platform-go/v15/authentication/signin]'s
+and it mirrors [github.com/primandproper/platform-go/v16/authentication/signin]'s
 Service-beside-Store split, which is the shape the README promises password
 reset in.
 
@@ -109,14 +109,14 @@ vulnerability the paragraph above names, reached by the one route that paragraph
 does not close.
 
 What it needs from the directory is [Directory], and one of its methods is
-[github.com/primandproper/platform-go/v15/identity.CredentialStore]'s. It is
+[github.com/primandproper/platform-go/v16/identity.CredentialStore]'s. It is
 reached as a store rather than through identity's Service because that Service
 opens a transaction of its own, which is the one thing this sequence cannot
 afford.
 
 What it holds no opinion about is everything else: which engine hashes the
 password, whether the password is acceptable, and what the mail says. The first
-is an [github.com/primandproper/primitives-go/v2/authentication.Authenticator]
+is an [github.com/primandproper/primitives-go/v3/authentication.Authenticator]
 the consumer passes, the second is a [PasswordPolicy] the consumer hands in with
 [WithPasswordPolicy] — applied inside [Service.Complete] rather than in front of
 it, because a mounted transport leaves nothing in front of it — and the third is
@@ -124,7 +124,7 @@ a [Mailer].
 
 # This is not links, and the difference is the table
 
-[github.com/primandproper/platform-go/v15/links] mints single-use, expiring URLs
+[github.com/primandproper/platform-go/v16/links] mints single-use, expiring URLs
 for four flows and names password reset as one of them. It digests its token,
 refuses a replay, and separates Inspect from Redeem exactly as this package
 separates Verify from Consume, so the question of which one an application wants
@@ -133,7 +133,7 @@ is a fair one and the answer is not "whichever you find first".
 links mints whole URLs from a registry of action policies, so one primitive
 serves magic login, unsubscribe, and verification without knowing what any of
 them means. Its records live behind a
-[github.com/primandproper/platform-go/v15/links.Store], and links/database — a
+[github.com/primandproper/platform-go/v16/links.Store], and links/database — a
 table of its own — is the one implementation. So "which one runs on my
 infrastructure" is not the question that separates them: both packages want a
 database and nothing else, and links/database buys single use the same way this
@@ -143,7 +143,7 @@ two differ in what a caller can do with them: a redemption here joins the write
 it authorizes, and a redemption there commits on its own.
 
 What is left is the table's shape, and what follows from it is tenancy. Every
-row here carries a [github.com/primandproper/primitives-go/v2/tenancy.Scope],
+row here carries a [github.com/primandproper/primitives-go/v3/tenancy.Scope],
 which links has no notion of — a scope would have to be something a link is
 minted with, and Mint takes none — so a reset that has to be answerable one
 tenant at a time is answerable here and nowhere else.
@@ -192,11 +192,11 @@ it to change one write's record and inherit the rest.
 # Tenancy
 
 Every row carries a
-[github.com/primandproper/primitives-go/v2/tenancy.Scope] and every statement
+[github.com/primandproper/primitives-go/v3/tenancy.Scope] and every statement
 binds it — the module's rule, not an exception to it. A token identifies a
 principal in a scope, and there is no unscoped read: an application with one
 directory passes
-[github.com/primandproper/primitives-go/v2/tenancy.Global] everywhere and
+[github.com/primandproper/primitives-go/v3/tenancy.Global] everywhere and
 behaves exactly as an unscoped store would.
 
 The store's own machinery is the one exception, and it is narrow. [SQLStore.Sweep]
@@ -205,7 +205,7 @@ deployment, and it deletes by deadline rather than answering a read.
 
 # The table is yours to create
 
-[github.com/primandproper/platform-go/v15/authentication/passwordreset/migrations]
+[github.com/primandproper/platform-go/v16/authentication/passwordreset/migrations]
 renders the DDL for a dialect and prefix. Nothing here creates a table on its
 own: a library that ran DDL against a caller's database would be a library that
 decided when a deployment's schema changed.

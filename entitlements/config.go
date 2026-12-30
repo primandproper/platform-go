@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
 
@@ -80,7 +82,7 @@ type CheckerConfig struct {
 
 	// CacheTTL is how long an account's resolved plan is cached. Defaults to
 	// DefaultCacheTTL and may not exceed MaxCacheTTL.
-	CacheTTL time.Duration `env:"CACHE_TTL" json:"cacheTTL,omitempty" yaml:"cacheTTL,omitempty"`
+	CacheTTL primitivesconfig.Duration `env:"CACHE_TTL" json:"cacheTTL,omitempty" yaml:"cacheTTL,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*CheckerConfig)(nil)
@@ -88,7 +90,7 @@ var _ validation.ValidatableWithContext = (*CheckerConfig)(nil)
 // EnsureDefaults fills unset knobs with the package defaults.
 func (cfg *CheckerConfig) EnsureDefaults() {
 	if cfg.CacheTTL <= 0 {
-		cfg.CacheTTL = DefaultCacheTTL
+		cfg.CacheTTL = primitivesconfig.Duration(DefaultCacheTTL)
 	}
 
 	if cfg.CachePrefix == "" {

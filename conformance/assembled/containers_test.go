@@ -6,10 +6,11 @@ import (
 	"strconv"
 	"testing"
 
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/mysqltest"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	"github.com/primandproper/primitives-go/v3/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/mysqltest"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	mysqldriver "github.com/go-sql-driver/mysql"
 	"github.com/shoenig/test/must"
@@ -86,9 +87,11 @@ func mysqlConnection(t *testing.T, dsn string) databasecfg.ConnectionDetails {
 
 	return databasecfg.ConnectionDetails{
 		Username: parsed.User,
-		Password: parsed.Passwd,
+		Password: config.Secret(parsed.Passwd),
 		Database: parsed.DBName,
 		Host:     host,
 		Port:     uint16(port),
+		// The container serves a self-signed certificate, which verify-full refuses.
+		SSLMode: databasecfg.SSLModeDisable,
 	}
 }

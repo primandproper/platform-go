@@ -3,15 +3,15 @@ package passkeyscfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/authentication/passkeys"
-	"github.com/primandproper/platform-go/v15/recording"
-	recordingcfg "github.com/primandproper/platform-go/v15/recording/config"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys"
+	"github.com/primandproper/platform-go/v16/recording"
+	recordingcfg "github.com/primandproper/platform-go/v16/recording/config"
 
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	"github.com/primandproper/primitives-go/v2/config/injection"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	"github.com/primandproper/primitives-go/v3/config/injection"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"github.com/samber/do/v2"
 )

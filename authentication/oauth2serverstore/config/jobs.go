@@ -4,11 +4,11 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
+	"github.com/primandproper/platform-go/v16/internal/scheduledjob"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/jobs"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/jobs"
 
 	"github.com/samber/do/v2"
 )
@@ -48,7 +48,16 @@ func NewJobs(ctx context.Context, cfg *Config, store oauth2server.Store) ([]jobs
 		return nil, nil
 	}
 
-	return scheduledjob.Build(&cfg.SweepJob, SweepJobName, scheduledjob.Sweep(store.Sweep))
+	// Asserted rather than taken as a parameter: what the container holds is the
+	// protocol's Store, which does not promise a sweep. A store wrapped in
+	// something that hides it is an error, because the alternative is a table
+	// nothing ever empties.
+	sweeper, ok := store.(oauth2server.Sweeper)
+	if !ok {
+		return nil, errors.Wrapf(errors.ErrUnrecognizedInputValue, "%T does not implement oauth2server.Sweeper", store)
+	}
+
+	return scheduledjob.Build(&cfg.SweepJob, SweepJobName, scheduledjob.Sweep(sweeper.Sweep))
 }
 
 // RegisterJobs registers the jobs NewJobs renders under JobsKey, over the

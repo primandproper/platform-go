@@ -4,18 +4,20 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"testing/synctest"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	oauth2servercfg "github.com/primandproper/primitives-go/v2/authentication/oauth2server/config"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	oauth2servercfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -38,11 +40,11 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, ProviderDatabase, cfg.Provider)
-		test.EqOp(t, oauth2server.DefaultAuthorizationCodeTTL, cfg.AuthorizationCodeTTL)
-		test.EqOp(t, oauth2server.DefaultAccessTokenTTL, cfg.AccessTokenTTL)
-		test.EqOp(t, oauth2server.DefaultRefreshTokenTTL, cfg.RefreshTokenTTL)
-		test.EqOp(t, oauth2server.DefaultClientRegistrationTTL, pointer.Dereference(cfg.ClientRegistrationTTL))
-		test.EqOp(t, oauth2server.DefaultSweepInterval, pointer.Dereference(cfg.SweepInterval))
+		test.EqOp(t, oauth2server.DefaultAuthorizationCodeTTL, cfg.AuthorizationCodeTTL.Duration())
+		test.EqOp(t, oauth2server.DefaultAccessTokenTTL, cfg.AccessTokenTTL.Duration())
+		test.EqOp(t, oauth2server.DefaultRefreshTokenTTL, cfg.RefreshTokenTTL.Duration())
+		test.EqOp(t, oauth2server.DefaultClientRegistrationTTL, pointer.Dereference(cfg.ClientRegistrationTTL).Duration())
+		test.EqOp(t, oauth2server.DefaultSweepInterval, pointer.Dereference(cfg.SweepInterval).Duration())
 	})
 
 	T.Run("defaults to the durable provider", func(t *testing.T) {
@@ -59,11 +61,11 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 	T.Run("leaves what was set alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Provider: ProviderMemory, AccessTokenTTL: time.Minute}
+		cfg := &Config{Provider: ProviderMemory, AccessTokenTTL: config.Duration(time.Minute)}
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, ProviderMemory, cfg.Provider)
-		test.EqOp(t, time.Minute, cfg.AccessTokenTTL)
+		test.EqOp(t, time.Minute, cfg.AccessTokenTTL.Duration())
 	})
 
 	// Nil is the default and a spelled zero is the off-switch, which is only
@@ -72,10 +74,10 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 	T.Run("leaves a spelled zero alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{SweepInterval: pointer.To(time.Duration(0))}
+		cfg := &Config{SweepInterval: pointer.To(config.Duration(0))}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Duration(0), pointer.Dereference(cfg.SweepInterval))
+		test.EqOp(t, time.Duration(0), pointer.Dereference(cfg.SweepInterval).Duration())
 	})
 
 	// The same defect two fields up. WithClientRegistrationTTL has always read
@@ -84,11 +86,11 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 	T.Run("leaves a spelled zero registration lifetime alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{ClientRegistrationTTL: pointer.To(time.Duration(0))}
+		cfg := &Config{ClientRegistrationTTL: pointer.To(config.Duration(0))}
 		cfg.EnsureDefaults()
 
 		must.NotNil(t, cfg.ClientRegistrationTTL)
-		test.EqOp(t, time.Duration(0), *cfg.ClientRegistrationTTL)
+		test.EqOp(t, time.Duration(0), cfg.ClientRegistrationTTL.Duration())
 	})
 }
 
@@ -114,7 +116,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 	T.Run("accepts the off-switch by rule rather than by omission", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Issuer: "https://auth.example", SweepInterval: pointer.To(time.Duration(0))}
+		cfg := &Config{Issuer: "https://auth.example", SweepInterval: pointer.To(config.Duration(0))}
 		cfg.EnsureDefaults()
 
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
@@ -126,7 +128,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 	T.Run("refuses a negative interval", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Issuer: "https://auth.example", SweepInterval: pointer.To(-30 * time.Minute)}
+		cfg := &Config{Issuer: "https://auth.example", SweepInterval: pointer.To(config.Duration(-30 * time.Minute))}
 		cfg.EnsureDefaults()
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
@@ -149,7 +151,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 	T.Run("refuses a negative lifetime", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Provider: ProviderMemory, AccessTokenTTL: -time.Minute}
+		cfg := &Config{Provider: ProviderMemory, AccessTokenTTL: config.Duration(-time.Minute)}
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
 
@@ -162,7 +164,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		cfg := &Config{Provider: ProviderMemory}
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 
-		cfg.ClientRegistrationTTL = pointer.To(time.Duration(0))
+		cfg.ClientRegistrationTTL = pointer.To(config.Duration(0))
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
 
@@ -172,7 +174,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 	T.Run("refuses a negative registration lifetime", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Provider: ProviderMemory, ClientRegistrationTTL: pointer.To(-time.Hour)}
+		cfg := &Config{Provider: ProviderMemory, ClientRegistrationTTL: pointer.To(config.Duration(-time.Hour))}
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
 }
@@ -186,7 +188,11 @@ func TestNewStore(T *testing.T) {
 		store, err := NewStore(t.Context(), &Config{Provider: ProviderMemory}, nil)
 		must.NoError(t, err)
 		must.NotNil(t, store)
-		test.NoError(t, store.Close())
+
+		// Not on the protocol's Store, and what NewStore says it returns.
+		closer, ok := store.(io.Closer)
+		must.True(t, ok)
+		test.NoError(t, closer.Close())
 	})
 
 	T.Run("rejects a nil config", func(t *testing.T) {
@@ -269,9 +275,9 @@ func TestConfig_SweepInterval(T *testing.T) {
 
 		synctest.Test(t, func(t *testing.T) {
 			store, err := NewStore(t.Context(),
-				&Config{Provider: ProviderMemory, SweepInterval: pointer.To(time.Duration(0))}, nil)
+				&Config{Provider: ProviderMemory, SweepInterval: pointer.To(config.Duration(0))}, nil)
 			must.NoError(t, err)
-			t.Cleanup(func() { _ = store.Close() })
+			t.Cleanup(func() { _ = store.(io.Closer).Close() })
 
 			must.NoError(t, store.CreateAuthorizationCode(t.Context(), expiringCode()))
 
@@ -282,7 +288,7 @@ func TestConfig_SweepInterval(T *testing.T) {
 
 			// The scheduled sweep this deployment runs instead still has work,
 			// which is only true because nothing swept behind its back.
-			swept, err := store.Sweep(t.Context())
+			swept, err := store.(oauth2server.Sweeper).Sweep(t.Context())
 			must.NoError(t, err)
 			test.EqOp(t, int64(1), swept)
 		})
@@ -294,14 +300,14 @@ func TestConfig_SweepInterval(T *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
 			store, err := NewStore(t.Context(), &Config{Provider: ProviderMemory}, nil)
 			must.NoError(t, err)
-			t.Cleanup(func() { _ = store.Close() })
+			t.Cleanup(func() { _ = store.(io.Closer).Close() })
 
 			must.NoError(t, store.CreateAuthorizationCode(t.Context(), expiringCode()))
 
 			time.Sleep(time.Hour)
 			synctest.Wait()
 
-			swept, err := store.Sweep(t.Context())
+			swept, err := store.(oauth2server.Sweeper).Sweep(t.Context())
 			must.NoError(t, err)
 			test.EqOp(t, int64(0), swept)
 		})
@@ -341,7 +347,7 @@ func TestConfig_ClientRegistrationTTL(T *testing.T) {
 	T.Run("a zero lifetime registers a client that never lapses", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Provider: ProviderMemory, Issuer: "https://auth.example", ClientRegistrationTTL: pointer.To(time.Duration(0))}
+		cfg := &Config{Provider: ProviderMemory, Issuer: "https://auth.example", ClientRegistrationTTL: pointer.To(config.Duration(0))}
 
 		srv, err := NewServer(t.Context(), cfg, nil, testAuthenticator)
 		must.NoError(t, err)
@@ -430,7 +436,7 @@ func TestNewServer(T *testing.T) {
 	T.Run("carries the configured lifetimes through", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Provider: ProviderMemory, Issuer: "https://auth.example", AccessTokenTTL: 42 * time.Second}
+		cfg := &Config{Provider: ProviderMemory, Issuer: "https://auth.example", AccessTokenTTL: config.Duration(42 * time.Second)}
 
 		srv, err := NewServer(t.Context(), cfg, nil, testAuthenticator)
 		must.NoError(t, err)

@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/retention"
-	"github.com/primandproper/platform-go/v15/saga"
+	"github.com/primandproper/platform-go/v16/retention"
+	"github.com/primandproper/platform-go/v16/saga"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -25,10 +26,11 @@ func TestRetentionConfig(T *testing.T) {
 
 		cfg := validConfig()
 
-		test.EqOp(t, 7*24*time.Hour, cfg.Retention.Completed)
-		test.EqOp(t, 30*24*time.Hour, cfg.Retention.Compensated)
-		test.EqOp(t, DefaultRetentionInterval, cfg.Retention.Job.Interval)
-		test.EqOp(t, DefaultRetentionLeaseTTL, cfg.Retention.Job.LeaseTTL)
+		test.EqOp(t, 7*24*time.Hour, cfg.Retention.Completed.Duration())
+		test.EqOp(t, 30*24*time.Hour, cfg.Retention.Compensated.Duration())
+		test.EqOp(t, DefaultRetentionInterval, cfg.Retention.Job.Interval.Duration())
+		// Derived by the scheduler: the default does not outlast the interval.
+		test.EqOp(t, time.Duration(0), cfg.Retention.Job.LeaseTTL.Duration())
 		test.False(t, cfg.Retention.Job.Disabled)
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -37,7 +39,7 @@ func TestRetentionConfig(T *testing.T) {
 		t.Parallel()
 
 		cfg := validConfig()
-		cfg.Retention.Completed = time.Minute
+		cfg.Retention.Completed = primitivesconfig.Duration(time.Minute)
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -49,7 +51,7 @@ func TestNewRetentionPolicies(T *testing.T) {
 	T.Run("one policy per terminal status, each with its own window", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{TablePrefix: "app", Retention: RetentionConfig{Completed: 2 * time.Hour}}
+		cfg := &Config{TablePrefix: "app", Retention: RetentionConfig{Completed: primitivesconfig.Duration(2 * time.Hour)}}
 
 		policies, err := NewRetentionPolicies(cfg)
 		must.NoError(t, err)

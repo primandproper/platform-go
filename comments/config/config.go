@@ -30,11 +30,11 @@ package commentscfg
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/comments"
-	"github.com/primandproper/platform-go/v15/comments/migrations"
+	"github.com/primandproper/platform-go/v16/comments"
+	"github.com/primandproper/platform-go/v16/comments/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

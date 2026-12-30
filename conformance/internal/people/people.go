@@ -9,7 +9,7 @@ package people
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/conformance"
+	"github.com/primandproper/platform-go/v16/conformance"
 
 	"github.com/shoenig/test/must"
 )

@@ -5,7 +5,7 @@ language. `platform-client-ts` and `platform-client-swift` implement this, so an
 clients get it by using them.
 
 It lives here because it describes **this module's wire behaviour**. A change to the sign-in
-flow in v15 updates this file in the same pull request that makes the change, rather than two
+flow in v16 updates this file in the same pull request that makes the change, rather than two
 client repositories discovering it afterwards.
 
 **Status:** describes **v14.1.0**. Every rule here is behaviour a client can rely on against a

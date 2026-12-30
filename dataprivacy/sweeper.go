@@ -4,14 +4,14 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/uploads"
+	"github.com/primandproper/primitives-go/v3/clock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/uploads"
 )
 
 // DefaultSweepJobName is the name the Sweeper's jobs.Job carries.
@@ -180,7 +180,7 @@ func (s *Sweeper) Sweep(ctx context.Context) (*SweepResult, error) {
 	}
 
 	if !s.cfg.DisableReap {
-		reaped, reapErr := s.store.Reap(ctx, now.Add(-s.cfg.RequestRetention), s.cfg.BatchSize)
+		reaped, reapErr := s.store.Reap(ctx, now.Add(-s.cfg.RequestRetention.Duration()), s.cfg.BatchSize)
 		if reapErr != nil {
 			errs = append(errs, platformerrors.Wrap(reapErr, "reaping dataprivacy requests"))
 		} else if reaped > 0 {

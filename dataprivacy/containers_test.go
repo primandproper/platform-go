@@ -11,21 +11,22 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/dataprivacy/migrations"
-	"github.com/primandproper/platform-go/v15/operations"
-	opsmigrations "github.com/primandproper/platform-go/v15/operations/migrations"
-	"github.com/primandproper/platform-go/v15/workqueue"
-	workqueuemigrations "github.com/primandproper/platform-go/v15/workqueue/migrations"
+	"github.com/primandproper/platform-go/v16/dataprivacy/migrations"
+	"github.com/primandproper/platform-go/v16/operations"
+	opsmigrations "github.com/primandproper/platform-go/v16/operations/migrations"
+	"github.com/primandproper/platform-go/v16/workqueue"
+	workqueuemigrations "github.com/primandproper/platform-go/v16/workqueue/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/mysql"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/mysqltest"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/mysql"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/mysqltest"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -508,7 +509,7 @@ type fulfillmentOption func(*fulfillmentConfigs)
 
 // WithFulfillerConfirmationWindow holds erasures for confirmation.
 func WithFulfillerConfirmationWindow(window time.Duration) fulfillmentOption {
-	return func(c *fulfillmentConfigs) { c.svc.ConfirmationWindow = window }
+	return func(c *fulfillmentConfigs) { c.svc.ConfirmationWindow = primitivesconfig.Duration(window) }
 }
 
 // WithFulfillerMaxDocumentBytes caps the assembled export, so the unretryable
@@ -582,9 +583,9 @@ func newFulfillmentEnv(
 		// Far below the package default of five seconds, which is a sensible
 		// cadence for a fleet and a floor on how long every subtest here takes:
 		// a retry costs two of these and an exhausted budget costs three.
-		Poll:             50 * time.Millisecond,
-		Lease:            10 * time.Second,
-		ProgressInterval: 100 * time.Millisecond,
+		Poll:             primitivesconfig.Duration(50 * time.Millisecond),
+		Lease:            primitivesconfig.Duration(10 * time.Second),
+		ProgressInterval: primitivesconfig.Duration(100 * time.Millisecond),
 		Batch:            4,
 		Concurrency:      2,
 		// The floor for a kind that does not set its own, which is not the case
@@ -592,7 +593,7 @@ func newFulfillmentEnv(
 		// a kind's own ceiling wins outright rather than being clamped by this.
 		// The budget these subtests actually spend is DefaultMaxAttempts.
 		MaxAttempts: 2,
-		RetryDelay:  10 * time.Millisecond,
+		RetryDelay:  primitivesconfig.Duration(10 * time.Millisecond),
 	}, opsStore, queue, kinds)
 	must.NoError(t, err)
 

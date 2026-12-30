@@ -3,10 +3,10 @@ package series_test
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/series"
+	"github.com/primandproper/platform-go/v16/series"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	httperrors "github.com/primandproper/primitives-go/v2/errors/http"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	httperrors "github.com/primandproper/primitives-go/v3/errors/http"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

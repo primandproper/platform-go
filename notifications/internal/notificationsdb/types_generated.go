@@ -8,7 +8,7 @@ package notificationsdb
 import (
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // ArchiveNotificationParams are the arguments to ArchiveNotification.

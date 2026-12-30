@@ -10,21 +10,21 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/links"
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/outbox/migrations"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/links"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/outbox/migrations"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/email"
-	"github.com/primandproper/primitives-go/v2/retry"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/email"
+	"github.com/primandproper/primitives-go/v3/retry"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -43,6 +43,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 1 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // newTestClient builds a SQLite client with the outbox table created, so a
 // QueuedMailer writes through the real outbox.Writer and the bytes a Drainer
@@ -134,14 +135,14 @@ type recordingEmailer struct {
 	sent []*email.OutboundEmailMessage
 }
 
-func (e *recordingEmailer) SendEmail(_ context.Context, details *email.OutboundEmailMessage) error {
+func (e *recordingEmailer) SendEmail(_ context.Context, details *email.OutboundEmailMessage) (*email.Receipt, error) {
 	if e.err != nil {
-		return e.err
+		return nil, e.err
 	}
 
 	e.sent = append(e.sent, details)
 
-	return nil
+	return &email.Receipt{}, nil
 }
 
 // jsonOf renders a value's JSON, which is the comparison a value carrying a

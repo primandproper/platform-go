@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/shredding"
+	"github.com/primandproper/platform-go/v16/shredding"
 )
 
 // Ensure, that StoreMock does implement shredding.Store.

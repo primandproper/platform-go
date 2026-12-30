@@ -10,73 +10,72 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/audit/auditpb"
-	auditmock "github.com/primandproper/platform-go/v15/audit/mock"
-	oauth2clientscfg "github.com/primandproper/platform-go/v15/authentication/oauth2clients/config"
-	"github.com/primandproper/platform-go/v15/authentication/passkeys"
-	passkeyscfg "github.com/primandproper/platform-go/v15/authentication/passkeys/config"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	passwordresetcfg "github.com/primandproper/platform-go/v15/authentication/passwordreset/config"
-	passwordresetmock "github.com/primandproper/platform-go/v15/authentication/passwordreset/mock"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signincfg "github.com/primandproper/platform-go/v15/authentication/signin/config"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	webauthnsessionscfg "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/config"
-	"github.com/primandproper/platform-go/v15/billing"
-	billinggrpc "github.com/primandproper/platform-go/v15/billing/grpc"
-	billingmock "github.com/primandproper/platform-go/v15/billing/mock"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/comments"
-	commentsmock "github.com/primandproper/platform-go/v15/comments/mock"
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	dataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
-	dataprivacyhttp "github.com/primandproper/platform-go/v15/dataprivacy/http"
-	dataprivacymock "github.com/primandproper/platform-go/v15/dataprivacy/mock"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
-	"github.com/primandproper/platform-go/v15/issuereports"
-	issuereportsgrpc "github.com/primandproper/platform-go/v15/issuereports/grpc"
-	issuereportsmock "github.com/primandproper/platform-go/v15/issuereports/mock"
-	"github.com/primandproper/platform-go/v15/links"
-	linksmock "github.com/primandproper/platform-go/v15/links/mock"
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
-	mediaregistrymock "github.com/primandproper/platform-go/v15/mediaregistry/mock"
-	"github.com/primandproper/platform-go/v15/notifications"
-	notificationsmock "github.com/primandproper/platform-go/v15/notifications/mock"
-	"github.com/primandproper/platform-go/v15/operations"
-	operationshttp "github.com/primandproper/platform-go/v15/operations/http"
-	operationsmock "github.com/primandproper/platform-go/v15/operations/mock"
-	"github.com/primandproper/platform-go/v15/settings"
-	settingsgrpc "github.com/primandproper/platform-go/v15/settings/grpc"
-	settingsmock "github.com/primandproper/platform-go/v15/settings/mock"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
-	waitlistsmock "github.com/primandproper/platform-go/v15/waitlists/mock"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	webhooksmock "github.com/primandproper/platform-go/v15/webhooks/mock"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/audit/auditpb"
+	auditmock "github.com/primandproper/platform-go/v16/audit/mock"
+	oauth2clientscfg "github.com/primandproper/platform-go/v16/authentication/oauth2clients/config"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys"
+	passkeyscfg "github.com/primandproper/platform-go/v16/authentication/passkeys/config"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	passwordresetcfg "github.com/primandproper/platform-go/v16/authentication/passwordreset/config"
+	passwordresetmock "github.com/primandproper/platform-go/v16/authentication/passwordreset/mock"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signincfg "github.com/primandproper/platform-go/v16/authentication/signin/config"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	webauthnsessionscfg "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/config"
+	"github.com/primandproper/platform-go/v16/billing"
+	billinggrpc "github.com/primandproper/platform-go/v16/billing/grpc"
+	billingmock "github.com/primandproper/platform-go/v16/billing/mock"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/comments"
+	commentsmock "github.com/primandproper/platform-go/v16/comments/mock"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	dataprivacycfg "github.com/primandproper/platform-go/v16/dataprivacy/config"
+	dataprivacyhttp "github.com/primandproper/platform-go/v16/dataprivacy/http"
+	dataprivacymock "github.com/primandproper/platform-go/v16/dataprivacy/mock"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	identitymock "github.com/primandproper/platform-go/v16/identity/mock"
+	"github.com/primandproper/platform-go/v16/issuereports"
+	issuereportsgrpc "github.com/primandproper/platform-go/v16/issuereports/grpc"
+	issuereportsmock "github.com/primandproper/platform-go/v16/issuereports/mock"
+	"github.com/primandproper/platform-go/v16/links"
+	linksmock "github.com/primandproper/platform-go/v16/links/mock"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
+	mediaregistrymock "github.com/primandproper/platform-go/v16/mediaregistry/mock"
+	"github.com/primandproper/platform-go/v16/notifications"
+	notificationsmock "github.com/primandproper/platform-go/v16/notifications/mock"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationshttp "github.com/primandproper/platform-go/v16/operations/http"
+	operationsmock "github.com/primandproper/platform-go/v16/operations/mock"
+	"github.com/primandproper/platform-go/v16/settings"
+	settingsgrpc "github.com/primandproper/platform-go/v16/settings/grpc"
+	settingsmock "github.com/primandproper/platform-go/v16/settings/mock"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
+	waitlistsmock "github.com/primandproper/platform-go/v16/waitlists/mock"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	webhooksmock "github.com/primandproper/platform-go/v16/webhooks/mock"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authzhttp "github.com/primandproper/primitives-go/v2/authorization/http"
-	cachecfg "github.com/primandproper/primitives-go/v2/cache/config"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	httperrors "github.com/primandproper/primitives-go/v2/errors/http"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/routing"
-	"github.com/primandproper/primitives-go/v2/routing/backends/chi"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/uploads"
-	uploadsmock "github.com/primandproper/primitives-go/v2/uploads/mock"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authzhttp "github.com/primandproper/primitives-go/v3/authorization/http"
+	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	httperrors "github.com/primandproper/primitives-go/v3/errors/http"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/routing"
+	"github.com/primandproper/primitives-go/v3/routing/backends/chi"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/uploads"
+	uploadsmock "github.com/primandproper/primitives-go/v3/uploads/mock"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -271,7 +270,7 @@ func TestRegisterTransports(T *testing.T) {
 			&databasemock.ClientMock{},
 			&passwordresetmock.StoreMock{},
 			stubResetDirectory{},
-			argon2.NewArgon2Authenticator(),
+			newArgon2(t),
 			stubResetMailer{},
 		)
 		must.NoError(t, err)
@@ -305,7 +304,7 @@ func TestRegisterTransports(T *testing.T) {
 
 		i := newInjector(t, cfg)
 		do.ProvideValue[passwordreset.Mailer](i, stubResetMailer{})
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 
 		RegisterTransports(i, &Transports{})
 
@@ -344,7 +343,7 @@ func TestRegisterTransports(T *testing.T) {
 		i := newInjector(t, cfg)
 		do.ProvideValue[passwordreset.Mailer](i, stubResetMailer{})
 		do.ProvideValue[signin.MagicLinkMailer](i, stubMagicLinkMailer{})
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 
 		RegisterTransports(i, &Transports{Extractor: withPrincipal, TenantOf: DirectoryTenant})
 
@@ -409,7 +408,7 @@ func TestRegisterTransports(T *testing.T) {
 		must.NoError(t, cfg.ValidateWithContext(t.Context()))
 
 		i := newInjector(t, cfg)
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 		do.ProvideValue[passkeys.UserResolver](i, func(context.Context, []byte) (passkeys.UserIdentity, error) {
 			return passkeys.UserIdentity{}, errors.New("nobody")
 		})
@@ -1062,14 +1061,14 @@ type stubMagicLinkMailer struct{}
 
 func (stubMagicLinkMailer) SendMagicLink(context.Context, *signin.MagicLinkMail) error { return nil }
 
-// testTokens is a JWT issuer with a fixed key, which is enough for a sign-in
+// testTokens is a JWT issuer over the key newInjector registers, which is enough for a sign-in
 // service to be built over. Nothing here mints a token.
 func testTokens() *tokenscfg.Config {
 	return &tokenscfg.Config{
-		Provider:                tokenscfg.ProviderJWT,
-		Issuer:                  "example",
-		Audience:                "example",
-		Base64EncodedSigningKey: "c2lnbmluZy1rZXktZm9yLXNlcnZpY2UtdGVzdHMtMzI=",
+		Provider:     tokenscfg.ProviderJWT,
+		Issuer:       "example",
+		Audience:     "example",
+		CurrentKeyID: testKeyID,
 	}
 }
 

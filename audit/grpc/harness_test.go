@@ -7,19 +7,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/audit/auditpb"
-	auditgrpc "github.com/primandproper/platform-go/v15/audit/grpc"
-	auditclient "github.com/primandproper/platform-go/v15/audit/grpc/client"
-	"github.com/primandproper/platform-go/v15/audit/migrations"
-	"github.com/primandproper/platform-go/v15/errormappers"
+	"github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/audit/auditpb"
+	auditgrpc "github.com/primandproper/platform-go/v16/audit/grpc"
+	auditclient "github.com/primandproper/platform-go/v16/audit/grpc/client"
+	"github.com/primandproper/platform-go/v16/audit/migrations"
+	"github.com/primandproper/platform-go/v16/errormappers"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 	"google.golang.org/grpc"
@@ -120,6 +120,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // harness is one database, one reader and one connected client.
 type harness struct {
@@ -180,7 +181,7 @@ func newHarness(t *testing.T, opts ...auditgrpc.Option) *harness {
 	// The error-encoding interceptor is what puts a sentinel into the status
 	// details, and the client's decoding one is what takes it out again.
 	// Without both, every errors.Is below would fail against a *status.Error.
-	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(grpcerrors.UnaryErrorEncodingInterceptor()))
+	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail())))
 	srv.RegisterOn(grpcServer)
 
 	listener := bufconn.Listen(1 << 20)

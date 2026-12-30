@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/phonecodes/internal/phonecodesdb"
+	"github.com/primandproper/platform-go/v16/authentication/phonecodes/internal/phonecodesdb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 )
 
 // sweptKey is the sweeper's one observability key.

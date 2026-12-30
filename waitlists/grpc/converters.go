@@ -1,9 +1,9 @@
 package grpc
 
 import (
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	"github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	"github.com/primandproper/platform-go/v16/waitlists/waitlistspb"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

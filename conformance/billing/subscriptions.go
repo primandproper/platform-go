@@ -3,11 +3,11 @@ package billing
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/billing/billingpb"
-	"github.com/primandproper/platform-go/v15/conformance"
+	"github.com/primandproper/platform-go/v16/billing/billingpb"
+	"github.com/primandproper/platform-go/v16/conformance"
 
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	"github.com/primandproper/primitives-go/v2/identifiers"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	"github.com/primandproper/primitives-go/v3/identifiers"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

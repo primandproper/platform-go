@@ -6,18 +6,18 @@ import (
 	"sync"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue/internal/workqueuedb"
-	"github.com/primandproper/platform-go/v15/workqueue/internal/workqueuesplitdb"
+	"github.com/primandproper/platform-go/v16/workqueue/internal/workqueuedb"
+	"github.com/primandproper/platform-go/v16/workqueue/internal/workqueuesplitdb"
 
-	"github.com/primandproper/primitives-go/v2/batching"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/postgres/pgretry"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/batching"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/postgres/pgretry"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -506,7 +506,7 @@ func (q *Queue[K]) reserveWake() time.Duration {
 
 	now := time.Now()
 
-	if earliest := q.lastWake.Add(q.cfg.MinWakeInterval); now.Before(earliest) {
+	if earliest := q.lastWake.Add(q.cfg.MinWakeInterval.Duration()); now.Before(earliest) {
 		q.lastWake = earliest
 
 		return earliest.Sub(now)
@@ -982,7 +982,7 @@ func (q *Queue[K]) Reap(ctx context.Context) (int64, error) {
 
 		affected, execErr = q.q.ReapCompletedItems(ctx, q.client.Writer(), workqueuedb.ReapCompletedItemsParams{
 			QueueName:             q.cfg.Name,
-			RetentionMicroseconds: q.cfg.Retention.Microseconds(),
+			RetentionMicroseconds: q.cfg.Retention.Duration().Microseconds(),
 			ReapLimit:             int64(q.cfg.ReapBatchSize),
 		})
 		if execErr != nil {

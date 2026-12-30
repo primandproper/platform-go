@@ -1,11 +1,11 @@
 package grpc
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/rbac"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/rbac"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 )
 
 // This package's authorization fragment: SignInService's, which is a list of

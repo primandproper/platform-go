@@ -6,13 +6,13 @@ import (
 	"log"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/workqueue"
-	"github.com/primandproper/platform-go/v15/workqueue/migrations"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/workqueue"
+	"github.com/primandproper/platform-go/v16/workqueue/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/migrate"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/migrate"
 )
 
 // Every example here is compiled but not run, and carries a nolint saying so.

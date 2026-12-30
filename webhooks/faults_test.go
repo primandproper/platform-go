@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	_ "github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	_ "github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -42,7 +42,7 @@ func (*failingClient) CurrentTime() time.Time              { return baseTime }
 // WithTransaction invokes fn with a failing executor and returns whatever fn
 // reports, mirroring the real client: the callback runs, its statements fail,
 // and the error propagates out through the rollback.
-func (c *failingClient) WithTransaction(_ context.Context, fn func(database.Tx) error) error {
+func (c *failingClient) WithTransaction(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 	return fn(database.NewTxForTesting(&failingExecutor{closed: c.closed}))
 }
 

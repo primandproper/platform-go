@@ -3,8 +3,8 @@ package rbac
 import (
 	"context"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
 )
 
 // Policy is a deployment's authorization policy declared as one value: every

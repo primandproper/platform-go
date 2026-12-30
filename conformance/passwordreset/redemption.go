@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset/passwordresetpb"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/conformance"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset/passwordresetpb"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/conformance"
 
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

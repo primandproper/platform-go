@@ -91,7 +91,8 @@ INSERT INTO {{prefix}}oauth2_clients (
 	scopes,
 	token_endpoint_auth_method,
 	created_at,
-	expires_at
+	expires_at,
+	dynamically_registered
 ) VALUES (
 	$1,
 	$2,
@@ -102,7 +103,8 @@ INSERT INTO {{prefix}}oauth2_clients (
 	$7,
 	$8,
 	$9,
-	$10
+	$10,
+	$11
 )
 ON CONFLICT (id) DO NOTHING`
 
@@ -118,7 +120,8 @@ const createRefreshTokenPostgreSQL = `INSERT INTO {{prefix}}oauth2_refresh_token
 	issued_at,
 	expires_at,
 	redeemed_at,
-	revoked_at
+	revoked_at,
+	family_issued_at
 ) VALUES (
 	$1,
 	$2,
@@ -131,12 +134,27 @@ const createRefreshTokenPostgreSQL = `INSERT INTO {{prefix}}oauth2_refresh_token
 	$9,
 	$10,
 	$11,
-	$12
+	$12,
+	$13
 )
 ON CONFLICT (hash) DO NOTHING`
 
+const createRevokedFamilyPostgreSQL = `INSERT INTO {{prefix}}oauth2_revoked_families (
+	family_id,
+	expires_at
+) VALUES (
+	$1,
+	$2
+)
+ON CONFLICT (family_id) DO NOTHING`
+
 const deleteClientPostgreSQL = `DELETE FROM {{prefix}}oauth2_clients
 WHERE id = $1`
+
+const extendRevokedFamilyPostgreSQL = `UPDATE {{prefix}}oauth2_revoked_families SET
+	expires_at = $1
+WHERE family_id = $2
+	AND expires_at <= $3`
 
 const getAccessTokenPostgreSQL = `SELECT
 	{{prefix}}oauth2_access_tokens.hash,
@@ -179,7 +197,8 @@ const getClientPostgreSQL = `SELECT
 	{{prefix}}oauth2_clients.scopes,
 	{{prefix}}oauth2_clients.token_endpoint_auth_method,
 	{{prefix}}oauth2_clients.created_at,
-	{{prefix}}oauth2_clients.expires_at
+	{{prefix}}oauth2_clients.expires_at,
+	{{prefix}}oauth2_clients.dynamically_registered
 FROM {{prefix}}oauth2_clients
 WHERE {{prefix}}oauth2_clients.id = $1`
 
@@ -195,9 +214,44 @@ const getRefreshTokenPostgreSQL = `SELECT
 	{{prefix}}oauth2_refresh_tokens.issued_at,
 	{{prefix}}oauth2_refresh_tokens.expires_at,
 	{{prefix}}oauth2_refresh_tokens.redeemed_at,
-	{{prefix}}oauth2_refresh_tokens.revoked_at
+	{{prefix}}oauth2_refresh_tokens.revoked_at,
+	{{prefix}}oauth2_refresh_tokens.family_issued_at
 FROM {{prefix}}oauth2_refresh_tokens
 WHERE {{prefix}}oauth2_refresh_tokens.hash = $1`
+
+const getRevokedFamilyPostgreSQL = `SELECT
+	{{prefix}}oauth2_revoked_families.family_id,
+	{{prefix}}oauth2_revoked_families.expires_at
+FROM {{prefix}}oauth2_revoked_families
+WHERE {{prefix}}oauth2_revoked_families.family_id = $1`
+
+const listClientAccessFamiliesPostgreSQL = `SELECT
+	{{prefix}}oauth2_access_tokens.family_id,
+	{{prefix}}oauth2_access_tokens.expires_at
+FROM {{prefix}}oauth2_access_tokens
+WHERE {{prefix}}oauth2_access_tokens.client_id = $1
+ORDER BY {{prefix}}oauth2_access_tokens.family_id ASC`
+
+const listClientCodeFamiliesPostgreSQL = `SELECT
+	{{prefix}}oauth2_authorization_codes.family_id,
+	{{prefix}}oauth2_authorization_codes.expires_at
+FROM {{prefix}}oauth2_authorization_codes
+WHERE {{prefix}}oauth2_authorization_codes.client_id = $1
+ORDER BY {{prefix}}oauth2_authorization_codes.family_id ASC`
+
+const listClientRefreshFamiliesPostgreSQL = `SELECT
+	{{prefix}}oauth2_refresh_tokens.family_id,
+	{{prefix}}oauth2_refresh_tokens.expires_at
+FROM {{prefix}}oauth2_refresh_tokens
+WHERE {{prefix}}oauth2_refresh_tokens.client_id = $1
+ORDER BY {{prefix}}oauth2_refresh_tokens.family_id ASC`
+
+const listLapsedClientsPostgreSQL = `SELECT
+	{{prefix}}oauth2_clients.id
+FROM {{prefix}}oauth2_clients
+WHERE {{prefix}}oauth2_clients.expires_at IS NOT NULL
+	AND {{prefix}}oauth2_clients.expires_at <= $1
+ORDER BY {{prefix}}oauth2_clients.id ASC`
 
 const revokeAccessTokenPostgreSQL = `UPDATE {{prefix}}oauth2_access_tokens SET
 	revoked_at = $1
@@ -214,9 +268,14 @@ const revokeAccessTokenSubjectPostgreSQL = `UPDATE {{prefix}}oauth2_access_token
 WHERE subject_id = $2
 	AND revoked_at IS NULL`
 
-const revokeRefreshTokenPostgreSQL = `UPDATE {{prefix}}oauth2_refresh_tokens SET
+const revokeClientAccessTokensPostgreSQL = `UPDATE {{prefix}}oauth2_access_tokens SET
 	revoked_at = $1
-WHERE hash = $2
+WHERE client_id = $2
+	AND revoked_at IS NULL`
+
+const revokeClientRefreshTokensPostgreSQL = `UPDATE {{prefix}}oauth2_refresh_tokens SET
+	revoked_at = $1
+WHERE client_id = $2
 	AND revoked_at IS NULL`
 
 const revokeRefreshTokenFamilyPostgreSQL = `UPDATE {{prefix}}oauth2_refresh_tokens SET
@@ -235,11 +294,10 @@ WHERE expires_at <= $1`
 const sweepAuthorizationCodesPostgreSQL = `DELETE FROM {{prefix}}oauth2_authorization_codes
 WHERE expires_at <= $1`
 
-const sweepClientsPostgreSQL = `DELETE FROM {{prefix}}oauth2_clients
-WHERE expires_at IS NOT NULL
-	AND expires_at <= $1`
-
 const sweepRefreshTokensPostgreSQL = `DELETE FROM {{prefix}}oauth2_refresh_tokens
+WHERE expires_at <= $1`
+
+const sweepRevokedFamiliesPostgreSQL = `DELETE FROM {{prefix}}oauth2_revoked_families
 WHERE expires_at <= $1`
 
 // postgresqlQueries answers every query in Querier against postgresql.
@@ -250,21 +308,29 @@ type postgresqlQueries struct {
 	createAuthorizationCode   string
 	createClient              string
 	createRefreshToken        string
+	createRevokedFamily       string
 	deleteClient              string
+	extendRevokedFamily       string
 	getAccessToken            string
 	getAuthorizationCode      string
 	getClient                 string
 	getRefreshToken           string
+	getRevokedFamily          string
+	listClientAccessFamilies  string
+	listClientCodeFamilies    string
+	listClientRefreshFamilies string
+	listLapsedClients         string
 	revokeAccessToken         string
 	revokeAccessTokenFamily   string
 	revokeAccessTokenSubject  string
-	revokeRefreshToken        string
+	revokeClientAccessTokens  string
+	revokeClientRefreshTokens string
 	revokeRefreshTokenFamily  string
 	revokeRefreshTokenSubject string
 	sweepAccessTokens         string
 	sweepAuthorizationCodes   string
-	sweepClients              string
 	sweepRefreshTokens        string
+	sweepRevokedFamilies      string
 }
 
 // newPostgreSQL returns the postgresql querier with prefix substituted into every
@@ -277,21 +343,29 @@ func newPostgreSQL(prefix string) *postgresqlQueries {
 		createAuthorizationCode:   strings.ReplaceAll(createAuthorizationCodePostgreSQL, prefixMarker, prefix),
 		createClient:              strings.ReplaceAll(createClientPostgreSQL, prefixMarker, prefix),
 		createRefreshToken:        strings.ReplaceAll(createRefreshTokenPostgreSQL, prefixMarker, prefix),
+		createRevokedFamily:       strings.ReplaceAll(createRevokedFamilyPostgreSQL, prefixMarker, prefix),
 		deleteClient:              strings.ReplaceAll(deleteClientPostgreSQL, prefixMarker, prefix),
+		extendRevokedFamily:       strings.ReplaceAll(extendRevokedFamilyPostgreSQL, prefixMarker, prefix),
 		getAccessToken:            strings.ReplaceAll(getAccessTokenPostgreSQL, prefixMarker, prefix),
 		getAuthorizationCode:      strings.ReplaceAll(getAuthorizationCodePostgreSQL, prefixMarker, prefix),
 		getClient:                 strings.ReplaceAll(getClientPostgreSQL, prefixMarker, prefix),
 		getRefreshToken:           strings.ReplaceAll(getRefreshTokenPostgreSQL, prefixMarker, prefix),
+		getRevokedFamily:          strings.ReplaceAll(getRevokedFamilyPostgreSQL, prefixMarker, prefix),
+		listClientAccessFamilies:  strings.ReplaceAll(listClientAccessFamiliesPostgreSQL, prefixMarker, prefix),
+		listClientCodeFamilies:    strings.ReplaceAll(listClientCodeFamiliesPostgreSQL, prefixMarker, prefix),
+		listClientRefreshFamilies: strings.ReplaceAll(listClientRefreshFamiliesPostgreSQL, prefixMarker, prefix),
+		listLapsedClients:         strings.ReplaceAll(listLapsedClientsPostgreSQL, prefixMarker, prefix),
 		revokeAccessToken:         strings.ReplaceAll(revokeAccessTokenPostgreSQL, prefixMarker, prefix),
 		revokeAccessTokenFamily:   strings.ReplaceAll(revokeAccessTokenFamilyPostgreSQL, prefixMarker, prefix),
 		revokeAccessTokenSubject:  strings.ReplaceAll(revokeAccessTokenSubjectPostgreSQL, prefixMarker, prefix),
-		revokeRefreshToken:        strings.ReplaceAll(revokeRefreshTokenPostgreSQL, prefixMarker, prefix),
+		revokeClientAccessTokens:  strings.ReplaceAll(revokeClientAccessTokensPostgreSQL, prefixMarker, prefix),
+		revokeClientRefreshTokens: strings.ReplaceAll(revokeClientRefreshTokensPostgreSQL, prefixMarker, prefix),
 		revokeRefreshTokenFamily:  strings.ReplaceAll(revokeRefreshTokenFamilyPostgreSQL, prefixMarker, prefix),
 		revokeRefreshTokenSubject: strings.ReplaceAll(revokeRefreshTokenSubjectPostgreSQL, prefixMarker, prefix),
 		sweepAccessTokens:         strings.ReplaceAll(sweepAccessTokensPostgreSQL, prefixMarker, prefix),
 		sweepAuthorizationCodes:   strings.ReplaceAll(sweepAuthorizationCodesPostgreSQL, prefixMarker, prefix),
-		sweepClients:              strings.ReplaceAll(sweepClientsPostgreSQL, prefixMarker, prefix),
 		sweepRefreshTokens:        strings.ReplaceAll(sweepRefreshTokensPostgreSQL, prefixMarker, prefix),
+		sweepRevokedFamilies:      strings.ReplaceAll(sweepRevokedFamiliesPostgreSQL, prefixMarker, prefix),
 	}
 }
 
@@ -381,6 +455,7 @@ func (q *postgresqlQueries) CreateClient(ctx context.Context, db DBTX, arg Creat
 		arg.TokenEndpointAuthMethod,
 		arg.CreatedAt,
 		arg.ExpiresAt,
+		arg.DynamicallyRegistered,
 	)
 	if err != nil {
 		return 0, err
@@ -404,6 +479,20 @@ func (q *postgresqlQueries) CreateRefreshToken(ctx context.Context, db DBTX, arg
 		arg.ExpiresAt,
 		arg.RedeemedAt,
 		arg.RevokedAt,
+		arg.FamilyIssuedAt,
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return result.RowsAffected()
+}
+
+// CreateRevokedFamily runs the :execrows query against postgresql.
+func (q *postgresqlQueries) CreateRevokedFamily(ctx context.Context, db DBTX, arg CreateRevokedFamilyParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.createRevokedFamily,
+		arg.FamilyID,
+		arg.ExpiresAt,
 	)
 	if err != nil {
 		return 0, err
@@ -416,6 +505,20 @@ func (q *postgresqlQueries) CreateRefreshToken(ctx context.Context, db DBTX, arg
 func (q *postgresqlQueries) DeleteClient(ctx context.Context, db DBTX, arg DeleteClientParams) (int64, error) {
 	result, err := db.ExecContext(ctx, q.deleteClient,
 		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return result.RowsAffected()
+}
+
+// ExtendRevokedFamily runs the :execrows query against postgresql.
+func (q *postgresqlQueries) ExtendRevokedFamily(ctx context.Context, db DBTX, arg ExtendRevokedFamilyParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.extendRevokedFamily,
+		arg.ExpiresAt,
+		arg.FamilyID,
+		arg.ExtendedTo,
 	)
 	if err != nil {
 		return 0, err
@@ -494,6 +597,7 @@ func (q *postgresqlQueries) GetClient(ctx context.Context, db DBTX, arg GetClien
 		&i.TokenEndpointAuthMethod,
 		&i.CreatedAt,
 		&i.ExpiresAt,
+		&i.DynamicallyRegistered,
 	)
 
 	return i, err
@@ -520,9 +624,157 @@ func (q *postgresqlQueries) GetRefreshToken(ctx context.Context, db DBTX, arg Ge
 		&i.ExpiresAt,
 		&i.RedeemedAt,
 		&i.RevokedAt,
+		&i.FamilyIssuedAt,
 	)
 
 	return i, err
+}
+
+// GetRevokedFamily runs the :one query against postgresql.
+func (q *postgresqlQueries) GetRevokedFamily(ctx context.Context, db DBTX, arg GetRevokedFamilyParams) (GetRevokedFamilyRow, error) {
+	row := db.QueryRowContext(ctx, q.getRevokedFamily,
+		arg.FamilyID,
+	)
+
+	var i GetRevokedFamilyRow
+
+	err := row.Scan(
+		&i.FamilyID,
+		&i.ExpiresAt,
+	)
+
+	return i, err
+}
+
+// ListClientAccessFamilies runs the :many query against postgresql.
+func (q *postgresqlQueries) ListClientAccessFamilies(ctx context.Context, db DBTX, arg ListClientAccessFamiliesParams) ([]ListClientAccessFamiliesRow, error) {
+	rows, err := db.QueryContext(ctx, q.listClientAccessFamilies,
+		arg.ClientID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListClientAccessFamiliesRow
+
+	for rows.Next() {
+		var i ListClientAccessFamiliesRow
+
+		if err := rows.Scan(
+			&i.FamilyID,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
+
+// ListClientCodeFamilies runs the :many query against postgresql.
+func (q *postgresqlQueries) ListClientCodeFamilies(ctx context.Context, db DBTX, arg ListClientCodeFamiliesParams) ([]ListClientCodeFamiliesRow, error) {
+	rows, err := db.QueryContext(ctx, q.listClientCodeFamilies,
+		arg.ClientID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListClientCodeFamiliesRow
+
+	for rows.Next() {
+		var i ListClientCodeFamiliesRow
+
+		if err := rows.Scan(
+			&i.FamilyID,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
+
+// ListClientRefreshFamilies runs the :many query against postgresql.
+func (q *postgresqlQueries) ListClientRefreshFamilies(ctx context.Context, db DBTX, arg ListClientRefreshFamiliesParams) ([]ListClientRefreshFamiliesRow, error) {
+	rows, err := db.QueryContext(ctx, q.listClientRefreshFamilies,
+		arg.ClientID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListClientRefreshFamiliesRow
+
+	for rows.Next() {
+		var i ListClientRefreshFamiliesRow
+
+		if err := rows.Scan(
+			&i.FamilyID,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
+
+// ListLapsedClients runs the :many query against postgresql.
+func (q *postgresqlQueries) ListLapsedClients(ctx context.Context, db DBTX, arg ListLapsedClientsParams) ([]ListLapsedClientsRow, error) {
+	rows, err := db.QueryContext(ctx, q.listLapsedClients,
+		arg.Now,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	var items []ListLapsedClientsRow
+
+	for rows.Next() {
+		var i ListLapsedClientsRow
+
+		if err := rows.Scan(
+			&i.ID,
+		); err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
 }
 
 // RevokeAccessToken runs the :execrows query against postgresql.
@@ -564,11 +816,24 @@ func (q *postgresqlQueries) RevokeAccessTokenSubject(ctx context.Context, db DBT
 	return result.RowsAffected()
 }
 
-// RevokeRefreshToken runs the :execrows query against postgresql.
-func (q *postgresqlQueries) RevokeRefreshToken(ctx context.Context, db DBTX, arg RevokeRefreshTokenParams) (int64, error) {
-	result, err := db.ExecContext(ctx, q.revokeRefreshToken,
+// RevokeClientAccessTokens runs the :execrows query against postgresql.
+func (q *postgresqlQueries) RevokeClientAccessTokens(ctx context.Context, db DBTX, arg RevokeClientAccessTokensParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.revokeClientAccessTokens,
 		arg.RevokedAt,
-		arg.Hash,
+		arg.ClientID,
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return result.RowsAffected()
+}
+
+// RevokeClientRefreshTokens runs the :execrows query against postgresql.
+func (q *postgresqlQueries) RevokeClientRefreshTokens(ctx context.Context, db DBTX, arg RevokeClientRefreshTokensParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.revokeClientRefreshTokens,
+		arg.RevokedAt,
+		arg.ClientID,
 	)
 	if err != nil {
 		return 0, err
@@ -627,9 +892,9 @@ func (q *postgresqlQueries) SweepAuthorizationCodes(ctx context.Context, db DBTX
 	return result.RowsAffected()
 }
 
-// SweepClients runs the :execrows query against postgresql.
-func (q *postgresqlQueries) SweepClients(ctx context.Context, db DBTX, arg SweepClientsParams) (int64, error) {
-	result, err := db.ExecContext(ctx, q.sweepClients,
+// SweepRefreshTokens runs the :execrows query against postgresql.
+func (q *postgresqlQueries) SweepRefreshTokens(ctx context.Context, db DBTX, arg SweepRefreshTokensParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.sweepRefreshTokens,
 		arg.Now,
 	)
 	if err != nil {
@@ -639,9 +904,9 @@ func (q *postgresqlQueries) SweepClients(ctx context.Context, db DBTX, arg Sweep
 	return result.RowsAffected()
 }
 
-// SweepRefreshTokens runs the :execrows query against postgresql.
-func (q *postgresqlQueries) SweepRefreshTokens(ctx context.Context, db DBTX, arg SweepRefreshTokensParams) (int64, error) {
-	result, err := db.ExecContext(ctx, q.sweepRefreshTokens,
+// SweepRevokedFamilies runs the :execrows query against postgresql.
+func (q *postgresqlQueries) SweepRevokedFamilies(ctx context.Context, db DBTX, arg SweepRevokedFamiliesParams) (int64, error) {
+	result, err := db.ExecContext(ctx, q.sweepRevokedFamilies,
 		arg.Now,
 	)
 	if err != nil {
@@ -706,24 +971,35 @@ var (
 		TokenEndpointAuthMethod string
 		CreatedAt               time.Time
 		ExpiresAt               *time.Time
+		DynamicallyRegistered   bool
 	}(CreateClientParams{})
 	_ = struct {
-		Hash          string
-		ClientID      string
-		FamilyID      string
-		SubjectID     string
-		SubjectClaims string
-		Scopes        string
-		Audience      string
-		Resources     string
-		IssuedAt      time.Time
-		ExpiresAt     time.Time
-		RedeemedAt    *time.Time
-		RevokedAt     *time.Time
+		Hash           string
+		ClientID       string
+		FamilyID       string
+		SubjectID      string
+		SubjectClaims  string
+		Scopes         string
+		Audience       string
+		Resources      string
+		IssuedAt       time.Time
+		ExpiresAt      time.Time
+		RedeemedAt     *time.Time
+		RevokedAt      *time.Time
+		FamilyIssuedAt *time.Time
 	}(CreateRefreshTokenParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(CreateRevokedFamilyParams{})
 	_ = struct {
 		ID string
 	}(DeleteClientParams{})
+	_ = struct {
+		ExpiresAt  time.Time
+		FamilyID   string
+		ExtendedTo time.Time
+	}(ExtendRevokedFamilyParams{})
 	_ = struct {
 		Hash string
 	}(GetAccessTokenParams{})
@@ -771,24 +1047,60 @@ var (
 		TokenEndpointAuthMethod string
 		CreatedAt               time.Time
 		ExpiresAt               *time.Time
+		DynamicallyRegistered   bool
 	}(GetClientRow{})
 	_ = struct {
 		Hash string
 	}(GetRefreshTokenParams{})
 	_ = struct {
-		Hash          string
-		ClientID      string
-		FamilyID      string
-		SubjectID     string
-		SubjectClaims string
-		Scopes        string
-		Audience      string
-		Resources     string
-		IssuedAt      time.Time
-		ExpiresAt     time.Time
-		RedeemedAt    *time.Time
-		RevokedAt     *time.Time
+		Hash           string
+		ClientID       string
+		FamilyID       string
+		SubjectID      string
+		SubjectClaims  string
+		Scopes         string
+		Audience       string
+		Resources      string
+		IssuedAt       time.Time
+		ExpiresAt      time.Time
+		RedeemedAt     *time.Time
+		RevokedAt      *time.Time
+		FamilyIssuedAt *time.Time
 	}(GetRefreshTokenRow{})
+	_ = struct {
+		FamilyID string
+	}(GetRevokedFamilyParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(GetRevokedFamilyRow{})
+	_ = struct {
+		ClientID string
+	}(ListClientAccessFamiliesParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(ListClientAccessFamiliesRow{})
+	_ = struct {
+		ClientID string
+	}(ListClientCodeFamiliesParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(ListClientCodeFamiliesRow{})
+	_ = struct {
+		ClientID string
+	}(ListClientRefreshFamiliesParams{})
+	_ = struct {
+		FamilyID  string
+		ExpiresAt time.Time
+	}(ListClientRefreshFamiliesRow{})
+	_ = struct {
+		Now *time.Time
+	}(ListLapsedClientsParams{})
+	_ = struct {
+		ID string
+	}(ListLapsedClientsRow{})
 	_ = struct {
 		RevokedAt *time.Time
 		Hash      string
@@ -803,8 +1115,12 @@ var (
 	}(RevokeAccessTokenSubjectParams{})
 	_ = struct {
 		RevokedAt *time.Time
-		Hash      string
-	}(RevokeRefreshTokenParams{})
+		ClientID  string
+	}(RevokeClientAccessTokensParams{})
+	_ = struct {
+		RevokedAt *time.Time
+		ClientID  string
+	}(RevokeClientRefreshTokensParams{})
 	_ = struct {
 		RevokedAt *time.Time
 		FamilyID  string
@@ -820,9 +1136,9 @@ var (
 		Now time.Time
 	}(SweepAuthorizationCodesParams{})
 	_ = struct {
-		Now *time.Time
-	}(SweepClientsParams{})
-	_ = struct {
 		Now time.Time
 	}(SweepRefreshTokensParams{})
+	_ = struct {
+		Now time.Time
+	}(SweepRevokedFamiliesParams{})
 )

@@ -9,17 +9,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	webhooksgrpc "github.com/primandproper/platform-go/v15/webhooks/grpc"
-	"github.com/primandproper/platform-go/v15/webhooks/migrations"
-	"github.com/primandproper/platform-go/v15/webhooks/webhookspb"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	webhooksgrpc "github.com/primandproper/platform-go/v16/webhooks/grpc"
+	"github.com/primandproper/platform-go/v16/webhooks/migrations"
+	"github.com/primandproper/platform-go/v16/webhooks/webhookspb"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 	"google.golang.org/protobuf/proto"
@@ -126,6 +126,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // prefixCounter names a fresh set of tables per subtest.
 var prefixCounter atomic.Uint64

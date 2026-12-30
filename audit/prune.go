@@ -6,14 +6,15 @@ import (
 	"errors"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit/internal/auditdb"
-	"github.com/primandproper/platform-go/v15/audit/internal/queries"
+	"github.com/primandproper/platform-go/v16/audit/internal/auditdb"
+	"github.com/primandproper/platform-go/v16/audit/internal/queries"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -61,7 +62,7 @@ type RetentionConfig struct {
 	Basis string `env:"BASIS" json:"basis,omitempty" yaml:"basis,omitempty"`
 
 	// Retention is how long an entry is kept. Defaults to DefaultRetention.
-	Retention time.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
+	Retention primitivesconfig.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
 
 	// BatchSize caps how many entries one batch removes. Defaults to
 	// DefaultRetentionBatchSize.
@@ -80,7 +81,7 @@ func (cfg *RetentionConfig) EnsureDefaults() {
 		cfg.Basis = DefaultRetentionBasis
 	}
 	if cfg.Retention <= 0 {
-		cfg.Retention = DefaultRetention
+		cfg.Retention = primitivesconfig.Duration(DefaultRetention)
 	}
 	if cfg.BatchSize <= 0 {
 		cfg.BatchSize = DefaultRetentionBatchSize

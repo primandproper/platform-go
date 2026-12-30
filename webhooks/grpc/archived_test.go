@@ -4,12 +4,12 @@ import (
 	"context"
 	"testing"
 
-	webhooksgrpc "github.com/primandproper/platform-go/v15/webhooks/grpc"
-	"github.com/primandproper/platform-go/v15/webhooks/webhookspb"
+	webhooksgrpc "github.com/primandproper/platform-go/v16/webhooks/grpc"
+	"github.com/primandproper/platform-go/v16/webhooks/webhookspb"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

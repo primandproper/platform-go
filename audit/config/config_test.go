@@ -5,16 +5,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
+	"github.com/primandproper/platform-go/v16/audit"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -34,7 +35,7 @@ func TestConfig(T *testing.T) {
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, audit.DefaultTablePrefix, cfg.TablePrefix)
-		test.EqOp(t, audit.DefaultRetention, cfg.Retention.Retention)
+		test.EqOp(t, audit.DefaultRetention, cfg.Retention.Retention.Duration())
 		test.EqOp(t, audit.DefaultRetentionBatchSize, cfg.Retention.BatchSize)
 	})
 
@@ -43,7 +44,7 @@ func TestConfig(T *testing.T) {
 
 		cfg := validConfig()
 		cfg.EnsureDefaults()
-		cfg.Retention.Retention = time.Second
+		cfg.Retention.Retention = primitivesconfig.Duration(time.Second)
 
 		// ozzo dereferences a struct-value field before checking
 		// ValidatableWithContext, so this only passes because of the By closure.
@@ -223,7 +224,7 @@ func TestNewRetentionPolicy(T *testing.T) {
 		t.Parallel()
 
 		cfg := validConfig()
-		cfg.Retention.Retention = 30 * 24 * time.Hour
+		cfg.Retention.Retention = primitivesconfig.Duration(30 * 24 * time.Hour)
 		cfg.Retention.Basis = "a regulation somebody can name"
 
 		policy, err := NewRetentionPolicy(t.Context(), cfg)
@@ -238,7 +239,7 @@ func TestNewRetentionPolicy(T *testing.T) {
 
 		cfg := validConfig()
 		cfg.EnsureDefaults()
-		cfg.Retention.Retention = time.Second
+		cfg.Retention.Retention = primitivesconfig.Duration(time.Second)
 
 		// retention.Policy would accept it — a zero age is legal there — so
 		// this floor has to be enforced on the way to building the policy.
@@ -264,7 +265,7 @@ var _ database.Client = (*stubClient)(nil)
 func (stubClient) Reader() database.SQLQueryExecutor { panic("unexpected read") }
 func (stubClient) Writer() database.SQLQueryExecutor { panic("unexpected write") }
 
-func (stubClient) WithTransaction(context.Context, func(database.Tx) error) error {
+func (stubClient) WithTransaction(context.Context, func(database.Tx) error, ...database.TxOption) error {
 	panic("unexpected transaction")
 }
 

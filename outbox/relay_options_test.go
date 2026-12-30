@@ -8,16 +8,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
-	messagequeuemock "github.com/primandproper/primitives-go/v2/messagequeue/mock"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	metricsmock "github.com/primandproper/primitives-go/v2/observability/metrics/mock"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
+	messagequeuemock "github.com/primandproper/primitives-go/v3/messagequeue/mock"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsmock "github.com/primandproper/primitives-go/v3/observability/metrics/mock"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -155,24 +156,24 @@ func TestRelayConfig_ValidateWithContext(T *testing.T) {
 
 		cfg := validConfig()
 
-		test.EqOp(t, DefaultQuarantineRetention, cfg.QuarantineRetention)
+		test.EqOp(t, DefaultQuarantineRetention, cfg.QuarantineRetention.Duration())
 		test.True(t, cfg.QuarantineRetention > cfg.Retention)
 	})
 
 	T.Run("leaves a configured quarantine window alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &RelayConfig{ClaimMode: ClaimLease, QuarantineRetention: time.Hour}
+		cfg := &RelayConfig{ClaimMode: ClaimLease, QuarantineRetention: primitivesconfig.Duration(time.Hour)}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Hour, cfg.QuarantineRetention)
+		test.EqOp(t, time.Hour, cfg.QuarantineRetention.Duration())
 	})
 
 	T.Run("rejects a quarantine window below the floor", func(t *testing.T) {
 		t.Parallel()
 
 		cfg := validConfig()
-		cfg.QuarantineRetention = time.Millisecond
+		cfg.QuarantineRetention = primitivesconfig.Duration(time.Millisecond)
 
 		err := cfg.ValidateWithContext(t.Context())
 		must.Error(t, err)
@@ -321,7 +322,7 @@ func TestRelay_Close(T *testing.T) {
 
 		relay, err := NewRelay(
 			t.Context(),
-			&RelayConfig{ClaimMode: ClaimLease, PollInterval: time.Millisecond},
+			&RelayConfig{ClaimMode: ClaimLease, PollInterval: primitivesconfig.Duration(time.Millisecond)},
 			client,
 			provider,
 			WithRelayClock(c),
@@ -534,13 +535,13 @@ func TestRelay_Run_ticks(T *testing.T) {
 		client := newTestClient(t)
 
 		relay, rec := newTestRelay(t, client, c, func(cfg *RelayConfig) {
-			cfg.PollInterval = time.Millisecond
+			cfg.PollInterval = primitivesconfig.Duration(time.Millisecond)
 		})
 
 		// Set below the validated minimum after construction: the config is
 		// already valid, and this test is about the loop, not the bounds. A
 		// one-second reap interval would otherwise dominate the test's runtime.
-		relay.cfg.ReapInterval = 2 * time.Millisecond
+		relay.cfg.ReapInterval = primitivesconfig.Duration(2 * time.Millisecond)
 
 		enqueue(t, client, newTestWriter(t, c), Message{Topic: "orders", Payload: map[string]any{"id": "a"}})
 

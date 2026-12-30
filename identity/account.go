@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -29,7 +29,7 @@ import (
 // is an operator action no processor reports.
 //
 // That the step is the application's does not mean it has to be written by
-// hand. [github.com/primandproper/platform-go/v15/billing/standing] is where the
+// hand. [github.com/primandproper/platform-go/v16/billing/standing] is where the
 // judgement is declared once — a seam, plus the reading most deployments take —
 // and it lives there rather than here so that storing a user does not drag a
 // payments dependency in front of every consumer of this package.

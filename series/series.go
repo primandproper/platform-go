@@ -4,8 +4,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Series is a stored rule, and how far it has been written out.

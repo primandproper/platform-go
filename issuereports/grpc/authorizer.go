@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/issuereports"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/issuereports"
 
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 
 	"google.golang.org/grpc/codes"
 )

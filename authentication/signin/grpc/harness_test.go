@@ -10,28 +10,28 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	signinclient "github.com/primandproper/platform-go/v15/authentication/signin/grpc/client"
-	"github.com/primandproper/platform-go/v15/authentication/signin/magiclinks"
-	magiclinkmigrations "github.com/primandproper/platform-go/v15/authentication/signin/magiclinks/migrations"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
-	refreshmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/identity/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	signinclient "github.com/primandproper/platform-go/v16/authentication/signin/grpc/client"
+	"github.com/primandproper/platform-go/v16/authentication/signin/magiclinks"
+	magiclinkmigrations "github.com/primandproper/platform-go/v16/authentication/signin/magiclinks/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
+	refreshmigrations "github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/identity/migrations"
 
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authentication/totp"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/random"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/authentication/totp"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/random"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	pquernatotp "github.com/pquerna/otp/totp"
 	"github.com/shoenig/test/must"
@@ -83,6 +83,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // testPrincipal is the consumer's half of the principal seam, as small as the
 // interface allows.
@@ -287,7 +288,7 @@ func buildHarness(
 	store, err := identity.NewSQLStore(db, identity.WithTablePrefix(prefix))
 	must.NoError(t, err)
 
-	authenticator := argon2.NewArgon2Authenticator()
+	authenticator := newArgon2(t)
 
 	identitySvc, err := identity.NewService(db, store)
 	must.NoError(t, err)
@@ -353,7 +354,7 @@ func buildHarness(
 	// details, and the client's decoding one is what takes it out again. Without
 	// both, every errors.Is below would fail against a *status.Error.
 	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(
-		grpcerrors.UnaryErrorEncodingInterceptor(),
+		grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail()),
 		authenticate,
 	))
 	srv.RegisterOn(grpcServer)
@@ -392,7 +393,7 @@ func buildHarness(
 }
 
 // register creates the user every test signs in as.
-func (h *harness) register(t *testing.T, authenticator *argon2.Argon2Authenticator) {
+func (h *harness) register(t *testing.T, authenticator *argon2.Authenticator) {
 	t.Helper()
 
 	hashed, err := authenticator.HashPassword(t.Context(), h.password)

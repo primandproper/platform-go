@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // Duration is a lifetime that survives the trip through a configuration file.

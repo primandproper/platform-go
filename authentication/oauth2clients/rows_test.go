@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/internal/oauth2clientsdb"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/internal/oauth2clientsdb"
 
-	"github.com/primandproper/primitives-go/v2/filtering"
+	"github.com/primandproper/primitives-go/v3/filtering"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

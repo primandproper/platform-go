@@ -3,10 +3,10 @@ package audit
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/audit/auditpb"
-	"github.com/primandproper/platform-go/v15/conformance"
+	"github.com/primandproper/platform-go/v16/audit/auditpb"
+	"github.com/primandproper/platform-go/v16/conformance"
 
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

@@ -5,12 +5,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/outbox"
+	"github.com/primandproper/platform-go/v16/outbox"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/errors"
-	messagequeuecfg "github.com/primandproper/primitives-go/v2/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/errors"
+	messagequeuecfg "github.com/primandproper/primitives-go/v3/messagequeue/config"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"

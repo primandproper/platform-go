@@ -15,17 +15,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	signinclient "github.com/primandproper/platform-go/v15/authentication/signin/grpc/client"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/identity"
-	identityclient "github.com/primandproper/platform-go/v15/identity/grpc/client"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	signinclient "github.com/primandproper/platform-go/v16/authentication/signin/grpc/client"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/identity"
+	identityclient "github.com/primandproper/platform-go/v16/identity/grpc/client"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
 
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -266,7 +265,7 @@ type grpcWebSubject struct {
 func registerWebPerson(t *testing.T, s grpcWebSubject, secret string) (reg *identity.Registration, username string) {
 	t.Helper()
 
-	hashed, err := argon2.NewArgon2Authenticator().HashPassword(t.Context(), secret)
+	hashed, err := newArgon2(t).HashPassword(t.Context(), secret)
 	must.NoError(t, err)
 
 	username = "web_" + identifiers.New()

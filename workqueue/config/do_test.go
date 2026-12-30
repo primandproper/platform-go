@@ -5,10 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue"
+	"github.com/primandproper/platform-go/v16/workqueue"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -130,7 +131,7 @@ func TestRegisterRunner(T *testing.T) {
 		i := do.New()
 		do.ProvideValue[context.Context](i, t.Context())
 		do.ProvideValue(i, validConfig())
-		do.ProvideValue(i, &workqueue.RunnerConfig{Lease: time.Second, ExtendInterval: time.Second})
+		do.ProvideValue(i, &workqueue.RunnerConfig{Lease: primitivesconfig.Duration(time.Second), ExtendInterval: primitivesconfig.Duration(time.Second)})
 		do.ProvideValue(i, clientFor(dialect.Postgres))
 		do.ProvideValue[workqueue.Handler[string]](i, func(context.Context, workqueue.Item[string]) error {
 			return nil

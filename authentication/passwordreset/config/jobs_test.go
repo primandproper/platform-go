@@ -6,11 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	passwordresetmock "github.com/primandproper/platform-go/v15/authentication/passwordreset/mock"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	passwordresetmock "github.com/primandproper/platform-go/v16/authentication/passwordreset/mock"
 
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -34,7 +35,8 @@ func TestNewJobs(T *testing.T) {
 
 		test.EqOp(t, SweepJobName, built[0].Name)
 		test.EqOp(t, DefaultSweepInterval, built[0].Interval)
-		test.EqOp(t, DefaultSweepJobLeaseTTL, built[0].LeaseTTL)
+		// Derived by the scheduler: the default is shorter than the interval.
+		test.EqOp(t, time.Duration(0), built[0].LeaseTTL)
 
 		must.NoError(t, built[0].Run(t.Context()))
 		test.EqOp(t, 1, calls)
@@ -62,7 +64,7 @@ func TestNewJobs(T *testing.T) {
 	T.Run("refuses a schedule that does not parse", func(t *testing.T) {
 		t.Parallel()
 
-		_, err := NewJobs(t.Context(), &Config{SweepJob: jobscfg.JobConfig{Schedule: "whenever", Interval: time.Hour}},
+		_, err := NewJobs(t.Context(), &Config{SweepJob: jobscfg.JobConfig{Schedule: "whenever", Interval: config.Duration(time.Hour)}},
 			func(context.Context) (int64, error) { return 0, nil })
 		test.Error(t, err)
 	})

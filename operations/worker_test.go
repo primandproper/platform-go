@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue"
+	"github.com/primandproper/platform-go/v16/workqueue"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/panicking"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/panicking"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -37,7 +38,7 @@ func TestNewWorker(T *testing.T) {
 	T.Run("rejects a config it cannot honor", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &WorkerConfig{Lease: time.Second, ProgressInterval: time.Second}
+		cfg := &WorkerConfig{Lease: primitivesconfig.Duration(time.Second), ProgressInterval: primitivesconfig.Duration(time.Second)}
 
 		_, err := NewWorker(t.Context(), cfg, newFakeStore(), nil, NewRegistry())
 

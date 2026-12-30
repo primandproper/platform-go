@@ -9,30 +9,35 @@ import (
 	"testing"
 	"time"
 
-	oauth2serverstorecfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	passwordresetcfg "github.com/primandproper/platform-go/v15/authentication/passwordreset/config"
-	signincfg "github.com/primandproper/platform-go/v15/authentication/signin/config"
-	webauthnsessionscfg "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/config"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	"github.com/primandproper/platform-go/v15/operations"
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	"github.com/primandproper/platform-go/v15/outbox"
-	outboxcfg "github.com/primandproper/platform-go/v15/outbox/config"
-	"github.com/primandproper/platform-go/v15/saga"
-	sagacfg "github.com/primandproper/platform-go/v15/saga/config"
+	oauth2serverstorecfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	passwordresetcfg "github.com/primandproper/platform-go/v16/authentication/passwordreset/config"
+	signincfg "github.com/primandproper/platform-go/v16/authentication/signin/config"
+	webauthnsessionscfg "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/config"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	"github.com/primandproper/platform-go/v16/outbox"
+	outboxcfg "github.com/primandproper/platform-go/v16/outbox/config"
+	"github.com/primandproper/platform-go/v16/saga"
+	sagacfg "github.com/primandproper/platform-go/v16/saga/config"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	cachecfg "github.com/primandproper/primitives-go/v2/cache/config"
-	"github.com/primandproper/primitives-go/v2/config/injection"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	messagequeuecfg "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/profiling"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/config/injection"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption/aes"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	messagequeuecfg "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/profiling"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -77,6 +82,9 @@ func (refusingAuthenticator) AuthenticateSubject(context.Context, *http.Request)
 // newInjector registers cfg against a fresh injector, along with the
 // context.Context every constructor takes and Register deliberately does not
 // invent.
+//
+// The key material no config carries comes with it: a keyset for the Tokens
+// block, and a ring for the Cookies block.
 func newInjector(t *testing.T, cfg *Config) do.Injector {
 	t.Helper()
 
@@ -84,8 +92,22 @@ func newInjector(t *testing.T, cfg *Config) do.Injector {
 	do.ProvideValue[context.Context](i, t.Context())
 	Register(i, cfg)
 
+	key := []byte("a-signing-key-for-service-tests!")
+	do.ProvideValue(i, tokens.Keyset{testKeyID: key})
+
+	cipher, err := aes.NewCipher(key)
+	must.NoError(t, err)
+
+	ring, err := encryption.NewKeyring(testKeyID, []encryption.RingKey{{ID: testKeyID, Cipher: cipher}})
+	must.NoError(t, err)
+
+	do.ProvideValue[cookies.Encryptor](i, ring)
+
 	return i
 }
+
+// testKeyID names the one key newInjector registers.
+const testKeyID = "k1"
 
 func TestRegister(T *testing.T) {
 	T.Parallel()
@@ -304,7 +326,7 @@ func TestRegister(T *testing.T) {
 					RPID:            "localhost",
 					RPDisplayName:   "Example",
 					RPOrigins:       []string{"http://localhost:8080"},
-					CeremonyTimeout: ceremonyTimeout,
+					CeremonyTimeout: config.Duration(ceremonyTimeout),
 				},
 				Cache: cachecfg.Config{Provider: cachecfg.ProviderMemory},
 			},

@@ -3,12 +3,12 @@ package archivegate
 import (
 	"context"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
-	filteringgrpc "github.com/primandproper/primitives-go/v2/filtering/grpc"
-	"github.com/primandproper/primitives-go/v2/observability"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
+	filteringgrpc "github.com/primandproper/primitives-go/v3/filtering/grpc"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"google.golang.org/grpc/codes"
 )
@@ -44,7 +44,7 @@ func Filter(
 ) (*filtering.QueryFilter, error) {
 	// The grant is read only for a filter that asks for the archive, as Narrow
 	// reads it, so a caller who never asked costs the extractor nothing.
-	decision := filteringgrpc.ArchivedIf(in.GetIncludeArchived() && holds(ctx, grants, archiveGrant))
+	decision := filtering.ArchivedIf(in.GetIncludeArchived() && holds(ctx, grants, archiveGrant))
 
 	filter, cleared, err := filteringgrpc.QueryFilterFromProto(in, decision)
 	if err != nil {

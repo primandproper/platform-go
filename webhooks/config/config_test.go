@@ -6,15 +6,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	"github.com/primandproper/platform-go/v15/webhooks/migrations"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	"github.com/primandproper/platform-go/v16/webhooks/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -34,6 +35,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // newTestClient builds a SQLite-backed client with the webhook tables created.
 func newTestClient(t *testing.T) database.Client {
@@ -65,7 +67,7 @@ func validConfig() *Config {
 func invalidConfig() *Config {
 	cfg := &Config{}
 	cfg.EnsureDefaults()
-	cfg.Worker.Retention = time.Second
+	cfg.Worker.Retention = primitivesconfig.Duration(time.Second)
 
 	return cfg
 }
@@ -365,7 +367,7 @@ func TestEnsureHTTPClient(T *testing.T) {
 
 		cfg := validConfig()
 		cfg.EnsureDefaults()
-		cfg.Worker.RequestTimeout = 3 * time.Second
+		cfg.Worker.RequestTimeout = primitivesconfig.Duration(3 * time.Second)
 
 		client, err := EnsureHTTPClient(cfg)
 		must.NoError(t, err)

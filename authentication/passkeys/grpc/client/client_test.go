@@ -3,10 +3,10 @@ package client_test
 import (
 	"testing"
 
-	passkeysclient "github.com/primandproper/platform-go/v15/authentication/passkeys/grpc/client"
-	"github.com/primandproper/platform-go/v15/authentication/passkeys/passkeyspb"
+	passkeysclient "github.com/primandproper/platform-go/v16/authentication/passkeys/grpc/client"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys/passkeyspb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

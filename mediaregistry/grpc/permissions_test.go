@@ -3,11 +3,11 @@ package grpc_test
 import (
 	"testing"
 
-	mediaregistrygrpc "github.com/primandproper/platform-go/v15/mediaregistry/grpc"
-	mediaregistryhttp "github.com/primandproper/platform-go/v15/mediaregistry/http"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
+	mediaregistrygrpc "github.com/primandproper/platform-go/v16/mediaregistry/grpc"
+	mediaregistryhttp "github.com/primandproper/platform-go/v16/mediaregistry/http"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
 
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

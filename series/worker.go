@@ -6,14 +6,15 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/distributedlock"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/clock"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/distributedlock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -46,13 +47,13 @@ type WorkerConfig struct {
 	LockKey string `env:"LOCK_KEY" json:"lockKey,omitempty" yaml:"lockKey,omitempty"`
 	// Horizon is how far ahead of now every series is written. It may not
 	// exceed MaxWriteAhead.
-	Horizon time.Duration `env:"HORIZON" json:"horizon,omitempty" yaml:"horizon,omitempty"`
+	Horizon primitivesconfig.Duration `env:"HORIZON" json:"horizon,omitempty" yaml:"horizon,omitempty"`
 	// Refill is how far behind the horizon a series may fall before a pass
 	// writes it forward. Zero writes every series forward on every pass. It
 	// must be less than Horizon.
-	Refill time.Duration `env:"REFILL" json:"refill,omitempty" yaml:"refill,omitempty"`
+	Refill primitivesconfig.Duration `env:"REFILL" json:"refill,omitempty" yaml:"refill,omitempty"`
 	// PollInterval is how often a pass runs.
-	PollInterval time.Duration `env:"POLL_INTERVAL" json:"pollInterval,omitempty" yaml:"pollInterval,omitempty"`
+	PollInterval primitivesconfig.Duration `env:"POLL_INTERVAL" json:"pollInterval,omitempty" yaml:"pollInterval,omitempty"`
 	// BatchSize is how many due series one read returns. A pass reads batches
 	// until one comes back short.
 	BatchSize int `env:"BATCH_SIZE" json:"batchSize,omitempty" yaml:"batchSize,omitempty"`
@@ -68,11 +69,11 @@ func (cfg *WorkerConfig) EnsureDefaults() {
 	}
 
 	if cfg.Horizon <= 0 {
-		cfg.Horizon = DefaultHorizon
+		cfg.Horizon = primitivesconfig.Duration(DefaultHorizon)
 	}
 
 	if cfg.PollInterval <= 0 {
-		cfg.PollInterval = DefaultPollInterval
+		cfg.PollInterval = primitivesconfig.Duration(DefaultPollInterval)
 	}
 
 	if cfg.BatchSize <= 0 {
@@ -85,7 +86,7 @@ func (cfg *WorkerConfig) ValidateWithContext(ctx context.Context) error {
 	return validation.ValidateStructWithContext(ctx, cfg,
 		validation.Field(&cfg.LockKey, validation.Required),
 		validation.Field(&cfg.Horizon, validation.Required, validation.Min(time.Minute), validation.Max(MaxWriteAhead)),
-		validation.Field(&cfg.Refill, validation.Min(time.Duration(0)), validation.Max(cfg.Horizon-time.Nanosecond)),
+		validation.Field(&cfg.Refill, validation.Min(time.Duration(0)), validation.Max(cfg.Horizon.Duration()-time.Nanosecond)),
 		validation.Field(&cfg.PollInterval, validation.Required, validation.Min(time.Second)),
 		validation.Field(&cfg.BatchSize, validation.Required, validation.Min(1)),
 	)
@@ -253,7 +254,7 @@ func (w *Worker) Run() {
 
 	ctx := context.Background()
 
-	ticker := w.clock.NewTicker(w.cfg.PollInterval)
+	ticker := w.clock.NewTicker(w.cfg.PollInterval.Duration())
 	defer ticker.Stop()
 
 	for {
@@ -325,8 +326,8 @@ func (w *Worker) RunOnce(ctx context.Context) (int64, error) {
 // pass is RunOnce's work under the lock.
 func (w *Worker) pass(ctx context.Context, op observability.Operation) (int64, error) {
 	now := w.clock.Now()
-	horizon := now.Add(w.cfg.Horizon)
-	due := horizon.Add(-w.cfg.Refill)
+	horizon := now.Add(w.cfg.Horizon.Duration())
+	due := horizon.Add(-w.cfg.Refill.Duration())
 
 	var written int64
 

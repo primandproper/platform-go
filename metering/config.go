@@ -4,8 +4,9 @@ import (
 	"context"
 	"time"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -154,7 +155,7 @@ type EnforcerConfig struct {
 
 	// Staleness is the default staleness budget for Check, used by meters that
 	// name none of their own. Defaults to DefaultStaleness.
-	Staleness time.Duration `env:"STALENESS" json:"staleness,omitempty" yaml:"staleness,omitempty"`
+	Staleness primitivesconfig.Duration `env:"STALENESS" json:"staleness,omitempty" yaml:"staleness,omitempty"`
 
 	// FailOpen decides what Check does when the durable store cannot be read and
 	// the cache has nothing.
@@ -177,7 +178,7 @@ var _ validation.ValidatableWithContext = (*EnforcerConfig)(nil)
 // EnsureDefaults fills unset knobs with the package defaults.
 func (cfg *EnforcerConfig) EnsureDefaults() {
 	if cfg.Staleness <= 0 {
-		cfg.Staleness = DefaultStaleness
+		cfg.Staleness = primitivesconfig.Duration(DefaultStaleness)
 	}
 
 	if cfg.CachePrefix == "" {
@@ -200,14 +201,14 @@ type FlusherConfig struct {
 
 	// LeaseDuration is how long a claimed total stays leased. It must exceed
 	// FlushTimeout — see ValidateWithContext.
-	LeaseDuration time.Duration `env:"LEASE_DURATION" json:"leaseDuration,omitempty" yaml:"leaseDuration,omitempty"`
+	LeaseDuration primitivesconfig.Duration `env:"LEASE_DURATION" json:"leaseDuration,omitempty" yaml:"leaseDuration,omitempty"`
 
 	// FlushTimeout bounds one provider post.
-	FlushTimeout time.Duration `env:"FLUSH_TIMEOUT" json:"flushTimeout,omitempty" yaml:"flushTimeout,omitempty"`
+	FlushTimeout primitivesconfig.Duration `env:"FLUSH_TIMEOUT" json:"flushTimeout,omitempty" yaml:"flushTimeout,omitempty"`
 
 	// EventRetention is how long a flushed period's usage events are kept.
 	// Defaults to DefaultEventRetention.
-	EventRetention time.Duration `env:"EVENT_RETENTION" json:"eventRetention,omitempty" yaml:"eventRetention,omitempty"`
+	EventRetention primitivesconfig.Duration `env:"EVENT_RETENTION" json:"eventRetention,omitempty" yaml:"eventRetention,omitempty"`
 
 	// BatchSize is how many totals one flush pass claims.
 	BatchSize int `env:"BATCH_SIZE" json:"batchSize,omitempty" yaml:"batchSize,omitempty"`
@@ -236,13 +237,13 @@ var _ validation.ValidatableWithContext = (*FlusherConfig)(nil)
 // EnsureDefaults fills unset knobs with the package defaults.
 func (cfg *FlusherConfig) EnsureDefaults() {
 	if cfg.LeaseDuration <= 0 {
-		cfg.LeaseDuration = DefaultFlushLeaseDuration
+		cfg.LeaseDuration = primitivesconfig.Duration(DefaultFlushLeaseDuration)
 	}
 	if cfg.FlushTimeout <= 0 {
-		cfg.FlushTimeout = DefaultFlushTimeout
+		cfg.FlushTimeout = primitivesconfig.Duration(DefaultFlushTimeout)
 	}
 	if cfg.EventRetention <= 0 {
-		cfg.EventRetention = DefaultEventRetention
+		cfg.EventRetention = primitivesconfig.Duration(DefaultEventRetention)
 	}
 	if cfg.BatchSize <= 0 {
 		cfg.BatchSize = DefaultFlushBatchSize
@@ -257,7 +258,7 @@ func (cfg *FlusherConfig) EnsureDefaults() {
 		cfg.ReapBatchSize = DefaultReapBatchSize
 	}
 
-	cfg.Backoff.EnsureDefaults()
+	cfg.Backoff = cfg.Backoff.WithDefaults()
 }
 
 // ValidateWithContext validates a FlusherConfig.

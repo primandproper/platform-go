@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/sessions"
-	"github.com/primandproper/platform-go/v15/sessions/database/internal/sessionsdb"
+	"github.com/primandproper/platform-go/v16/sessions"
+	"github.com/primandproper/platform-go/v16/sessions/database/internal/sessionsdb"
 
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

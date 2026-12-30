@@ -6,15 +6,15 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	clockmock "github.com/primandproper/primitives-go/v2/clock/mock"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	metricsmock "github.com/primandproper/primitives-go/v2/observability/metrics/mock"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	clockmock "github.com/primandproper/primitives-go/v3/clock/mock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsmock "github.com/primandproper/primitives-go/v3/observability/metrics/mock"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -131,7 +131,7 @@ func TestOptions(T *testing.T) {
 	})
 }
 
-// The sweeper is what keeps four tables from growing with every login attempt
+// The sweeper is what keeps five tables from growing with every login attempt
 // and every anonymous registration, and nothing else in the package calls it.
 func TestWithSweeper(T *testing.T) {
 	T.Parallel()
@@ -150,7 +150,7 @@ func TestWithSweeper(T *testing.T) {
 
 			now := time.Now().UTC()
 
-			// The code nobody redeemed, which is the row no Consume will ever
+			// The code nobody redeemed, which is the row no redemption will ever
 			// reach and no read will ever delete.
 			must.NoError(t, store.CreateAuthorizationCode(t.Context(), &oauth2server.AuthorizationCode{
 				IssuedAt:  now,
@@ -162,7 +162,7 @@ func TestWithSweeper(T *testing.T) {
 			time.Sleep(time.Minute + 10*time.Second)
 			synctest.Wait()
 
-			_, err = store.ConsumeAuthorizationCode(t.Context(), oauth2server.Hash("abandoned"))
+			_, err = store.RedeemAuthorizationCode(t.Context(), oauth2server.Hash("abandoned"), issueNothing)
 			test.ErrorIs(t, err, oauth2server.ErrNotFound)
 		})
 	})
@@ -188,7 +188,7 @@ func TestWithSweeper(T *testing.T) {
 			time.Sleep(time.Minute)
 			synctest.Wait()
 
-			got, err := store.ConsumeAuthorizationCode(t.Context(), oauth2server.Hash("live"))
+			got, err := store.RedeemAuthorizationCode(t.Context(), oauth2server.Hash("live"), issuePair("live"))
 			must.NoError(t, err)
 			test.NotNil(t, got)
 		})

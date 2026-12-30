@@ -6,17 +6,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitymock "github.com/primandproper/platform-go/v16/identity/mock"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -51,8 +51,10 @@ func base(t *testing.T, cfg *Config) do.Injector {
 }
 
 // withAuthenticator registers the one thing the application always supplies.
-func withAuthenticator(i do.Injector) do.Injector {
-	do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+func withAuthenticator(tb testing.TB, i do.Injector) do.Injector {
+	tb.Helper()
+
+	do.ProvideValue[authentication.Authenticator](i, newArgon2(tb))
 
 	return i
 }
@@ -71,7 +73,7 @@ func TestRegisterService(T *testing.T) {
 	T.Run("standard", func(t *testing.T) {
 		t.Parallel()
 
-		i := withRegistrar(withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles})))
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles})))
 		RegisterService(i)
 
 		svc, err := do.Invoke[*signin.Service](i)
@@ -98,7 +100,7 @@ func TestRegisterService(T *testing.T) {
 		do.ProvideValue[database.Client](i, testDBClient(t))
 		do.ProvideValue[identity.Store](i, &identitymock.StoreMock{})
 		do.ProvideValue(i, &Config{DefaultOwnerRoles: ownerRoles})
-		withAuthenticator(i)
+		withAuthenticator(t, i)
 		RegisterService(i)
 
 		_, err := do.Invoke[*signin.Service](i)
@@ -114,7 +116,7 @@ func TestRegisterService(T *testing.T) {
 		do.ProvideValue[database.Client](i, testDBClient(t))
 		do.ProvideValue[tokens.Issuer](i, stubTokenIssuer{})
 		do.ProvideValue(i, &Config{DefaultOwnerRoles: ownerRoles})
-		withAuthenticator(i)
+		withAuthenticator(t, i)
 		RegisterService(i)
 
 		_, err := do.Invoke[*signin.Service](i)
@@ -125,7 +127,7 @@ func TestRegisterService(T *testing.T) {
 	T.Run("open registration needs identity's service", func(t *testing.T) {
 		t.Parallel()
 
-		i := withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles}))
+		i := withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles}))
 		RegisterService(i)
 
 		_, err := do.Invoke[*signin.Service](i)
@@ -136,7 +138,7 @@ func TestRegisterService(T *testing.T) {
 	T.Run("disabled registration needs no identity service", func(t *testing.T) {
 		t.Parallel()
 
-		i := withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{Disabled: true}}))
+		i := withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{Disabled: true}}))
 		RegisterService(i)
 
 		svc, err := do.Invoke[*signin.Service](i)
@@ -153,7 +155,7 @@ func TestRegisterService(T *testing.T) {
 
 		// No identity service registered, and registration closed: the doors
 		// refuse as the wiring failure that is.
-		i := withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{Disabled: true}}))
+		i := withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{Disabled: true}}))
 		RegisterService(i)
 
 		off, err := do.Invoke[*signin.Service](i)
@@ -165,7 +167,7 @@ func TestRegisterService(T *testing.T) {
 		// Registered, it is attached whether or not registration is open: the
 		// refusal is now the empty subject, which is past the wiring check.
 		for _, disabled := range []bool{false, true} {
-			i = withRegistrar(withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{Disabled: disabled}})))
+			i = withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{Disabled: disabled}})))
 			RegisterService(i)
 
 			on, invokeErr := do.Invoke[*signin.Service](i)
@@ -179,7 +181,7 @@ func TestRegisterService(T *testing.T) {
 	T.Run("a magic links block needs a mailer", func(t *testing.T) {
 		t.Parallel()
 
-		i := withRegistrar(withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles, MagicLinks: &MagicLinksConfig{TablePrefix: "app"}})))
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, MagicLinks: &MagicLinksConfig{TablePrefix: "app"}})))
 		RegisterService(i)
 
 		_, err := do.Invoke[*signin.Service](i)
@@ -190,10 +192,10 @@ func TestRegisterService(T *testing.T) {
 	T.Run("a magic links block uses the registered mailer", func(t *testing.T) {
 		t.Parallel()
 
-		i := withRegistrar(withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles, MagicLinks: &MagicLinksConfig{
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, MagicLinks: &MagicLinksConfig{
 			TablePrefix:   "app",
-			SweepInterval: pointer.To(time.Duration(0)),
-			RequestFloor:  time.Millisecond,
+			SweepInterval: pointer.To(config.Duration(0)),
+			RequestFloor:  config.Duration(time.Millisecond),
 		}})))
 		do.ProvideValue[signin.MagicLinkMailer](i, discardingMailer{})
 		RegisterService(i)
@@ -208,11 +210,11 @@ func TestRegisterService(T *testing.T) {
 
 		cfg := &Config{
 			DefaultOwnerRoles:   ownerRoles,
-			RefreshTokens:       RefreshTokensConfig{SweepInterval: pointer.To(time.Duration(0))},
-			HandleReminderFloor: time.Millisecond,
+			RefreshTokens:       RefreshTokensConfig{SweepInterval: pointer.To(config.Duration(0))},
+			HandleReminderFloor: config.Duration(time.Millisecond),
 		}
 
-		i := withRegistrar(withAuthenticator(base(t, cfg)))
+		i := withRegistrar(withAuthenticator(t, base(t, cfg)))
 		RegisterService(i)
 
 		off, err := do.Invoke[*signin.Service](i)
@@ -220,7 +222,7 @@ func TestRegisterService(T *testing.T) {
 		test.ErrorIs(t, off.RequestHandleReminder(t.Context(), tenancy.Of("tenant"), ""),
 			signin.ErrHandleRemindersNotConfigured)
 
-		i = withRegistrar(withAuthenticator(base(t, cfg)))
+		i = withRegistrar(withAuthenticator(t, base(t, cfg)))
 		do.ProvideValue[signin.HandleReminderMailer](i, discardingMailer{})
 		RegisterService(i)
 
@@ -232,7 +234,7 @@ func TestRegisterService(T *testing.T) {
 	T.Run("no verification mailer leaves the resend door refusing", func(t *testing.T) {
 		t.Parallel()
 
-		i := withRegistrar(withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles})))
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles})))
 		RegisterService(i)
 
 		svc, err := do.Invoke[*signin.Service](i)
@@ -258,7 +260,7 @@ func TestRegisterService(T *testing.T) {
 		})
 		do.ProvideValue[tokens.Issuer](i, stubTokenIssuer{})
 		do.ProvideValue(i, &Config{DefaultOwnerRoles: ownerRoles})
-		withRegistrar(withAuthenticator(i))
+		withRegistrar(withAuthenticator(t, i))
 		do.ProvideValue[signin.VerificationMailer](i,
 			signin.VerificationMailerFunc(func(context.Context, *signin.VerificationMail) error { return nil }))
 		RegisterService(i)
@@ -275,7 +277,7 @@ func TestRegisterService(T *testing.T) {
 
 		refused := errors.New("too short")
 
-		i := withRegistrar(withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{VerificationLinkTTL: time.Hour}})))
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{VerificationLinkTTL: config.Duration(time.Hour)}})))
 		do.ProvideValue(i, signin.PasswordPolicy(func(context.Context, string) error { return refused }))
 		RegisterService(i)
 
@@ -295,7 +297,7 @@ func TestRegisterService(T *testing.T) {
 
 		refused := errors.New("not your username")
 
-		hashed, err := argon2.NewArgon2Authenticator().HashPassword(t.Context(), "hunter2")
+		hashed, err := newArgon2(t).HashPassword(t.Context(), "hunter2")
 		must.NoError(t, err)
 
 		i := do.New()
@@ -308,7 +310,7 @@ func TestRegisterService(T *testing.T) {
 		})
 		do.ProvideValue[tokens.Issuer](i, stubTokenIssuer{})
 		do.ProvideValue(i, &Config{DefaultOwnerRoles: ownerRoles})
-		withRegistrar(withAuthenticator(i))
+		withRegistrar(withAuthenticator(t, i))
 		do.ProvideValue(i, signin.AccountPasswordPolicy(func(context.Context, *signin.PasswordChange) error { return refused }))
 		RegisterService(i)
 
@@ -328,7 +330,7 @@ func TestRegisterService(T *testing.T) {
 
 		refused := errors.New("accept the terms")
 
-		i := withRegistrar(withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{VerificationLinkTTL: time.Hour}})))
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, Registration: RegistrationConfig{VerificationLinkTTL: config.Duration(time.Hour)}})))
 		do.ProvideValue(i, signin.RegistrationPolicy(func(context.Context, *signin.Registration) error { return refused }))
 		RegisterService(i)
 
@@ -346,7 +348,7 @@ func TestRegisterService(T *testing.T) {
 	T.Run("no impersonation policy leaves the door shut", func(t *testing.T) {
 		t.Parallel()
 
-		i := withRegistrar(withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles})))
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles})))
 		RegisterService(i)
 
 		svc, err := do.Invoke[*signin.Service](i)
@@ -363,7 +365,7 @@ func TestRegisterService(T *testing.T) {
 		// carrying its own error is the proof it was the one registered.
 		refused := errors.New("operators may not act as this customer")
 
-		i := withRegistrar(withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles})))
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles})))
 		do.OverrideValue[identity.Store](i, &identitymock.StoreMock{
 			GetUserFunc: func(_ context.Context, _ database.SQLQueryExecutor, _ tenancy.Scope, id string) (*identity.User, error) {
 				return &identity.User{ID: id, AccountStatus: identity.StatusGood}, nil
@@ -385,7 +387,7 @@ func TestRegisterService(T *testing.T) {
 
 		broken := errors.New("hooks could not be built")
 
-		i := withRegistrar(withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles})))
+		i := withRegistrar(withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles})))
 		do.Provide(i, func(do.Injector) (signin.Hooks, error) { return nil, broken })
 		RegisterService(i)
 
@@ -396,7 +398,7 @@ func TestRegisterService(T *testing.T) {
 	T.Run("surfaces a bad config", func(t *testing.T) {
 		t.Parallel()
 
-		i := withAuthenticator(base(t, &Config{DefaultOwnerRoles: ownerRoles, SecondFactor: "sometimes"}))
+		i := withAuthenticator(t, base(t, &Config{DefaultOwnerRoles: ownerRoles, SecondFactor: "sometimes"}))
 		RegisterService(i)
 
 		_, err := do.Invoke[*signin.Service](i)
@@ -409,7 +411,7 @@ func TestAPillarsProviderThatFailsToBuildFailsTheRegistration(T *testing.T) {
 
 	broken := errors.New("exporter unreachable")
 
-	i := withAuthenticator(base(T, &Config{DefaultOwnerRoles: ownerRoles}))
+	i := withAuthenticator(T, base(T, &Config{DefaultOwnerRoles: ownerRoles}))
 	do.Provide(i, func(do.Injector) (*observability.Pillars, error) { return nil, broken })
 	RegisterService(i)
 

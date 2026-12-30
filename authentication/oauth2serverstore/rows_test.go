@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/internal/oauth2serverdb"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/internal/oauth2serverdb"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -42,7 +42,6 @@ func codeRow() oauth2serverdb.GetAuthorizationCodeRow {
 		FamilyID:      "family_1",
 		RedirectURI:   "https://client.example/cb",
 		CodeChallenge: "challenge",
-		Nonce:         "nonce",
 		SubjectID:     "user_1",
 		SubjectClaims: `{"account_id":"acct_9"}`,
 		Scopes:        `["read"]`,

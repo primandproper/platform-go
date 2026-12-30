@@ -10,16 +10,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue/migrations"
+	"github.com/primandproper/platform-go/v16/workqueue/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/mysql"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/mysqltest"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/mysql"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/mysqltest"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -47,6 +48,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 8 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 16 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // defaultMySQLImage pins the MariaDB flavor the MySQL suite runs against, which
 // is the one this module's other MySQL suites run against; mysqltest's default
@@ -575,7 +577,7 @@ func runQueueSuite(t *testing.T, client database.Client) {
 	t.Run("reap removes completed items past retention", func(t *testing.T) {
 		t.Parallel()
 
-		q := newQueue(t, client, func(cfg *Config) { cfg.Retention = time.Second })
+		q := newQueue(t, client, func(cfg *Config) { cfg.Retention = primitivesconfig.Duration(time.Second) })
 
 		must.NoError(t, q.EnqueueKeys(t.Context(), "old"))
 		claimed, err := q.Claim(t.Context(), 10, time.Hour)
@@ -1154,9 +1156,9 @@ func runRunnerUnderASlowHandler(t *testing.T, client database.Client) {
 	// one writer: an extension has been seen to wait 951ms for the lock, which
 	// against a one-second lease is a lapse the extension could not prevent.
 	cfg := &RunnerConfig{
-		Poll:           50 * time.Millisecond,
-		Lease:          2 * time.Second,
-		ExtendInterval: 400 * time.Millisecond,
+		Poll:           primitivesconfig.Duration(50 * time.Millisecond),
+		Lease:          primitivesconfig.Duration(2 * time.Second),
+		ExtendInterval: primitivesconfig.Duration(400 * time.Millisecond),
 		Batch:          10,
 		Concurrency:    1,
 	}

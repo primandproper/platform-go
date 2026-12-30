@@ -20,12 +20,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/shredding"
+	"github.com/primandproper/platform-go/v16/shredding"
 
-	"github.com/primandproper/primitives-go/v2/cryptography/encryption"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -51,7 +52,7 @@ type Config struct {
 	// This is the number a deployment promises a subject when it says erasure
 	// completes within N minutes. Treat a change to it as a change to that
 	// promise rather than as cache tuning.
-	KeyTTL time.Duration `env:"KEY_TTL" json:"keyTTL,omitempty" yaml:"keyTTL,omitempty"`
+	KeyTTL primitivesconfig.Duration `env:"KEY_TTL" json:"keyTTL,omitempty" yaml:"keyTTL,omitempty"`
 
 	// MaxCachedKeys bounds how many plaintext data keys a process holds at
 	// once. Defaults to shredding.DefaultMaxCachedKeys.
@@ -75,7 +76,7 @@ func (cfg *Config) EnsureDefaults() {
 	}
 
 	if cfg.KeyTTL == 0 {
-		cfg.KeyTTL = shredding.DefaultKeyTTL
+		cfg.KeyTTL = primitivesconfig.Duration(shredding.DefaultKeyTTL)
 	}
 
 	if cfg.MaxCachedKeys == 0 {
@@ -185,7 +186,7 @@ func NewKeys(
 	o := newOptions(opts)
 
 	keysOpts := []shredding.Option{
-		shredding.WithKeyTTL(cfg.KeyTTL),
+		shredding.WithKeyTTL(cfg.KeyTTL.Duration()),
 		shredding.WithMaxCachedKeys(cfg.MaxCachedKeys),
 		shredding.WithLogger(o.logger),
 		shredding.WithTracerProvider(o.tracerProvider),
@@ -248,13 +249,13 @@ func NewBroadcaster(
 //
 // invalidator is normally the shredding.Keys this process encrypts through.
 //
-// It returns the consumer without running it. Consuming needs a goroutine and a
-// channel to report errors on, and a constructor that started one would own a
+// It returns the consumer without running it. Consuming needs a
+// goroutine, and a constructor that started one would own a
 // goroutine its caller cannot see:
 //
 //	consumer, err := shreddingcfg.NewInvalidationConsumer(ctx, cfg, consumers, keys, shreddingcfg.WithPillars(pillars))
 //	// ...
-//	go consumer.Consume(ctx, errs)
+//	go consumer.Consume(ctx)
 //
 // The observability options matter more here than anywhere else in this package,
 // because this is the end of the broadcast with nothing else watching it. See

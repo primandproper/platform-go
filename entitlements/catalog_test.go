@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/metering"
+	"github.com/primandproper/platform-go/v16/metering"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
+	"github.com/primandproper/primitives-go/v3/authorization"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

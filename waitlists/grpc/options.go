@@ -3,12 +3,12 @@ package grpc
 import (
 	"context"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // ScopeResolver says whose catalog of waitlists a request is against, for the
@@ -23,7 +23,7 @@ import (
 //
 // It is asked only where there is no principal. A request carrying one takes
 // its tenant from
-// [github.com/primandproper/platform-go/v15/callers.Principal.Scope], which is
+// [github.com/primandproper/platform-go/v16/callers.Principal.Scope], which is
 // a fact the consumer's authentication interceptor proved, and this is the
 // answer for a request where nothing was proved because nothing had to be. So
 // each call has exactly one source and the two never race; what a consumer

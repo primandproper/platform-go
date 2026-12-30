@@ -5,10 +5,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/workqueue/internal/workqueuesplitdb"
+	"github.com/primandproper/platform-go/v16/workqueue/internal/workqueuesplitdb"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // This file is the queue on MySQL and SQLite: the statements of
@@ -166,7 +166,7 @@ func (q *Queue[K]) reapSplit(ctx context.Context) (int64, error) {
 	err := q.client.WithTransaction(ctx, func(tx database.Tx) error {
 		doomed, err := q.split.SelectReapableItems(ctx, tx, workqueuesplitdb.SelectReapableItemsParams{
 			QueueName:             q.cfg.Name,
-			RetentionMicroseconds: q.cfg.Retention.Microseconds(),
+			RetentionMicroseconds: q.cfg.Retention.Duration().Microseconds(),
 			ResultLimit:           int64(q.cfg.ReapBatchSize),
 		})
 		if err != nil {
@@ -188,7 +188,7 @@ func (q *Queue[K]) reapSplit(ctx context.Context) (int64, error) {
 
 		reaped, err = q.split.DeleteReapedItems(ctx, tx, workqueuesplitdb.DeleteReapedItemsParams{
 			QueueName:             q.cfg.Name,
-			RetentionMicroseconds: q.cfg.Retention.Microseconds(),
+			RetentionMicroseconds: q.cfg.Retention.Duration().Microseconds(),
 			ItemKeys:              keys,
 		})
 		if err != nil {

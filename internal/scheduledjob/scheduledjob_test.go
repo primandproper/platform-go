@@ -6,7 +6,8 @@ import (
 	"testing"
 	"time"
 
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	"github.com/primandproper/primitives-go/v3/config"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -21,29 +22,39 @@ func TestEnsureDefaults(T *testing.T) {
 		job := &jobscfg.JobConfig{}
 		EnsureDefaults(job, time.Hour, time.Minute)
 
-		test.EqOp(t, time.Hour, job.Interval)
-		test.EqOp(t, time.Minute, job.LeaseTTL)
+		test.EqOp(t, time.Hour, job.Interval.Duration())
+		test.EqOp(t, time.Duration(0), job.LeaseTTL.Duration())
+		test.NoError(t, job.ValidateWithContext(t.Context()))
+	})
+
+	T.Run("keeps a default lease that outlasts the interval", func(t *testing.T) {
+		t.Parallel()
+
+		job := &jobscfg.JobConfig{}
+		EnsureDefaults(job, time.Minute, time.Hour)
+
+		test.EqOp(t, time.Hour, job.LeaseTTL.Duration())
 		test.NoError(t, job.ValidateWithContext(t.Context()))
 	})
 
 	T.Run("leaves a configured schedule alone", func(t *testing.T) {
 		t.Parallel()
 
-		job := &jobscfg.JobConfig{Schedule: "0 4 * * *", LeaseTTL: 5 * time.Minute}
+		job := &jobscfg.JobConfig{Schedule: "0 4 * * *", LeaseTTL: config.Duration(5 * time.Minute)}
 		EnsureDefaults(job, time.Hour, time.Minute)
 
-		test.EqOp(t, time.Duration(0), job.Interval)
-		test.EqOp(t, 5*time.Minute, job.LeaseTTL)
+		test.EqOp(t, time.Duration(0), job.Interval.Duration())
+		test.EqOp(t, 5*time.Minute, job.LeaseTTL.Duration())
 		test.NoError(t, job.ValidateWithContext(t.Context()))
 	})
 
 	T.Run("leaves a configured interval alone", func(t *testing.T) {
 		t.Parallel()
 
-		job := &jobscfg.JobConfig{Interval: 10 * time.Minute}
+		job := &jobscfg.JobConfig{Interval: config.Duration(10 * time.Minute)}
 		EnsureDefaults(job, time.Hour, time.Minute)
 
-		test.EqOp(t, 10*time.Minute, job.Interval)
+		test.EqOp(t, 10*time.Minute, job.Interval.Duration())
 	})
 }
 
@@ -59,7 +70,7 @@ func TestValidate(T *testing.T) {
 	T.Run("still refuses a job that sets both a schedule and an interval", func(t *testing.T) {
 		t.Parallel()
 
-		test.Error(t, Validate(t.Context(), &jobscfg.JobConfig{Schedule: "* * * * *", Interval: time.Minute}))
+		test.Error(t, Validate(t.Context(), &jobscfg.JobConfig{Schedule: "* * * * *", Interval: config.Duration(time.Minute)}))
 	})
 
 	T.Run("still refuses a schedule that does not parse", func(t *testing.T) {
@@ -71,7 +82,7 @@ func TestValidate(T *testing.T) {
 	T.Run("still refuses a lease under a second", func(t *testing.T) {
 		t.Parallel()
 
-		test.Error(t, Validate(t.Context(), &jobscfg.JobConfig{LeaseTTL: time.Millisecond}))
+		test.Error(t, Validate(t.Context(), &jobscfg.JobConfig{LeaseTTL: config.Duration(time.Millisecond)}))
 	})
 }
 
@@ -82,7 +93,7 @@ func TestBuild(T *testing.T) {
 		t.Parallel()
 
 		ran := false
-		built, err := Build(&jobscfg.JobConfig{Interval: time.Minute}, "reap", func(context.Context) error {
+		built, err := Build(&jobscfg.JobConfig{Interval: config.Duration(time.Minute)}, "reap", func(context.Context) error {
 			ran = true
 
 			return nil

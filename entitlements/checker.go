@@ -4,17 +4,17 @@ import (
 	"context"
 	"errors"
 
-	"github.com/primandproper/platform-go/v15/metering"
+	"github.com/primandproper/platform-go/v16/metering"
 
-	"github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/cache"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/featureflags"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/cache"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/featureflags"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -516,7 +516,7 @@ func (c *PlanChecker) resolvePlan(
 	}
 
 	if c.cache != nil {
-		if err = c.cache.Set(ctx, key, &Assignment{Plan: resolved}, cache.WithExpiry(c.cfg.CacheTTL)); err != nil {
+		if err = c.cache.Set(ctx, key, &Assignment{Plan: resolved}, cache.WithExpiry(c.cfg.CacheTTL.Duration())); err != nil {
 			// The answer is already correct; failing to memoize it is not a
 			// reason to fail the caller. It is a reason to count it: a write that
 			// keeps failing turns every request into a plan lookup, which reads

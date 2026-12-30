@@ -28,8 +28,8 @@ package migrations
 import (
 	_ "embed"
 
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
 )
 
 //go:embed postgres.sql

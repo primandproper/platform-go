@@ -4,12 +4,12 @@ import (
 	"context"
 	nethttp "net/http"
 
-	billingsync "github.com/primandproper/platform-go/v15/billing/sync"
+	billingsync "github.com/primandproper/platform-go/v16/billing/sync"
 
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // o11yName scopes this package's spans and logger.
@@ -76,7 +76,7 @@ type (
 	// delivery, reconciles it into billing through billing/sync on a
 	// transaction, and answers with the status code the provider acts on.
 	WebhookHandler struct {
-		manager    capitalism.PaymentManager
+		manager    capitalism.WebhookHandler
 		syncer     *billingsync.Syncer
 		client     database.Client
 		resolver   ScopeResolver
@@ -103,7 +103,7 @@ func GlobalScope(context.Context, *capitalism.Event) (tenancy.Scope, error) {
 // transaction it is reconciled on. WithScopeResolver is required too, and has
 // no default; see ErrNilScopeResolver.
 func NewWebhookHandler(
-	manager capitalism.PaymentManager,
+	manager capitalism.WebhookHandler,
 	syncer *billingsync.Syncer,
 	client database.Client,
 	opts ...Option,

@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/querygen"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/querygen"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -193,11 +193,12 @@ func TestRender_EmitsTheStatementsTheStoreExecutes(T *testing.T) {
 		CreateClientQuery,
 		GetClientQuery,
 		DeleteClientQuery,
-		SweepClientsQuery,
+		ListLapsedClientsQuery,
 
 		CreateAuthorizationCodeQuery,
 		GetAuthorizationCodeQuery,
 		ConsumeAuthorizationCodeQuery,
+		ListClientCodeFamiliesQuery,
 		SweepAuthorizationCodesQuery,
 
 		CreateAccessTokenQuery,
@@ -205,15 +206,23 @@ func TestRender_EmitsTheStatementsTheStoreExecutes(T *testing.T) {
 		RevokeAccessTokenQuery,
 		RevokeAccessTokenFamilyQuery,
 		RevokeAccessTokenSubjectQuery,
+		RevokeClientAccessTokensQuery,
+		ListClientAccessFamiliesQuery,
 		SweepAccessTokensQuery,
 
 		CreateRefreshTokenQuery,
 		GetRefreshTokenQuery,
 		ConsumeRefreshTokenQuery,
-		RevokeRefreshTokenQuery,
 		RevokeRefreshTokenFamilyQuery,
 		RevokeRefreshTokenSubjectQuery,
+		RevokeClientRefreshTokensQuery,
+		ListClientRefreshFamiliesQuery,
 		SweepRefreshTokensQuery,
+
+		CreateRevokedFamilyQuery,
+		ExtendRevokedFamilyQuery,
+		GetRevokedFamilyQuery,
+		SweepRevokedFamiliesQuery,
 	}
 
 	for _, d := range everyDialect {
@@ -227,13 +236,11 @@ func TestRender_EmitsTheStatementsTheStoreExecutes(T *testing.T) {
 
 			test.SliceEqFunc(t, want, names, func(a, b string) bool { return a == b })
 
-			// Nothing lists any of these tables, and nothing updates a row in
-			// place: what a write here does is stamp a nullable column that was
-			// NULL. The absences are what make the shape a decision rather than
-			// an oversight.
+			// Nothing pages any of these tables, and none of them archives. The
+			// absences are what make the shape a decision rather than an
+			// oversight.
 			rendered := Render(d)
-			test.StrNotContains(t, rendered, "ListClient")
-			test.StrNotContains(t, rendered, "ORDER BY")
+			test.StrNotContains(t, rendered, "LIMIT")
 			test.StrNotContains(t, rendered, "archived_at")
 		})
 	}
@@ -249,7 +256,7 @@ func TestRender_AddressesEveryCredentialByItsHash(T *testing.T) {
 	keyed := []string{
 		GetAuthorizationCodeQuery, ConsumeAuthorizationCodeQuery,
 		GetAccessTokenQuery, RevokeAccessTokenQuery,
-		GetRefreshTokenQuery, ConsumeRefreshTokenQuery, RevokeRefreshTokenQuery,
+		GetRefreshTokenQuery, ConsumeRefreshTokenQuery,
 	}
 
 	for _, d := range everyDialect {
@@ -310,7 +317,8 @@ func TestRender_RevocationsAreIdempotentByPredicate(T *testing.T) {
 
 			for _, name := range []string{
 				RevokeAccessTokenQuery, RevokeAccessTokenFamilyQuery, RevokeAccessTokenSubjectQuery,
-				RevokeRefreshTokenQuery, RevokeRefreshTokenFamilyQuery, RevokeRefreshTokenSubjectQuery,
+				RevokeClientAccessTokensQuery, RevokeClientRefreshTokensQuery,
+				RevokeRefreshTokenFamilyQuery, RevokeRefreshTokenSubjectQuery,
 			} {
 				test.StrContains(t, statement(t, Render(d), name), RevokedAtColumn+" IS NULL",
 					test.Sprintf("%s is not guarded", name))
@@ -361,8 +369,8 @@ func TestRender_SweepsBindTheirHorizon(T *testing.T) {
 	T.Parallel()
 
 	sweeps := []string{
-		SweepClientsQuery, SweepAuthorizationCodesQuery,
-		SweepAccessTokensQuery, SweepRefreshTokensQuery,
+		SweepAuthorizationCodesQuery, SweepAccessTokensQuery,
+		SweepRefreshTokensQuery, SweepRevokedFamiliesQuery,
 	}
 
 	for _, d := range everyDialect {
@@ -379,12 +387,15 @@ func TestRender_SweepsBindTheirHorizon(T *testing.T) {
 					test.Sprintf("%s asks the server what time it is", name))
 			}
 
-			// The registration sweep's extra predicate. Without it a
+			// Lapsed registrations are listed against the same horizon, with an
+			// extra predicate. Without it a
 			// registration with no expiry — stored as NULL, which is what
 			// "does not lapse" is written as — would be read by a comparison
 			// that treats it as having lapsed at the beginning of time.
-			test.StrContains(t, statement(t, Render(d), SweepClientsQuery),
+			test.StrContains(t, statement(t, Render(d), ListLapsedClientsQuery),
 				ExpiresAtColumn+" IS NOT NULL")
+			test.StrContains(t, statement(t, Render(d), ListLapsedClientsQuery),
+				ExpiresAtColumn+" <= sqlc.arg("+NowArg+")")
 		})
 	}
 }
@@ -414,7 +425,7 @@ func TestRender_SweepsAndGuardsReadOneBoundary(T *testing.T) {
 
 			// Neither boundary is spelled any other way anywhere in the corpus,
 			// which is the property a second hand-written comparison breaks.
-			test.EqOp(t, 4, strings.Count(rendered, collected))
+			test.EqOp(t, 5, strings.Count(rendered, collected))
 			test.EqOp(t, 2, strings.Count(rendered, spendable))
 		})
 	}

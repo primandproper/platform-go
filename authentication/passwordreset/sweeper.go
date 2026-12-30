@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset/internal/passwordresetdb"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset/internal/passwordresetdb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 )
 
 // sweptKey is this store's one observability key that names no row.

@@ -5,15 +5,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/searchsync"
+	"github.com/primandproper/platform-go/v16/searchsync"
 
-	"github.com/primandproper/primitives-go/v2/batching"
-	"github.com/primandproper/primitives-go/v2/distributedlock/memory"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
-	messagequeuemock "github.com/primandproper/primitives-go/v2/messagequeue/mock"
+	"github.com/primandproper/primitives-go/v3/batching"
+	"github.com/primandproper/primitives-go/v3/distributedlock/memory"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
+	messagequeuemock "github.com/primandproper/primitives-go/v3/messagequeue/mock"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -25,22 +25,27 @@ import (
 // whatever payloads the test queued for that topic before it blocks.
 func groupConsumers(j *journal, payloads map[string][][]byte, newErr error) *messagequeuemock.ConsumerProviderMock {
 	return &messagequeuemock.ConsumerProviderMock{
-		NewConsumerFunc: func(_ context.Context, topic string, handler messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+		NewConsumerFunc: func(
+			_ context.Context, topic string, handler messagequeue.Handler, _ ...messagequeue.ConsumerOption,
+		) (messagequeue.Consumer, error) {
 			if newErr != nil {
 				return nil, newErr
 			}
 
 			return &messagequeuemock.ConsumerMock{
-				ConsumeFunc: func(ctx context.Context, _ chan<- error) {
+				ConsumeFunc: func(ctx context.Context) error {
 					j.record("consume:" + topic)
 
 					for _, payload := range payloads[topic] {
-						_ = handler(ctx, payload)
+						_ = handler(ctx, messagequeue.Message{Body: payload})
 					}
 
 					<-ctx.Done()
 					j.record("stop:" + topic)
+
+					return ctx.Err()
 				},
+				CloseFunc: func(context.Context) error { return nil },
 			}, nil
 		},
 		CloseFunc: func() {},

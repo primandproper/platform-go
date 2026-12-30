@@ -3,11 +3,13 @@ package oauth2clients
 import (
 	"testing"
 
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -52,7 +54,7 @@ func TestSQLStoreOptions(T *testing.T) {
 
 		test.EqOp(t, "app", s.prefix)
 		test.Eq(t, logger, s.logger)
-		test.Eq(t, tracerProvider, s.tracerProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, s.tracerProvider)
 	})
 
 	T.Run("naming none of them leaves them absent", func(t *testing.T) {
@@ -129,8 +131,8 @@ func TestServiceOptions(T *testing.T) {
 		)
 
 		test.Eq(t, logger, s.logger)
-		test.Eq(t, tracerProvider, s.tracerProvider)
-		test.Eq(t, metricsProvider, s.metricsProvider)
+		test.Eq[tracing.Provider](t, tracerProvider, s.tracerProvider)
+		test.Eq[metrics.Provider](t, metricsProvider, s.metricsProvider)
 	})
 
 	T.Run("WithServicePillars supplies all three at once", func(t *testing.T) {

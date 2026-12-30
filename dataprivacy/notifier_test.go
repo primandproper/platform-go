@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/email"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/email"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -22,17 +22,17 @@ type recordingEmailer struct {
 
 var _ email.Emailer = (*recordingEmailer)(nil)
 
-func (e *recordingEmailer) SendEmail(_ context.Context, message *email.OutboundEmailMessage) error {
+func (e *recordingEmailer) SendEmail(_ context.Context, message *email.OutboundEmailMessage) (*email.Receipt, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 
 	if e.err != nil {
-		return e.err
+		return nil, e.err
 	}
 
 	e.sent = append(e.sent, message)
 
-	return nil
+	return &email.Receipt{}, nil
 }
 
 func (e *recordingEmailer) last() *email.OutboundEmailMessage {

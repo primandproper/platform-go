@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/database"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -442,10 +442,11 @@ func (c *unreadableClient) Writer() database.SQLQueryExecutor {
 func (c *unreadableClient) WithTransaction(
 	ctx context.Context,
 	fn func(querier database.Tx) error,
+	opts ...database.TxOption,
 ) error {
 	return c.Client.WithTransaction(ctx, func(q database.Tx) error {
 		return fn(database.NewTxForTesting(&unreadableExecutor{SQLQueryExecutor: q}))
-	})
+	}, opts...)
 }
 
 // newUnreadableStore migrates a table pair and returns a store whose writes

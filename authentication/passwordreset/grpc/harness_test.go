@@ -10,20 +10,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	passwordresetgrpc "github.com/primandproper/platform-go/v15/authentication/passwordreset/grpc"
-	resetmigrations "github.com/primandproper/platform-go/v15/authentication/passwordreset/migrations"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset/passwordresetpb"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitymigrations "github.com/primandproper/platform-go/v15/identity/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	passwordresetgrpc "github.com/primandproper/platform-go/v16/authentication/passwordreset/grpc"
+	resetmigrations "github.com/primandproper/platform-go/v16/authentication/passwordreset/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset/passwordresetpb"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitymigrations "github.com/primandproper/platform-go/v16/identity/migrations"
 
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 	"google.golang.org/grpc"
@@ -60,6 +60,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Seco
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // recordingMailer is the only way a test gets at a reset secret, which is the
 // point: it goes to the person the account is about and never into a response,
@@ -154,7 +155,7 @@ func newHarnessWithService(
 	must.NoError(t, err)
 
 	mailer := &recordingMailer{}
-	authenticator := argon2.NewArgon2Authenticator()
+	authenticator := newArgon2(t)
 
 	svc, err := passwordreset.NewService(db, tokens, store, authenticator, mailer,
 		append([]passwordreset.ServiceOption{
@@ -178,7 +179,7 @@ func newHarnessWithService(
 	// The error-encoding interceptor is what puts a sentinel into the status
 	// details, and the client's decoding one is what takes it out again. Without
 	// both, every errors.Is below would fail against a *status.Error.
-	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(grpcerrors.UnaryErrorEncodingInterceptor()))
+	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(grpcerrors.UnaryErrorEncodingInterceptor(grpcerrors.WithPeerDetail())))
 	srv.RegisterOn(grpcServer)
 
 	listener := bufconn.Listen(1 << 20)
@@ -222,7 +223,7 @@ func mustStatements(tb testing.TB, render func(dialect.Dialect, string) ([]strin
 }
 
 // register creates the user every test resets.
-func (h *harness) register(t *testing.T, authenticator *argon2.Argon2Authenticator) {
+func (h *harness) register(t *testing.T, authenticator *argon2.Authenticator) {
 	t.Helper()
 
 	hashed, err := authenticator.HashPassword(t.Context(), h.password)
@@ -256,4 +257,14 @@ func (h *harness) storedPassword(t *testing.T) string {
 	must.NoError(t, err)
 
 	return user.HashedPassword
+}
+
+// newArgon2 is a password hasher at its default cost.
+func newArgon2(tb testing.TB) *argon2.Authenticator {
+	tb.Helper()
+
+	hasher, err := argon2.NewAuthenticator(&argon2.Config{})
+	must.NoError(tb, err)
+
+	return hasher
 }

@@ -42,16 +42,17 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset/migrations"
-	"github.com/primandproper/platform-go/v15/internal/scheduledjob"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset/migrations"
+	"github.com/primandproper/platform-go/v16/internal/scheduledjob"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -73,14 +74,14 @@ type Config struct {
 	// problem — a proxy that normalizes response times — and that has to be
 	// said rather than reached by leaving a field out. See
 	// passwordreset.WithRequestFloor, which says to set it from a measurement.
-	RequestFloor *time.Duration `env:"REQUEST_FLOOR" json:"requestFloor,omitempty" yaml:"requestFloor,omitempty"`
+	RequestFloor *config.Duration `env:"REQUEST_FLOOR" json:"requestFloor,omitempty" yaml:"requestFloor,omitempty"`
 
 	// SweepInterval is how often the store removes rows past their deadlines.
 	// Unset takes DefaultSweepInterval; zero starts no sweeper, which is right
 	// when a scheduler calls Sweep for the fleet instead and wrong when nothing
 	// does, since the table then grows by a row for every password anybody
 	// ever forgot.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// TablePrefix is the namespace prepended to the token table's name. It must
 	// match the prefix the migrations were rendered with. Unset renders the
@@ -97,7 +98,7 @@ type Config struct {
 
 	// TokenLifetime is how long a link Service.Request mints stays spendable.
 	// Unset takes passwordreset.DefaultTokenLifetime.
-	TokenLifetime time.Duration `env:"TOKEN_LIFETIME" json:"tokenLifetime,omitempty" yaml:"tokenLifetime,omitempty"`
+	TokenLifetime config.Duration `env:"TOKEN_LIFETIME" json:"tokenLifetime,omitempty" yaml:"tokenLifetime,omitempty"`
 }
 
 var _ validation.ValidatableWithContext = (*Config)(nil)
@@ -111,11 +112,11 @@ func (cfg *Config) EnsureDefaults() {
 	}
 
 	if cfg.TokenLifetime == 0 {
-		cfg.TokenLifetime = passwordreset.DefaultTokenLifetime
+		cfg.TokenLifetime = config.Duration(passwordreset.DefaultTokenLifetime)
 	}
 
 	if cfg.RequestFloor == nil {
-		cfg.RequestFloor = pointer.To(passwordreset.DefaultRequestFloor)
+		cfg.RequestFloor = pointer.To(config.Duration(passwordreset.DefaultRequestFloor))
 	}
 
 	cfg.SweepInterval = cfgnorm.EnsureSweepInterval(cfg.SweepInterval, DefaultSweepInterval)
@@ -128,7 +129,7 @@ func (cfg *Config) EnsureDefaults() {
 // ambiguity, so a deployment that wrote one is describing a floor it will not
 // get.
 var requestFloorRule = validation.By(func(value any) error {
-	if floor, ok := value.(*time.Duration); ok && floor != nil && *floor < 0 {
+	if floor, ok := value.(*config.Duration); ok && floor != nil && *floor < 0 {
 		return errors.New("must be a non-negative duration; zero turns the padding off")
 	}
 
@@ -186,7 +187,7 @@ func NewStore(ctx context.Context, cfg *Config, client database.Client, opts ...
 		passwordreset.WithLogger(options.logger),
 		passwordreset.WithTracerProvider(options.tracerProvider),
 		passwordreset.WithMetricsProvider(options.metricsProvider),
-		passwordreset.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+		passwordreset.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 	}
 
 	store, storeErr := passwordreset.NewSQLStore(
@@ -231,8 +232,8 @@ func NewService(
 	options := newOptions(opts)
 
 	base := []passwordreset.ServiceOption{
-		passwordreset.WithTokenLifetime(cfg.TokenLifetime),
-		passwordreset.WithRequestFloor(pointer.Dereference(cfg.RequestFloor)),
+		passwordreset.WithTokenLifetime(cfg.TokenLifetime.Duration()),
+		passwordreset.WithRequestFloor(time.Duration(pointer.Dereference(cfg.RequestFloor))),
 		passwordreset.WithServiceLogger(options.logger),
 		passwordreset.WithServiceTracerProvider(options.tracerProvider),
 		passwordreset.WithServiceMetricsProvider(options.metricsProvider),

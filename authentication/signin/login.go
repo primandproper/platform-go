@@ -6,13 +6,13 @@ import (
 	"slices"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/identity"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Authenticate proves a password — and a second-factor code from a user who
@@ -25,7 +25,7 @@ import (
 // for why the order is that order.
 //
 // It exists for a caller that needs to know who somebody is and holds nothing
-// afterwards. [github.com/primandproper/platform-go/v15/authentication/oauth2clients/authserver]'s
+// afterwards. [github.com/primandproper/platform-go/v16/authentication/oauth2clients/authserver]'s
 // login-form step is the case it was added for: it compares a registration
 // against the person who just proved a password, and a token it would throw
 // away is a row in whatever the consumer indexes tokens by that nobody will

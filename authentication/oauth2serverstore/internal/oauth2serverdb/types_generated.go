@@ -66,27 +66,42 @@ type CreateClientParams struct {
 	TokenEndpointAuthMethod string
 	CreatedAt               time.Time
 	ExpiresAt               *time.Time
+	DynamicallyRegistered   bool
 }
 
 // CreateRefreshTokenParams are the arguments to CreateRefreshToken.
 type CreateRefreshTokenParams struct {
-	Hash          string
-	ClientID      string
-	FamilyID      string
-	SubjectID     string
-	SubjectClaims string
-	Scopes        string
-	Audience      string
-	Resources     string
-	IssuedAt      time.Time
-	ExpiresAt     time.Time
-	RedeemedAt    *time.Time
-	RevokedAt     *time.Time
+	Hash           string
+	ClientID       string
+	FamilyID       string
+	SubjectID      string
+	SubjectClaims  string
+	Scopes         string
+	Audience       string
+	Resources      string
+	IssuedAt       time.Time
+	ExpiresAt      time.Time
+	RedeemedAt     *time.Time
+	RevokedAt      *time.Time
+	FamilyIssuedAt *time.Time
+}
+
+// CreateRevokedFamilyParams are the arguments to CreateRevokedFamily.
+type CreateRevokedFamilyParams struct {
+	FamilyID  string
+	ExpiresAt time.Time
 }
 
 // DeleteClientParams are the arguments to DeleteClient.
 type DeleteClientParams struct {
 	ID string
+}
+
+// ExtendRevokedFamilyParams are the arguments to ExtendRevokedFamily.
+type ExtendRevokedFamilyParams struct {
+	ExpiresAt  time.Time
+	FamilyID   string
+	ExtendedTo time.Time
 }
 
 // GetAccessTokenParams are the arguments to GetAccessToken.
@@ -147,6 +162,7 @@ type GetClientRow struct {
 	TokenEndpointAuthMethod string
 	CreatedAt               time.Time
 	ExpiresAt               *time.Time
+	DynamicallyRegistered   bool
 }
 
 // GetRefreshTokenParams are the arguments to GetRefreshToken.
@@ -156,18 +172,73 @@ type GetRefreshTokenParams struct {
 
 // GetRefreshTokenRow is one row of GetRefreshToken's result.
 type GetRefreshTokenRow struct {
-	Hash          string
-	ClientID      string
-	FamilyID      string
-	SubjectID     string
-	SubjectClaims string
-	Scopes        string
-	Audience      string
-	Resources     string
-	IssuedAt      time.Time
-	ExpiresAt     time.Time
-	RedeemedAt    *time.Time
-	RevokedAt     *time.Time
+	Hash           string
+	ClientID       string
+	FamilyID       string
+	SubjectID      string
+	SubjectClaims  string
+	Scopes         string
+	Audience       string
+	Resources      string
+	IssuedAt       time.Time
+	ExpiresAt      time.Time
+	RedeemedAt     *time.Time
+	RevokedAt      *time.Time
+	FamilyIssuedAt *time.Time
+}
+
+// GetRevokedFamilyParams are the arguments to GetRevokedFamily.
+type GetRevokedFamilyParams struct {
+	FamilyID string
+}
+
+// GetRevokedFamilyRow is one row of GetRevokedFamily's result.
+type GetRevokedFamilyRow struct {
+	FamilyID  string
+	ExpiresAt time.Time
+}
+
+// ListClientAccessFamiliesParams are the arguments to ListClientAccessFamilies.
+type ListClientAccessFamiliesParams struct {
+	ClientID string
+}
+
+// ListClientAccessFamiliesRow is one row of ListClientAccessFamilies's result.
+type ListClientAccessFamiliesRow struct {
+	FamilyID  string
+	ExpiresAt time.Time
+}
+
+// ListClientCodeFamiliesParams are the arguments to ListClientCodeFamilies.
+type ListClientCodeFamiliesParams struct {
+	ClientID string
+}
+
+// ListClientCodeFamiliesRow is one row of ListClientCodeFamilies's result.
+type ListClientCodeFamiliesRow struct {
+	FamilyID  string
+	ExpiresAt time.Time
+}
+
+// ListClientRefreshFamiliesParams are the arguments to ListClientRefreshFamilies.
+type ListClientRefreshFamiliesParams struct {
+	ClientID string
+}
+
+// ListClientRefreshFamiliesRow is one row of ListClientRefreshFamilies's result.
+type ListClientRefreshFamiliesRow struct {
+	FamilyID  string
+	ExpiresAt time.Time
+}
+
+// ListLapsedClientsParams are the arguments to ListLapsedClients.
+type ListLapsedClientsParams struct {
+	Now *time.Time
+}
+
+// ListLapsedClientsRow is one row of ListLapsedClients's result.
+type ListLapsedClientsRow struct {
+	ID string
 }
 
 // RevokeAccessTokenParams are the arguments to RevokeAccessToken.
@@ -188,10 +259,16 @@ type RevokeAccessTokenSubjectParams struct {
 	SubjectID string
 }
 
-// RevokeRefreshTokenParams are the arguments to RevokeRefreshToken.
-type RevokeRefreshTokenParams struct {
+// RevokeClientAccessTokensParams are the arguments to RevokeClientAccessTokens.
+type RevokeClientAccessTokensParams struct {
 	RevokedAt *time.Time
-	Hash      string
+	ClientID  string
+}
+
+// RevokeClientRefreshTokensParams are the arguments to RevokeClientRefreshTokens.
+type RevokeClientRefreshTokensParams struct {
+	RevokedAt *time.Time
+	ClientID  string
 }
 
 // RevokeRefreshTokenFamilyParams are the arguments to RevokeRefreshTokenFamily.
@@ -216,12 +293,12 @@ type SweepAuthorizationCodesParams struct {
 	Now time.Time
 }
 
-// SweepClientsParams are the arguments to SweepClients.
-type SweepClientsParams struct {
-	Now *time.Time
-}
-
 // SweepRefreshTokensParams are the arguments to SweepRefreshTokens.
 type SweepRefreshTokensParams struct {
+	Now time.Time
+}
+
+// SweepRevokedFamiliesParams are the arguments to SweepRevokedFamilies.
+type SweepRevokedFamiliesParams struct {
 	Now time.Time
 }

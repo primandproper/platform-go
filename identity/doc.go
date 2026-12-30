@@ -12,12 +12,12 @@ thousand hand-written non-test lines, and eighteen of the twenty fields on its
 user type were fields every application has.
 
 So this package owns the four things — users, accounts, memberships, invitations —
-in the same way [github.com/primandproper/platform-go/v15/webhooks] owns
+in the same way [github.com/primandproper/platform-go/v16/webhooks] owns
 endpoints: a Store interface, a SQL implementation of it, the DDL for three
 dialects, and a mock. Over that it owns [Service], the operations that are more
 than one write — a registration, an invitation answered, an ownership
 transferred — each in one transaction with the consumer's own writes joining it
-through [Hooks]. Over that again, [github.com/primandproper/platform-go/v15/identity/grpc]
+through [Hooks]. Over that again, [github.com/primandproper/platform-go/v16/identity/grpc]
 serves it: its RPCs, the .proto they are described by, a typed client,
 and the permissions each one wants. A consumer keeps its policy, its
 authentication, and whatever columns are genuinely its own; it does not keep a
@@ -39,9 +39,9 @@ That is the load-bearing decision in this package and it is worth being
 explicit about, because the obvious alternative — identity holds who somebody
 is, authentication holds how they prove it — reads cleaner and is wrong for the
 shape this module already has. The authentication subpackages are engines:
-[github.com/primandproper/primitives-go/v2/authentication/argon2] hashes and
-compares, [github.com/primandproper/primitives-go/v2/authentication/totp]
-generates and validates, [github.com/primandproper/primitives-go/v2/authentication/webauthn]
+[github.com/primandproper/primitives-go/v3/authentication/argon2] hashes and
+compares, [github.com/primandproper/primitives-go/v3/authentication/totp]
+generates and validates, [github.com/primandproper/primitives-go/v3/authentication/webauthn]
 attests. None of them stores anything, none of them wants to, and giving one of
 them a table would mean an application that hashes passwords in a different
 package still ends up with a credential store it did not choose.
@@ -92,11 +92,11 @@ column on one, each has a lifecycle of its own (a ceremony is begun and
 answered, a reset token is issued and burned, a session expires), and each is
 consumed by exactly one engine. Their home is beside that engine — the same rule
 that put the password hash here, applied to a fact that is not a column.
-Sessions live in [github.com/primandproper/platform-go/v15/sessions], WebAuthn
+Sessions live in [github.com/primandproper/platform-go/v16/sessions], WebAuthn
 ceremony state in
-[github.com/primandproper/platform-go/v15/authentication/webauthnsessions], and
+[github.com/primandproper/platform-go/v16/authentication/webauthnsessions], and
 password reset tokens in
-[github.com/primandproper/platform-go/v15/authentication/passwordreset], which
+[github.com/primandproper/platform-go/v16/authentication/passwordreset], which
 also owns the two properties a consumer writing that table by hand gets wrong:
 the token is stored as a digest, and single use is enforced by the store rather
 than by whoever called it.
@@ -119,7 +119,7 @@ The empty string means the user holds no password credential. What it must
 never be read as is "any password will do". This package stores what an engine
 produced and never compares, so that obligation lands on the sign-in flow: ask
 [User.HasPassword] before reaching for
-[github.com/primandproper/primitives-go/v2/authentication/argon2], rather than
+[github.com/primandproper/primitives-go/v3/authentication/argon2], rather than
 handing the engine an empty hash and trusting it to error. A user who has no
 password should be refused a password sign-in and sent to the credential they
 do have — which is a different answer from "wrong password", and only the flow
@@ -137,7 +137,7 @@ having an opinion, rather than acquiring the opposite one.
 
 # Scope is not the account
 
-Every row here carries a [github.com/primandproper/primitives-go/v2/tenancy.Scope],
+Every row here carries a [github.com/primandproper/primitives-go/v3/tenancy.Scope],
 and every read filters on it — the module's rule, not an exception to it. The
 scope is *not* the account. Accounts are rows in this schema; the scope is
 whoever owns the directory those accounts and users live in.
@@ -173,7 +173,7 @@ of thing a side table holds well.
 
 # Getting the tables
 
-The DDL lives in [github.com/primandproper/platform-go/v15/identity/migrations],
+The DDL lives in [github.com/primandproper/platform-go/v16/identity/migrations],
 rendered per dialect and table prefix, and hands to database/migrate's
 WithGeneratedMigration so nothing is copied into a consumer's repository. See
 that package for why no numbered migration file ships. The schema is versioned
@@ -190,7 +190,7 @@ anybody copying seven names out of the schema.
 
 This package holds the names, the addresses and the credentials, so it meets the
 dataprivacy seam like any other store of personal data.
-[github.com/primandproper/platform-go/v15/identity/privacy] ships the two halves:
+[github.com/primandproper/platform-go/v16/identity/privacy] ships the two halves:
 a dataprivacy.Collector that returns who somebody is to the directory, and a
 dataprivacy.Eraser that destroys them. It is a package of its own rather than two
 methods here, so that a service with a login form and no privacy pipeline does
@@ -221,7 +221,7 @@ they suspended somebody and the suspension is waiting for a token to expire.
 Two things it does not do. It does not tell the three refusing statuses apart:
 one sentinel goes out, because a caller already holding a credential has had the
 remedy conversation and a client is owed one answer. The sign-in door is where
-they are told apart — [github.com/primandproper/platform-go/v15/authentication/signin]
+they are told apart — [github.com/primandproper/platform-go/v16/authentication/signin]
 checks the status before it resolves a principal and answers with its own
 ErrUserUnverified, ErrUserBanned or ErrUserTerminated, the second of those
 carrying the explanation an operator wrote to be shown.
@@ -276,7 +276,7 @@ the consumer this package was extracted from, the layer those replace is a
 little over two thousand lines.
 
 The credential writes are the group that needed an argument, because
-[github.com/primandproper/platform-go/v15/authentication/signin] already writes
+[github.com/primandproper/platform-go/v16/authentication/signin] already writes
 some of them and asks for the current password first. That is the right rule
 for somebody changing their own credential and an impossible one for every flow
 that has no current password to ask for: a reset answering a mailed link, an
@@ -318,8 +318,8 @@ forks the first time their answer differs.
 # The transaction is the caller's
 
 Every write in this package takes a
-[github.com/primandproper/primitives-go/v2/database.Tx] and every read takes the
-wider [github.com/primandproper/primitives-go/v2/database.SQLQueryExecutor]. That
+[github.com/primandproper/primitives-go/v3/database.Tx] and every read takes the
+wider [github.com/primandproper/primitives-go/v3/database.SQLQueryExecutor]. That
 is the module's store convention rather than this package's invention, and
 [Store] carries the argument for it.
 

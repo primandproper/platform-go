@@ -4,15 +4,15 @@ import (
 	"context"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/searchsync"
+	"github.com/primandproper/platform-go/v16/searchsync"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	nooplogging "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	metricsmock "github.com/primandproper/primitives-go/v2/observability/metrics/mock"
-	noopmetrics "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	nooptracing "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	textsearchmock "github.com/primandproper/primitives-go/v2/search/text/mock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	nooplogging "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsmock "github.com/primandproper/primitives-go/v3/observability/metrics/mock"
+	noopmetrics "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	nooptracing "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	textsearchmock "github.com/primandproper/primitives-go/v3/search/text/mock"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

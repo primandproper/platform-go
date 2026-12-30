@@ -20,13 +20,14 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/links"
-	linksdatabase "github.com/primandproper/platform-go/v15/links/database"
+	"github.com/primandproper/platform-go/v16/links"
+	linksdatabase "github.com/primandproper/platform-go/v16/links/database"
 
-	"github.com/primandproper/primitives-go/v2/config/cfgnorm"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/config/cfgnorm"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -78,7 +79,7 @@ type Config struct {
 	//
 	// In the environment that is an absent SWEEP_INTERVAL against
 	// SWEEP_INTERVAL=0.
-	SweepInterval *time.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
+	SweepInterval *config.Duration `env:"SWEEP_INTERVAL" json:"sweepInterval,omitempty" yaml:"sweepInterval,omitempty"`
 
 	// Database configures the store. The dialect comes from the
 	// database.Client rather than from here.
@@ -86,7 +87,7 @@ type Config struct {
 
 	// Retention is how long a resolved link stays in the store after it stops
 	// working, and so how long redemption can still say why it failed.
-	Retention time.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
+	Retention config.Duration `env:"RETENTION" json:"retention,omitempty" yaml:"retention,omitempty"`
 
 	// TokenBytes is how many random bytes a token carries before encoding.
 	TokenBytes int `env:"TOKEN_BYTES" json:"tokenBytes,omitempty" yaml:"tokenBytes,omitempty"`
@@ -114,7 +115,7 @@ var _ validation.ValidatableWithContext = (*Config)(nil)
 // sweeper and is left alone.
 func (cfg *Config) EnsureDefaults() {
 	if cfg.Retention == 0 {
-		cfg.Retention = links.DefaultRetention
+		cfg.Retention = config.Duration(links.DefaultRetention)
 	}
 	if cfg.TokenBytes == 0 {
 		cfg.TokenBytes = links.DefaultTokenBytes
@@ -187,7 +188,7 @@ func NewMinter(
 		linksdatabase.WithMetricsProvider(o.metricsProvider),
 		// Bound to the caller's context: the sweep stops when whatever scope
 		// owns this Minter does.
-		linksdatabase.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval)),
+		linksdatabase.WithSweeper(ctx, pointer.Dereference(cfg.SweepInterval).Duration()),
 	}, o.databaseStore...)...)
 	if err != nil {
 		return nil, err
@@ -195,7 +196,7 @@ func NewMinter(
 
 	minterOpts := []links.Option{
 		links.WithActions(cfg.Actions),
-		links.WithRetention(cfg.Retention),
+		links.WithRetention(cfg.Retention.Duration()),
 		links.WithTokenBytes(cfg.TokenBytes),
 		links.WithMaxTokenLength(cfg.MaxTokenLength),
 		links.WithLogger(o.logger),

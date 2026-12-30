@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/webauthnsessions/migrations"
 
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	cachecfg "github.com/primandproper/primitives-go/v2/cache/config"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
 
 	"github.com/shoenig/test/must"
 )
@@ -58,6 +58,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Seco
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // newTestClient builds a SQLite-backed client with the ceremony session table
 // created, so the store this assembles is one that can actually hold a
@@ -86,6 +87,7 @@ func newTestClient(tb testing.TB) database.Client {
 func testSession(challenge string) *webauthn.SessionData {
 	return &webauthn.SessionData{
 		Challenge:      challenge,
+		Ceremony:       webauthn.CeremonyLogin,
 		RelyingPartyID: "example.com",
 		UserID:         []byte("user-handle"),
 		Expires:        time.Now().UTC().Add(time.Minute),

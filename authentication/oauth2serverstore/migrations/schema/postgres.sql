@@ -79,3 +79,26 @@ CREATE INDEX IF NOT EXISTS oauth2_refresh_tokens_family_id_idx
 CREATE INDEX IF NOT EXISTS oauth2_refresh_tokens_subject_id_idx
     ON oauth2_refresh_tokens (subject_id);
 
+ALTER TABLE oauth2_clients
+    ADD COLUMN IF NOT EXISTS dynamically_registered BOOLEAN NOT NULL DEFAULT TRUE;
+
+ALTER TABLE oauth2_refresh_tokens
+    ADD COLUMN IF NOT EXISTS family_issued_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS oauth2_revoked_families (
+    family_id   TEXT PRIMARY KEY,
+    expires_at  TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS oauth2_revoked_families_expires_at_idx
+    ON oauth2_revoked_families (expires_at);
+
+CREATE INDEX IF NOT EXISTS oauth2_authorization_codes_client_id_idx
+    ON oauth2_authorization_codes (client_id);
+
+CREATE INDEX IF NOT EXISTS oauth2_access_tokens_client_id_idx
+    ON oauth2_access_tokens (client_id);
+
+CREATE INDEX IF NOT EXISTS oauth2_refresh_tokens_client_id_idx
+    ON oauth2_refresh_tokens (client_id);
+

@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/dataprivacy"
-	dataprivacymock "github.com/primandproper/platform-go/v15/dataprivacy/mock"
-	"github.com/primandproper/platform-go/v15/errormappers"
+	"github.com/primandproper/platform-go/v16/dataprivacy"
+	dataprivacymock "github.com/primandproper/platform-go/v16/dataprivacy/mock"
+	"github.com/primandproper/platform-go/v16/errormappers"
 
-	"github.com/primandproper/primitives-go/v2/encoding"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/routing"
-	"github.com/primandproper/primitives-go/v2/routing/backends/chi"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/routing"
+	"github.com/primandproper/primitives-go/v3/routing/backends/chi"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 )

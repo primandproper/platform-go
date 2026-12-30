@@ -9,18 +9,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	auditmock "github.com/primandproper/platform-go/v15/audit/mock"
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/recording"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	"github.com/primandproper/platform-go/v15/webhooks/migrations"
-	webhooksmock "github.com/primandproper/platform-go/v15/webhooks/mock"
+	"github.com/primandproper/platform-go/v16/audit"
+	auditmock "github.com/primandproper/platform-go/v16/audit/mock"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/recording"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	"github.com/primandproper/platform-go/v16/webhooks/migrations"
+	webhooksmock "github.com/primandproper/platform-go/v16/webhooks/mock"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -40,6 +40,7 @@ func (c *testClientConfig) GetPingWaitPeriod() time.Duration  { return time.Mill
 func (c *testClientConfig) GetMaxIdleConns() int              { return 2 }
 func (c *testClientConfig) GetMaxOpenConns() int              { return 1 }
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // newSQLiteClient opens a migrated webhooks database of the test's own.
 func newSQLiteClient(t *testing.T) database.Client {

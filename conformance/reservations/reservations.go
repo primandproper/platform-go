@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/conformance"
-	"github.com/primandproper/platform-go/v15/conformance/internal/services"
+	"github.com/primandproper/platform-go/v16/conformance"
+	"github.com/primandproper/platform-go/v16/conformance/internal/services"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"

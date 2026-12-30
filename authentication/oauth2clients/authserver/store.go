@@ -2,20 +2,25 @@ package authserver
 
 import (
 	"context"
+	"io"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 )
 
 // storeName scopes the store decorator's spans, logger and instruments.
 const storeName = "oauth2clients_authserver_store"
 
-var _ oauth2server.Store = (*Store)(nil)
+var (
+	_ oauth2server.Store   = (*Store)(nil)
+	_ oauth2server.Sweeper = (*Store)(nil)
+	_ io.Closer            = (*Store)(nil)
+)
 
 // Store is an oauth2server.Store with its client half redirected at an
 // administered registry.
@@ -29,7 +34,11 @@ var _ oauth2server.Store = (*Store)(nil)
 //
 // The embedding is deliberate rather than a field: a method added to
 // oauth2server.Store later reaches this type without an edit here, and only the
-// three that are overridden below are this package's.
+// ones overridden below are this package's.
+//
+// A client withdrawn from the registry stops authenticating at once, without a
+// token being revoked: oauth2server.Server.Authenticate asks [Store.GetClient]
+// about the registration on every request.
 type Store struct {
 	// Store is the wrapped protocol store, supplying the credential half.
 	oauth2server.Store
@@ -154,6 +163,25 @@ func (s *Store) GetClient(ctx context.Context, clientID string) (*oauth2server.C
 	}
 
 	return protocolClient(registered), nil
+}
+
+// Sweep sweeps the wrapped store, which the embedded interface does not offer.
+func (s *Store) Sweep(ctx context.Context) (int64, error) {
+	sweeper, ok := s.Store.(oauth2server.Sweeper)
+	if !ok {
+		return 0, platformerrors.Wrapf(platformerrors.ErrUnrecognizedInputValue, "%T cannot be swept", s.Store)
+	}
+
+	return sweeper.Sweep(ctx)
+}
+
+// Close releases the wrapped store, when it holds something to release.
+func (s *Store) Close() error {
+	if closer, ok := s.Store.(io.Closer); ok {
+		return closer.Close()
+	}
+
+	return nil
 }
 
 // CreateClient refuses: registrations are administered through

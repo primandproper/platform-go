@@ -5,10 +5,10 @@ import (
 	"math"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/charset/plainname"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/charset/plainname"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // serviceName names the loggers, spans, and metrics this package emits.

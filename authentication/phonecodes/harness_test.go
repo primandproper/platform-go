@@ -7,17 +7,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/phonecodes/internal/phonecodesdb"
-	"github.com/primandproper/platform-go/v15/authentication/phonecodes/migrations"
+	"github.com/primandproper/platform-go/v16/authentication/phonecodes/internal/phonecodesdb"
+	"github.com/primandproper/platform-go/v16/authentication/phonecodes/migrations"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/sqlite"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/sqlite"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test/must"
 	"go.opentelemetry.io/otel/trace"
@@ -66,6 +66,7 @@ func (c *testClientConfig) GetMaxOpenConns() int {
 }
 
 func (c *testClientConfig) GetConnMaxLifetime() time.Duration { return time.Minute }
+func (c *testClientConfig) GetLogQueries() bool               { return false }
 
 // fakeClock is a Clock whose time only moves when a test moves it.
 type fakeClock struct {
@@ -203,7 +204,7 @@ func issueFor(tb testing.TB, store *SQLStore, scope tenancy.Scope, request *Issu
 	// The shape Store.Issue asks of a caller whose number can be asked for
 	// twice at once: MySQL may kill one of two racing issues to break a
 	// deadlock, and the issue acts only through its Tx, so it starts over.
-	err := database.WithTransaction(tb.Context(), store.db, func(tx database.Tx) error {
+	err := store.db.WithTransaction(tb.Context(), func(tx database.Tx) error {
 		var issueErr error
 		issuance, issueErr = store.Issue(tb.Context(), tx, scope, request)
 

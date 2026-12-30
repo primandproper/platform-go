@@ -5,14 +5,14 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/notifications"
-	notificationsmock "github.com/primandproper/platform-go/v15/notifications/mock"
-	"github.com/primandproper/platform-go/v15/notifications/push"
+	"github.com/primandproper/platform-go/v16/notifications"
+	notificationsmock "github.com/primandproper/platform-go/v16/notifications/mock"
+	"github.com/primandproper/platform-go/v16/notifications/push"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -25,7 +25,7 @@ var errPreferenceUnavailable = platformerrors.New("the recipient's preference is
 // filterCall is one question the fan-out asked its filter.
 type filterCall struct {
 	Q         database.SQLQueryExecutor
-	Message   mobile.PushMessage
+	Message   *mobile.Message
 	Principal string
 	Scope     tenancy.Scope
 }
@@ -43,7 +43,7 @@ func (r *recordingFilter) filter(
 	q database.SQLQueryExecutor,
 	scope tenancy.Scope,
 	principal string,
-	msg mobile.PushMessage,
+	msg *mobile.Message,
 ) (bool, error) {
 	r.calls = append(r.calls, filterCall{Q: q, Scope: scope, Principal: principal, Message: msg})
 

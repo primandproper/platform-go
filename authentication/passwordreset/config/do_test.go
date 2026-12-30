@@ -5,16 +5,15 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitymock "github.com/primandproper/platform-go/v16/identity/mock"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test"
@@ -37,9 +36,11 @@ func base(t *testing.T, cfg *Config) do.Injector {
 }
 
 // withApplication registers the two things only the application can supply.
-func withApplication(i do.Injector) do.Injector {
+func withApplication(tb testing.TB, i do.Injector) do.Injector {
+	tb.Helper()
+
 	do.ProvideValue[passwordreset.Mailer](i, &recordingMailer{})
-	do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+	do.ProvideValue[authentication.Authenticator](i, newArgon2(tb))
 
 	return i
 }
@@ -76,7 +77,7 @@ func TestRegisterService(T *testing.T) {
 	T.Run("standard", func(t *testing.T) {
 		t.Parallel()
 
-		i := withApplication(base(t, &Config{}))
+		i := withApplication(t, base(t, &Config{}))
 		RegisterStore(i)
 		RegisterService(i)
 
@@ -93,7 +94,7 @@ func TestRegisterService(T *testing.T) {
 		// read the same key or it is the one a weak password walks through.
 		errTooShort := errors.New("too short")
 
-		i := withApplication(base(t, &Config{}))
+		i := withApplication(t, base(t, &Config{}))
 		do.ProvideValue(i, signin.PasswordPolicy(func(context.Context, string) error { return errTooShort }))
 		RegisterStore(i)
 		RegisterService(i)
@@ -116,7 +117,7 @@ func TestRegisterService(T *testing.T) {
 		// could not build must not degrade into admitting every password.
 		errBuild := errors.New("loading the breached-password list")
 
-		i := withApplication(base(t, &Config{}))
+		i := withApplication(t, base(t, &Config{}))
 		do.Provide(i, func(do.Injector) (passwordreset.PasswordPolicy, error) { return nil, errBuild })
 		RegisterStore(i)
 		RegisterService(i)
@@ -133,7 +134,7 @@ func TestRegisterService(T *testing.T) {
 		// know the URL a link points at — so a container without one is a boot
 		// failure that says which registration is missing.
 		i := base(t, &Config{})
-		do.ProvideValue[authentication.Authenticator](i, argon2.NewArgon2Authenticator())
+		do.ProvideValue[authentication.Authenticator](i, newArgon2(t))
 		RegisterStore(i)
 		RegisterService(i)
 
@@ -167,7 +168,7 @@ func TestRegisterService(T *testing.T) {
 		do.ProvideValue[context.Context](i, t.Context())
 		do.ProvideValue[database.Client](i, testDBClient(t))
 		do.ProvideValue(i, &Config{})
-		withApplication(i)
+		withApplication(t, i)
 		RegisterStore(i)
 		RegisterService(i)
 
@@ -180,7 +181,7 @@ func TestRegisterService(T *testing.T) {
 	T.Run("needs a store", func(t *testing.T) {
 		t.Parallel()
 
-		i := withApplication(base(t, &Config{}))
+		i := withApplication(t, base(t, &Config{}))
 		RegisterService(i)
 
 		svc, err := do.Invoke[*passwordreset.Service](i)
@@ -193,7 +194,7 @@ func TestRegisterService(T *testing.T) {
 
 		// The store is registered by hand so the refusal is the service's own
 		// validation rather than the store's.
-		i := withApplication(base(t, &Config{TokenLifetime: -1}))
+		i := withApplication(t, base(t, &Config{TokenLifetime: -1}))
 		do.ProvideValue[passwordreset.Store](i, nil)
 		RegisterService(i)
 
@@ -215,7 +216,7 @@ func TestAPillarsProviderThatFailsToBuildFailsEveryRegistration(T *testing.T) {
 	build := func(t *testing.T) do.Injector {
 		t.Helper()
 
-		i := withApplication(base(t, &Config{}))
+		i := withApplication(t, base(t, &Config{}))
 		do.Provide(i, func(do.Injector) (*observability.Pillars, error) { return nil, boom })
 		RegisterStore(i)
 		RegisterService(i)

@@ -1,10 +1,10 @@
 package grpc
 
 import (
-	"github.com/primandproper/platform-go/v15/notifications"
-	"github.com/primandproper/platform-go/v15/notifications/notificationspb"
+	"github.com/primandproper/platform-go/v16/notifications"
+	"github.com/primandproper/platform-go/v16/notifications/notificationspb"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

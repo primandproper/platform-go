@@ -3,12 +3,12 @@ package grpc_test
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/comments"
-	"github.com/primandproper/platform-go/v15/comments/commentspb"
-	commentsgrpc "github.com/primandproper/platform-go/v15/comments/grpc"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/comments"
+	"github.com/primandproper/platform-go/v16/comments/commentspb"
+	commentsgrpc "github.com/primandproper/platform-go/v16/comments/grpc"
 
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

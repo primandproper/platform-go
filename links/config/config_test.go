@@ -5,11 +5,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/links"
+	"github.com/primandproper/platform-go/v16/links"
 
-	"github.com/primandproper/primitives-go/v2/encoding"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -23,7 +24,7 @@ func testConfig() *Config {
 		Actions: map[links.Action]links.ActionPolicy{
 			"magic_login": {URL: "https://app.example.com/auth/magic/{token}", TTL: links.Duration(15 * time.Minute)},
 		},
-		SweepInterval: pointer.To(time.Duration(0)),
+		SweepInterval: pointer.To(config.Duration(0)),
 	}
 }
 
@@ -36,7 +37,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		cfg := &Config{}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, links.DefaultRetention, cfg.Retention)
+		test.EqOp(t, links.DefaultRetention, cfg.Retention.Duration())
 		test.EqOp(t, links.DefaultTokenBytes, cfg.TokenBytes)
 		test.EqOp(t, links.DefaultMaxTokenLength, cfg.MaxTokenLength)
 
@@ -44,7 +45,7 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		// unconfigured deployment gets a sweeper rather than an ever-growing
 		// table.
 		must.NotNil(t, cfg.SweepInterval)
-		test.EqOp(t, DefaultSweepInterval, *cfg.SweepInterval)
+		test.EqOp(t, DefaultSweepInterval, cfg.SweepInterval.Duration())
 	})
 
 	T.Run("a zero sweep interval is a deployment asking for no sweeper", func(t *testing.T) {
@@ -53,11 +54,11 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		// Unset and zero are different answers, which is the whole reason the
 		// field is a pointer: a scheduler calling Sweep for the fleet wants no
 		// per-replica sweeper at all.
-		cfg := &Config{SweepInterval: pointer.To(time.Duration(0))}
+		cfg := &Config{SweepInterval: pointer.To(config.Duration(0))}
 		cfg.EnsureDefaults()
 
 		must.NotNil(t, cfg.SweepInterval)
-		test.EqOp(t, time.Duration(0), *cfg.SweepInterval)
+		test.EqOp(t, time.Duration(0), cfg.SweepInterval.Duration())
 	})
 
 	T.Run("leaves an action's TTL alone", func(t *testing.T) {
@@ -75,17 +76,17 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		t.Parallel()
 
 		cfg := &Config{
-			Retention:      time.Hour,
+			Retention:      config.Duration(time.Hour),
 			TokenBytes:     64,
 			MaxTokenLength: 128,
-			SweepInterval:  pointer.To(time.Minute),
+			SweepInterval:  pointer.To(config.Duration(time.Minute)),
 		}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Hour, cfg.Retention)
+		test.EqOp(t, time.Hour, cfg.Retention.Duration())
 		test.EqOp(t, 64, cfg.TokenBytes)
 		test.EqOp(t, 128, cfg.MaxTokenLength)
-		test.EqOp(t, time.Minute, *cfg.SweepInterval)
+		test.EqOp(t, time.Minute, cfg.SweepInterval.Duration())
 	})
 }
 
@@ -123,7 +124,7 @@ func TestConfig_ActionsFile(T *testing.T) {
 
 		// No sweeper: this test wants a Minter, not a goroutine ticking behind
 		// one.
-		cfg.SweepInterval = pointer.To(time.Duration(0))
+		cfg.SweepInterval = pointer.To(config.Duration(0))
 
 		minter, err := NewMinter(t.Context(), &cfg, newLinksDB(t))
 		must.NoError(t, err)
@@ -167,7 +168,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		t.Parallel()
 
 		cfg := testConfig()
-		cfg.Retention = -time.Second
+		cfg.Retention = config.Duration(-time.Second)
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -176,7 +177,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		t.Parallel()
 
 		cfg := testConfig()
-		cfg.SweepInterval = pointer.To(-time.Second)
+		cfg.SweepInterval = pointer.To(config.Duration(-time.Second))
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})

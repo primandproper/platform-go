@@ -3,11 +3,11 @@ package queries
 import (
 	"slices"
 
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/querygen"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/querygen"
 )
 
-// The four tables at their canonical, unprefixed spellings — what the emitted
+// The five tables at their canonical, unprefixed spellings — what the emitted
 // .sql names, what sqlc resolves against the DDL, and what the generated
 // querier substitutes the consumer's prefix into.
 const (
@@ -25,6 +25,9 @@ const (
 	//
 	//nolint:gosec // G101: a table name, and the table stores digests rather than tokens.
 	RefreshTokensTable = "oauth2_refresh_tokens"
+	// RevokedFamiliesTable holds the token families that are over, each until
+	// nothing it could hold is still live.
+	RevokedFamiliesTable = "oauth2_revoked_families"
 )
 
 // Every column of every table, spelled once.
@@ -87,8 +90,18 @@ const (
 	RedirectURIColumn = "redirect_uri"
 	// CodeChallengeColumn is the PKCE challenge the redemption must answer.
 	CodeChallengeColumn = "code_challenge"
-	// NonceColumn is the OIDC nonce carried through to the id token.
+	// NonceColumn is a column the protocol no longer fills. The server issues
+	// no id token, so it stopped carrying a nonce, and every write stores the
+	// empty string. The column stays because it is NOT NULL and a replica still
+	// on the previous release names it in its insert.
 	NonceColumn = "nonce"
+	// DynamicallyRegisteredColumn is whether the client created itself through
+	// /register. False is the trusting answer, so losing it is a consent page
+	// nobody is shown.
+	DynamicallyRegisteredColumn = "dynamically_registered"
+	// FamilyIssuedAtColumn is when a refresh token's family began, copied onto
+	// every successor. It is NULL on a token minted before the column existed.
+	FamilyIssuedAtColumn = "family_issued_at"
 	// SubjectIDColumn is who the credential was issued for. It is indexed on
 	// the two token tables, which is what makes ending every credential a
 	// person holds one statement per table rather than a scan of everything
@@ -118,6 +131,10 @@ const (
 // [querygen.AtMostArgument].
 const NowArg = "now"
 
+// ExtendedToArg is the deadline a family's record is moved to, bound a second
+// time as the guard that keeps the later of two.
+const ExtendedToArg = "extended_to"
+
 // The query names, which become the generated querier's method names. They are
 // spelled here because the drift gate beside this file asserts on this exact
 // set: a statement emitted and not executed is sqlc checking SQL nobody runs,
@@ -126,11 +143,14 @@ const (
 	CreateClientQuery = "CreateClient"
 	GetClientQuery    = "GetClient"
 	DeleteClientQuery = "DeleteClient"
-	SweepClientsQuery = "SweepClients"
+	// ListLapsedClientsQuery is a read rather than a sweeping delete because a
+	// lapsed registration takes what it issued with it, and that needs the id.
+	ListLapsedClientsQuery = "ListLapsedClients"
 
 	CreateAuthorizationCodeQuery  = "CreateAuthorizationCode"
 	GetAuthorizationCodeQuery     = "GetAuthorizationCode"
 	ConsumeAuthorizationCodeQuery = "ConsumeAuthorizationCode"
+	ListClientCodeFamiliesQuery   = "ListClientCodeFamilies"
 	SweepAuthorizationCodesQuery  = "SweepAuthorizationCodes"
 
 	CreateAccessTokenQuery        = "CreateAccessToken"
@@ -138,15 +158,23 @@ const (
 	RevokeAccessTokenQuery        = "RevokeAccessToken"
 	RevokeAccessTokenFamilyQuery  = "RevokeAccessTokenFamily"
 	RevokeAccessTokenSubjectQuery = "RevokeAccessTokenSubject"
+	RevokeClientAccessTokensQuery = "RevokeClientAccessTokens"
+	ListClientAccessFamiliesQuery = "ListClientAccessFamilies"
 	SweepAccessTokensQuery        = "SweepAccessTokens"
 
 	CreateRefreshTokenQuery        = "CreateRefreshToken"
 	GetRefreshTokenQuery           = "GetRefreshToken"
 	ConsumeRefreshTokenQuery       = "ConsumeRefreshToken"
-	RevokeRefreshTokenQuery        = "RevokeRefreshToken"
 	RevokeRefreshTokenFamilyQuery  = "RevokeRefreshTokenFamily"
 	RevokeRefreshTokenSubjectQuery = "RevokeRefreshTokenSubject"
+	RevokeClientRefreshTokensQuery = "RevokeClientRefreshTokens" //nolint:gosec // a statement name, not a credential
+	ListClientRefreshFamiliesQuery = "ListClientRefreshFamilies"
 	SweepRefreshTokensQuery        = "SweepRefreshTokens"
+
+	CreateRevokedFamilyQuery  = "CreateRevokedFamily"
+	ExtendRevokedFamilyQuery  = "ExtendRevokedFamily"
+	GetRevokedFamilyQuery     = "GetRevokedFamily"
+	SweepRevokedFamiliesQuery = "SweepRevokedFamilies"
 )
 
 // ClientColumns is the registration table's shape, in the order every read
@@ -168,6 +196,7 @@ var ClientColumns = []string{
 	TokenEndpointAuthMethodColumn,
 	CreatedAtColumn,
 	ExpiresAtColumn,
+	DynamicallyRegisteredColumn,
 }
 
 // CodeColumns is the authorization code table's shape, in projection order.
@@ -219,6 +248,20 @@ var RefreshTokenColumns = []string{
 	ExpiresAtColumn,
 	RedeemedAtColumn,
 	RevokedAtColumn,
+	FamilyIssuedAtColumn,
+}
+
+// RevokedFamilyColumns is the revoked family table's shape, in projection order.
+var RevokedFamilyColumns = []string{
+	FamilyIDColumn,
+	ExpiresAtColumn,
+}
+
+// familyDeadlines is what ending a registration reads of each credential it
+// issued: which family it is in, and how long it could still be presented.
+var familyDeadlines = []string{
+	FamilyIDColumn,
+	ExpiresAtColumn,
 }
 
 // The columns each table's writes may set to NULL, which lives in the schema
@@ -233,7 +276,7 @@ var (
 	clientNullable       = []string{ExpiresAtColumn}
 	codeNullable         = []string{RedeemedAtColumn}
 	accessTokenNullable  = []string{RevokedAtColumn}
-	refreshTokenNullable = []string{RedeemedAtColumn, RevokedAtColumn}
+	refreshTokenNullable = []string{RedeemedAtColumn, RevokedAtColumn, FamilyIssuedAtColumn}
 )
 
 // clientInsertColumns is every column of a registration, created_at included.
@@ -249,7 +292,7 @@ func clientInsertColumns() []string {
 	return slices.Clone(ClientColumns)
 }
 
-// Render returns the canonical sqlc input for d: the twenty-one statements this
+// Render returns the canonical sqlc input for d: the twenty-nine statements this
 // store executes, in one file's worth of text.
 //
 // It is what authentication/oauth2serverstore/internal/queriesgen writes to
@@ -261,24 +304,25 @@ func clientInsertColumns() []string {
 func Render(d dialect.Dialect) string {
 	g := querygen.For(d)
 
-	// The four tables this package owns. None of them gets a standard set —
-	// three have no id and the fourth has no list — so nothing here registers a
+	// The five tables this package owns. None of them gets a standard set —
+	// four have no id and the fourth has no list — so nothing here registers a
 	// table as a side effect of emitting one, and the registration is made by
 	// the table existing instead. A consumer reading the registry back to
 	// truncate a database between integration tests misses a table otherwise,
 	// and the symptom is a different test failing later on rows this one left.
-	querygen.RegisterTable(ClientsTable, CodesTable, AccessTokensTable, RefreshTokensTable)
+	querygen.RegisterTable(ClientsTable, CodesTable, AccessTokensTable, RefreshTokensTable, RevokedFamiliesTable)
 
 	return querygen.RenderFile(slices.Concat(
 		clientQueries(g),
 		authorizationCodeQueries(g),
 		accessTokenQueries(g),
 		refreshTokenQueries(g),
+		revokedFamilyQueries(g),
 	))
 }
 
 // clientQueries renders the registration statements: written once, read by id,
-// removed outright, and swept when they lapse.
+// removed outright, and listed once they lapse.
 func clientQueries(g *querygen.Generator) []*querygen.Query {
 	return []*querygen.Query{
 		// The insert ignores a row already there rather than failing on it,
@@ -299,7 +343,8 @@ func clientQueries(g *querygen.Generator) []*querygen.Query {
 		// lapsed at the beginning of time. It is the excluded form of the same
 		// comparand the deadline guards use, so "has an expiry" and "has none"
 		// are one Match with one bool between them.
-		g.DeleteQuery(SweepClientsQuery, ClientsTable, sweepShape,
+		g.JunctionListAllQuery(ListLapsedClientsQuery, ClientsTable, []string{IDColumn}, nil,
+			[]querygen.Order{{Column: IDColumn}},
 			querygen.Match{Column: ExpiresAtColumn, Against: querygen.NoValue, Exclude: true},
 			elapsed(),
 		),
@@ -330,6 +375,7 @@ func authorizationCodeQueries(g *querygen.Generator) []*querygen.Query {
 			unredeemed(),
 			stillLive(),
 		),
+		clientFamilies(g, ListClientCodeFamiliesQuery, CodesTable),
 		g.DeleteQuery(SweepAuthorizationCodesQuery, CodesTable, sweepShape, elapsed()),
 	}
 }
@@ -370,6 +416,13 @@ func accessTokenQueries(g *querygen.Generator) []*querygen.Query {
 			querygen.Match{Column: SubjectIDColumn},
 			unrevoked(),
 		),
+		// And keyed on the registration, which is what ending one has to reach.
+		g.UpdateQuery(RevokeClientAccessTokensQuery, AccessTokensTable, AccessTokenColumns,
+			[]string{RevokedAtColumn}, nil,
+			querygen.Match{Column: ClientIDColumn},
+			unrevoked(),
+		),
+		clientFamilies(g, ListClientAccessFamiliesQuery, AccessTokensTable),
 		g.DeleteQuery(SweepAccessTokensQuery, AccessTokensTable, sweepShape, elapsed()),
 	}
 }
@@ -396,11 +449,6 @@ func refreshTokenQueries(g *querygen.Generator) []*querygen.Query {
 			unrevoked(),
 			stillLive(),
 		),
-		g.UpdateQuery(RevokeRefreshTokenQuery, RefreshTokensTable, RefreshTokenColumns,
-			[]string{RevokedAtColumn}, nil,
-			querygen.Match{Column: HashColumn},
-			unrevoked(),
-		),
 		g.UpdateQuery(RevokeRefreshTokenFamilyQuery, RefreshTokensTable, RefreshTokenColumns,
 			[]string{RevokedAtColumn}, nil,
 			querygen.Match{Column: FamilyIDColumn},
@@ -414,8 +462,47 @@ func refreshTokenQueries(g *querygen.Generator) []*querygen.Query {
 			querygen.Match{Column: SubjectIDColumn},
 			unrevoked(),
 		),
+		g.UpdateQuery(RevokeClientRefreshTokensQuery, RefreshTokensTable, RefreshTokenColumns,
+			[]string{RevokedAtColumn}, nil,
+			querygen.Match{Column: ClientIDColumn},
+			unrevoked(),
+		),
+		clientFamilies(g, ListClientRefreshFamiliesQuery, RefreshTokensTable),
 		g.DeleteQuery(SweepRefreshTokensQuery, RefreshTokensTable, sweepShape, elapsed()),
 	}
+}
+
+// revokedFamilyQueries renders the statements over the families that are over.
+//
+// Recording one is an insert that skips a row already there and then an update
+// that only ever moves a deadline later, rather than an upsert, because "the
+// later of the two" has a different spelling on each engine and a guarded
+// update has one.
+func revokedFamilyQueries(g *querygen.Generator) []*querygen.Query {
+	return []*querygen.Query{
+		g.InsertIgnoreQuery(CreateRevokedFamilyQuery, RevokedFamiliesTable,
+			RevokedFamilyColumns, nil,
+			querygen.Match{Column: FamilyIDColumn},
+		),
+		g.UpdateQuery(ExtendRevokedFamilyQuery, RevokedFamiliesTable, RevokedFamilyColumns,
+			[]string{ExpiresAtColumn}, nil,
+			querygen.Match{Column: FamilyIDColumn},
+			querygen.Match{Column: ExpiresAtColumn, Against: querygen.AtMostArgument, Arg: ExtendedToArg},
+		),
+		g.GetQuery(GetRevokedFamilyQuery, RevokedFamiliesTable, RevokedFamilyColumns,
+			querygen.Match{Column: FamilyIDColumn},
+		),
+		g.DeleteQuery(SweepRevokedFamiliesQuery, RevokedFamiliesTable, sweepShape, elapsed()),
+	}
+}
+
+// clientFamilies renders the read of every family one registration has issued
+// into table, and how long each record could still be presented.
+func clientFamilies(g *querygen.Generator, name, table string) *querygen.Query {
+	return g.JunctionListAllQuery(name, table, familyDeadlines, nil,
+		[]querygen.Order{{Column: FamilyIDColumn}},
+		querygen.Match{Column: ClientIDColumn},
+	)
 }
 
 // sweepShape is the column list every sweep is rendered from, and it is empty.

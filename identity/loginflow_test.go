@@ -5,19 +5,19 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/sessions"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/sessions"
 
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
 )
 
 // The flow in loginflow_example_test.go is the ruling in the package
-// documentation of [github.com/primandproper/primitives-go/v2/authentication]
+// documentation of [github.com/primandproper/primitives-go/v3/authentication]
 // made executable, so the four mistakes that ruling names are asserted here
 // rather than described. A change to the example that reintroduces one of them
 // fails a test instead of passing review.

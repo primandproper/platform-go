@@ -3,13 +3,15 @@ package syncsource
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/searchsync"
+	"github.com/primandproper/platform-go/v16/searchsync"
 
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	nooplogging "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	noopmetrics "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	nooptracing "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	nooplogging "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	noopmetrics "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	nooptracing "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -45,8 +47,8 @@ func TestOptions(T *testing.T) {
 		})
 
 		test.EqOp(t, logger, o.logger)
-		test.EqOp(t, tracerProvider, o.tracerProvider)
-		test.EqOp(t, metricsProvider, o.metricsProvider)
+		test.EqOp[tracing.Provider](t, tracerProvider, o.tracerProvider)
+		test.EqOp[metrics.Provider](t, metricsProvider, o.metricsProvider)
 		test.SliceLen(t, 1, o.syncerOptions)
 		test.SliceLen(t, 1, o.reindexOptions)
 	})
@@ -87,8 +89,8 @@ func TestWithPillars(T *testing.T) {
 		})})
 
 		test.EqOp(t, logger, o.logger)
-		test.EqOp(t, tracerProvider, o.tracerProvider)
-		test.EqOp(t, metricsProvider, o.metricsProvider)
+		test.EqOp[tracing.Provider](t, tracerProvider, o.tracerProvider)
+		test.EqOp[metrics.Provider](t, metricsProvider, o.metricsProvider)
 	})
 
 	T.Run("attaches nothing from a nil Pillars", func(t *testing.T) {

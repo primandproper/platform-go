@@ -1,19 +1,21 @@
 package webauthnsessionscfg
 
 import (
+	"encoding/base64"
 	"testing"
 	"testing/synctest"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/authentication/webauthnsessions"
+	"github.com/primandproper/platform-go/v16/authentication/webauthnsessions"
 
-	"github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	webauthncache "github.com/primandproper/primitives-go/v2/authentication/webauthn/cache"
-	webauthncfg "github.com/primandproper/primitives-go/v2/authentication/webauthn/config"
-	cachecfg "github.com/primandproper/primitives-go/v2/cache/config"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	webauthncache "github.com/primandproper/primitives-go/v3/authentication/webauthn/cache"
+	webauthncfg "github.com/primandproper/primitives-go/v3/authentication/webauthn/config"
+	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
+	"github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
@@ -32,8 +34,8 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 		cfg.EnsureDefaults()
 
 		test.EqOp(t, ProviderDatabase, cfg.Provider)
-		test.EqOp(t, DefaultSweepInterval, pointer.Dereference(cfg.SweepInterval))
-		test.EqOp(t, webauthn.DefaultCeremonyTimeout, cfg.RelyingParty.CeremonyTimeout)
+		test.EqOp(t, DefaultSweepInterval, pointer.Dereference(cfg.SweepInterval).Duration())
+		test.EqOp(t, webauthn.DefaultCeremonyTimeout, cfg.RelyingParty.CeremonyTimeout.Duration())
 	})
 
 	// The cache reclaims its own entries, so a sweep interval under it would be
@@ -51,12 +53,12 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 	T.Run("leaves configured values alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Provider: ProviderDatabase, SweepInterval: pointer.To(time.Hour)}
-		cfg.RelyingParty.CeremonyTimeout = 30 * time.Second
+		cfg := &Config{Provider: ProviderDatabase, SweepInterval: pointer.To(config.Duration(time.Hour))}
+		cfg.RelyingParty.CeremonyTimeout = config.Duration(30 * time.Second)
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Hour, pointer.Dereference(cfg.SweepInterval))
-		test.EqOp(t, 30*time.Second, cfg.RelyingParty.CeremonyTimeout)
+		test.EqOp(t, time.Hour, pointer.Dereference(cfg.SweepInterval).Duration())
+		test.EqOp(t, 30*time.Second, cfg.RelyingParty.CeremonyTimeout.Duration())
 	})
 
 	// Nil is the default and a spelled zero is the off-switch, which is only
@@ -65,10 +67,10 @@ func TestConfig_EnsureDefaults(T *testing.T) {
 	T.Run("leaves a spelled zero alone", func(t *testing.T) {
 		t.Parallel()
 
-		cfg := &Config{Provider: ProviderDatabase, SweepInterval: pointer.To(time.Duration(0))}
+		cfg := &Config{Provider: ProviderDatabase, SweepInterval: pointer.To(config.Duration(0))}
 		cfg.EnsureDefaults()
 
-		test.EqOp(t, time.Duration(0), pointer.Dereference(cfg.SweepInterval))
+		test.EqOp(t, time.Duration(0), pointer.Dereference(cfg.SweepInterval).Duration())
 	})
 }
 
@@ -146,7 +148,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		t.Parallel()
 
 		cfg := databaseConfig()
-		cfg.SweepInterval = pointer.To(time.Duration(0))
+		cfg.SweepInterval = pointer.To(config.Duration(0))
 
 		test.NoError(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -158,7 +160,7 @@ func TestConfig_ValidateWithContext(T *testing.T) {
 		t.Parallel()
 
 		cfg := databaseConfig()
-		cfg.SweepInterval = pointer.To(-30 * time.Minute)
+		cfg.SweepInterval = pointer.To(config.Duration(-30 * time.Minute))
 
 		test.Error(t, cfg.ValidateWithContext(t.Context()))
 	})
@@ -194,11 +196,13 @@ func TestNewSessionStore(T *testing.T) {
 		_, ok := store.(*webauthncache.SessionStore)
 		test.True(t, ok)
 
-		must.NoError(t, store.Save(t.Context(), testSession("built"), time.Minute))
+		// The shape of one a relying party issues. This store answers nothing else.
+		challenge := base64.RawURLEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))
+		must.NoError(t, store.Save(t.Context(), testSession(challenge), time.Minute))
 
-		session, err := store.Consume(t.Context(), "built")
+		session, err := store.Consume(t.Context(), challenge)
 		must.NoError(t, err)
-		test.EqOp(t, "built", session.Challenge)
+		test.EqOp(t, challenge, session.Challenge)
 	})
 
 	T.Run("refuses a nil config", func(t *testing.T) {
@@ -277,7 +281,7 @@ func TestConfig_SweepInterval(T *testing.T) {
 			client := newTestClient(t)
 
 			cfg := databaseConfig()
-			cfg.SweepInterval = pointer.To(time.Duration(0))
+			cfg.SweepInterval = pointer.To(config.Duration(0))
 
 			store, err := NewSessionStore(t.Context(), cfg, client)
 			must.NoError(t, err)

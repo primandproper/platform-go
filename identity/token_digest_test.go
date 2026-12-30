@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"

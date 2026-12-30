@@ -10,19 +10,19 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/distributedlock"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/idempotency"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/panicking"
-	"github.com/primandproper/primitives-go/v2/retry"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/distributedlock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/idempotency"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/panicking"
+	"github.com/primandproper/primitives-go/v3/retry"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -252,7 +252,7 @@ func (w *Worker) Run() {
 
 	ctx := context.Background()
 
-	ticker := w.clock.NewTicker(w.cfg.PollInterval)
+	ticker := w.clock.NewTicker(w.cfg.PollInterval.Duration())
 	defer ticker.Stop()
 
 	// Its own ticker rather than a counter on the poll tick: the stuck level is
@@ -260,7 +260,7 @@ func (w *Worker) Run() {
 	// of what is due, so sampling at poll cadence would cost more than the work
 	// it reports on. It is the same split outbox's relay makes between its poll
 	// and the tick its backlog gauges ride.
-	statsTicker := w.clock.NewTicker(w.cfg.StatsInterval)
+	statsTicker := w.clock.NewTicker(w.cfg.StatsInterval.Duration())
 	defer statsTicker.Stop()
 
 	for {
@@ -417,7 +417,7 @@ func StuckDepth(ctx context.Context, store Store) (int64, error) {
 func (w *Worker) cycle(ctx context.Context) {
 	now := w.clock.Now().UTC()
 
-	claimed, err := w.store.Claim(ctx, now, w.cfg.BatchSize, now.Add(w.cfg.LeaseDuration))
+	claimed, err := w.store.Claim(ctx, now, w.cfg.BatchSize, now.Add(w.cfg.LeaseDuration.Duration()))
 	if err != nil {
 		w.claimErrCounter.Add(ctx, 1)
 		w.o11y.Logger().Error("claiming saga instances", err)
@@ -525,7 +525,7 @@ func (w *Worker) drive(ctx context.Context, op observability.Operation, inst *Re
 		return w.markStuck(ctx, inst, driftError(inst, def))
 	}
 
-	deadline := w.clock.Now().Add(w.cfg.AdvanceTimeout)
+	deadline := w.clock.Now().Add(w.cfg.AdvanceTimeout.Duration())
 
 	var advanced int
 
@@ -892,7 +892,7 @@ func (w *Worker) execute(
 		attemptsKey:   inst.Attempts,
 	})
 
-	ctx, cancel := context.WithTimeout(ctx, w.cfg.StepTimeout)
+	ctx, cancel := context.WithTimeout(ctx, w.cfg.StepTimeout.Duration())
 	defer cancel()
 
 	defer op.Time(ctx, w.clock, w.stepHist, stepAttrs(inst.Definition, name, phase))()

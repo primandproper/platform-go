@@ -5,18 +5,18 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/primandproper/platform-go/v15/timers/internal/timersdb"
-	"github.com/primandproper/platform-go/v15/timers/internal/timerssplitdb"
+	"github.com/primandproper/platform-go/v16/timers/internal/timersdb"
+	"github.com/primandproper/platform-go/v16/timers/internal/timerssplitdb"
 
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/postgres/pgretry"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/postgres/pgretry"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -544,7 +544,7 @@ func (t *Timers[K]) sleepFor(ctx context.Context, poll time.Duration) time.Durat
 		sleep = min(sleep, next)
 	}
 
-	return max(sleep, t.cfg.MinWakeInterval)
+	return max(sleep, t.cfg.MinWakeInterval.Duration())
 }
 
 // sleep parks for d, returning early on a wakeup or a cancelled context.
@@ -981,7 +981,7 @@ func (t *Timers[K]) Reap(ctx context.Context) (int64, error) {
 
 		affected, execErr = t.q.ReapFiredTimers(ctx, t.client.Writer(), timersdb.ReapFiredTimersParams{
 			TimerSet:              t.cfg.Name,
-			RetentionMicroseconds: t.cfg.Retention.Microseconds(),
+			RetentionMicroseconds: t.cfg.Retention.Duration().Microseconds(),
 			ReapLimit:             int64(t.cfg.ReapBatchSize),
 		})
 		if execErr != nil {
