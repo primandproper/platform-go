@@ -1,0 +1,12 @@
+flowchart LR
+    handler[gRPC handler] e1@--> client[database.Client]
+    client e2@--> tx([database.Tx])
+    handler e3@--> scope([tenancy.Scope])
+    tx e4@--> store[comments.SQLStore]
+    scope e5@--> store
+    store e6@--> sql[Rendered SQL]
+    sql e7@--> table[(comments table)]
+    store e8@--> recorder[recording.Recorder]
+    checks[[Lint and convention tests]] e9@--> tx
+    checks e10@--> table
+    checks e11@--> store

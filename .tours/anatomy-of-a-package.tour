@@ -1,0 +1,234 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "Anatomy of a platform package",
+  "description": "What every data-owning package is made of and why, walked through waitlists from the composition root down to the schema.",
+  "repos": {
+    "platform": {
+      "remote": "git@github.com:primandproper/platform-go.git",
+      "ref": "main",
+      "stamp": "33ec81a18ec671223ea742e39229009606b601f0"
+    }
+  },
+  "map": { "file": "anatomy-of-a-package/map.mmd" },
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-fable-5-2",
+    "at": "2026-11-19T00:59:37Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Start here",
+      "description": "The parts every data-owning package shares, and the order this tour visits them in.",
+      "body": "anatomy-of-a-package/01-overview.md"
+    },
+    {
+      "id": "folder",
+      "mapFocus": ["cfg", "sql", "store", "hooks", "querier", "ddl", "mock"],
+      "title": "The folder",
+      "repo": "platform",
+      "directory": "waitlists",
+      "description": "Which file holds which part, and what in the folder is a surface over the store.",
+      "body": "anatomy-of-a-package/02-folder.md"
+    },
+    {
+      "id": "register",
+      "mapFocus": ["root", "e1", "cfg"],
+      "title": "Where a service meets it",
+      "repo": "platform",
+      "file": "waitlists/config/do.go",
+      "pattern": "^func RegisterStore\\(i do\\.Injector\\)",
+      "line": 25,
+      "selection": {
+        "start": { "line": 25, "character": 1 },
+        "end": { "line": 62, "character": 2 }
+      },
+      "description": "The container registration resolves observability and hooks, then hands off to NewStore.",
+      "body": "anatomy-of-a-package/03-register.md",
+      "contentHash": "sha256:f2840df491153926f4b990530fbdd54880521e1cb9c22f6bc0ced7095ee89cf9"
+    },
+    {
+      "id": "config-newstore",
+      "mapFocus": ["cfg", "e2", "sql"],
+      "transition": "call",
+      "title": "The config seam",
+      "repo": "platform",
+      "file": "waitlists/config/config.go",
+      "pattern": "^func NewStore\\(ctx context\\.Context, cfg \\*Config",
+      "line": 86,
+      "selection": {
+        "start": { "line": 86, "character": 1 },
+        "end": { "line": 112, "character": 2 }
+      },
+      "description": "Defaults, then validation, then options in override order, then a nil-safe narrowing to the interface.",
+      "body": "anatomy-of-a-package/04-config-newstore.md",
+      "contentHash": "sha256:8ae9761ef51e2455046788dc5e201333c9565aa38cac86c78453319f05b3e7ee"
+    },
+    {
+      "id": "new-sqlstore",
+      "mapFocus": ["sql"],
+      "transition": "call",
+      "title": "The constructor keeps no connection",
+      "repo": "platform",
+      "file": "waitlists/sqlstore.go",
+      "pattern": "^func NewSQLStore\\(client database\\.Client",
+      "line": 87,
+      "selection": {
+        "start": { "line": 87, "character": 1 },
+        "end": { "line": 147, "character": 2 }
+      },
+      "description": "NewSQLStore returns its concrete type and reads the client for its dialect only.",
+      "body": "anatomy-of-a-package/05-new-sqlstore.md",
+      "contentHash": "sha256:385053c06b002b51f0feb403fcd617825db026df12b4f28dcb8862cbe0d1efcf"
+    },
+    {
+      "id": "options",
+      "mapFocus": ["sql"],
+      "title": "Absent means noop",
+      "repo": "platform",
+      "file": "waitlists/options.go",
+      "pattern": "^type SQLStoreOption func\\(\\*SQLStore\\)",
+      "line": 19,
+      "selection": {
+        "start": { "line": 13, "character": 1 },
+        "end": { "line": 19, "character": 37 }
+      },
+      "description": "Everything optional is an option, and leaving one out is how a caller asks for none of it.",
+      "body": "anatomy-of-a-package/06-options.md",
+      "contentHash": "sha256:2c2a3a05c7458f4dabcca56c70e38024300b6fb5a6fec9daee57cecdd495aae3"
+    },
+    {
+      "id": "store-interface",
+      "mapFocus": ["sql", "e3", "store"],
+      "title": "The contract",
+      "repo": "platform",
+      "file": "waitlists/store.go",
+      "pattern": "^type Store interface \\{",
+      "line": 117,
+      "selection": {
+        "start": { "line": 117, "character": 1 },
+        "end": { "line": 120, "character": 2 }
+      },
+      "description": "Store is two interfaces because it has two callers, and its doc comment is where the package's rules are stated.",
+      "body": "anatomy-of-a-package/07-store-interface.md",
+      "contentHash": "sha256:9fbcdf11fbdc1dce879c3b34ef947fecb0864690d027ab42fa4e7ccb68d151af"
+    },
+    {
+      "id": "signatures",
+      "mapFocus": ["store"],
+      "title": "Tx, executor, scope",
+      "repo": "platform",
+      "file": "waitlists/store.go",
+      "pattern": "^\\tCreateList\\(ctx context\\.Context, tx database\\.Tx, scope tenancy\\.Scope",
+      "line": 136,
+      "selection": {
+        "start": { "line": 136, "character": 1 },
+        "end": { "line": 141, "character": 110 }
+      },
+      "description": "The first three parameters say whether a method writes, and for whom.",
+      "body": "anatomy-of-a-package/08-signatures.md",
+      "contentHash": "sha256:4a334937b0f5a31ff85f289e7bf0841642291d59c56eb1e725819197f4030bef"
+    },
+    {
+      "id": "a-write",
+      "mapFocus": ["sql"],
+      "title": "One write, end to end",
+      "repo": "platform",
+      "file": "waitlists/lists.go",
+      "pattern": "^func \\(s \\*SQLStore\\) CreateList\\(",
+      "line": 27,
+      "selection": {
+        "start": { "line": 27, "character": 1 },
+        "end": { "line": 88, "character": 2 }
+      },
+      "description": "Validate, run generated statements on the caller's Tx, read back what the database stamped, call the hook.",
+      "body": "anatomy-of-a-package/09-a-write.md",
+      "contentHash": "sha256:fe1ef5e849c1b28b6cae344c22148c52794c49779d77fb71c0ac98d88968a0c8"
+    },
+    {
+      "id": "hooks",
+      "mapFocus": ["sql", "e5", "hooks"],
+      "title": "Hooks ride the same Tx",
+      "repo": "platform",
+      "file": "waitlists/hooks.go",
+      "pattern": "^type Hooks interface \\{",
+      "line": 52,
+      "selection": {
+        "start": { "line": 52, "character": 1 },
+        "end": { "line": 60, "character": 103 }
+      },
+      "description": "One After method per write, called inside the write's transaction, with NoopHooks as the default.",
+      "body": "anatomy-of-a-package/10-hooks.md",
+      "contentHash": "sha256:f1b508ad6ee8b113ebed9bc44bd08bcfcf321ae9f19817ba0edd189bc573933a"
+    },
+    {
+      "id": "statements",
+      "mapFocus": ["sql", "e6", "querier", "e7", "db"],
+      "title": "The store composes no SQL",
+      "repo": "platform",
+      "file": "waitlists/internal/waitlistsdb/querier_generated.go",
+      "pattern": "^type Querier interface \\{",
+      "line": 29,
+      "selection": {
+        "start": { "line": 12, "character": 1 },
+        "end": { "line": 29, "character": 25 }
+      },
+      "description": "Every statement is a generated method with one signature across dialects.",
+      "body": "anatomy-of-a-package/11-statements.md",
+      "contentHash": "sha256:559e22a19b2920b7b0111b87b6d0dd307304263950fce5cd10c21f8c08af086a"
+    },
+    {
+      "id": "migrations",
+      "mapFocus": ["ddl"],
+      "title": "DDL without a version number",
+      "repo": "platform",
+      "file": "waitlists/migrations/migrations.go",
+      "pattern": "^var schema = ddl\\.Schema\\{",
+      "line": 112,
+      "selection": {
+        "start": { "line": 112, "character": 1 },
+        "end": { "line": 117, "character": 2 }
+      },
+      "description": "The package renders DDL for a dialect and prefix; the consumer chooses the migration version.",
+      "body": "anatomy-of-a-package/12-migrations.md",
+      "contentHash": "sha256:830b3410dba0bfb09e0ab5ad2e3324180844f540642a4486734ef5ca787e653a"
+    },
+    {
+      "id": "ddl",
+      "mapFocus": ["ddl", "e8", "db"],
+      "title": "The table, per dialect",
+      "repo": "platform",
+      "file": "waitlists/migrations/postgres.sql",
+      "pattern": "^CREATE TABLE IF NOT EXISTS \\{\\{PREFIX\\}\\}waitlists \\(",
+      "line": 14,
+      "selection": {
+        "start": { "line": 14, "character": 1 },
+        "end": { "line": 23, "character": 3 }
+      },
+      "description": "The prefix marker, a scope column with no default, and a creation time the database owns.",
+      "body": "anatomy-of-a-package/13-ddl.md",
+      "contentHash": "sha256:c5591c8fc81a36be47e81cc926d518696d4d6ddbabac2617e66e515911c97b8d"
+    },
+    {
+      "id": "mock",
+      "mapFocus": ["mock", "e4", "store"],
+      "title": "The generated mock",
+      "repo": "platform",
+      "file": "waitlists/mock/doc.go",
+      "pattern": "^//go:generate go tool github\\.com/matryer/moq",
+      "line": 8,
+      "description": "One moq directive produces a mock for each interface the package exports.",
+      "body": "anatomy-of-a-package/14-mock.md",
+      "contentHash": "sha256:9eea923f9c81a43a6090e2243e85c12409f43419ddaee0e834288a763eebccf6"
+    },
+    {
+      "id": "next",
+      "title": "The shape, and where it bends",
+      "description": "A recap of the parts and the packages worth reading next.",
+      "body": "anatomy-of-a-package/15-next.md"
+    }
+  ],
+  "isPrimary": true,
+  "nextTour": "A write takes a Tx"
+}

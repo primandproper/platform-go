@@ -1,0 +1,7 @@
+`unison.yaml` is where the two inputs meet. Per dialect it names one schema file (the previous step) and one queries file (the corpus), and above this selection it names the output: package `shreddingdb` in `internal/shreddingdb`.
+
+The keys of `schemas:` are the dialect roster. There is no separate list of dialects, here or in unison, because two places to say it is one place to say it differently.
+
+sqlc-gen-unison is an orchestrator around sqlc. sqlc stays the analyzer: unison runs the pinned sqlc once per dialect, and each run type-checks that dialect's queries against that dialect's schema. Unison replaces only what gets emitted, and the constraint that shapes it is that sqlc invokes a plugin once per engine, so no invocation sees more than one dialect. Its answer (convergent emission) is that every invocation writes the shared files (types, interface, constructor) as a deterministic function of the roster and the query shapes, all to the same paths. When the dialects agree the overwrites are identical. When they disagree, the last write wins and another dialect's query file names a symbol that no longer exists, so the Go compiler reports the divergence.
+
+`table_prefix_var: true` is the one option this package sets: table identifiers are rewritten to a `{{prefix}}` marker in the emitted SQL. Larger packages also carry `type_overrides` and `rename_params` here, for the places the three analyzers resolve different types or names (see `outbox/unison.yaml`). Shredding needs none, which is part of why it is the example.

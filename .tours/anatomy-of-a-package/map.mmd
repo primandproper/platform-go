@@ -1,0 +1,9 @@
+flowchart LR
+    root([Composition root]) e1@--> cfg[config subpackage]
+    cfg e2@--> sql[SQLStore]
+    sql e3@-.-> store[Store interface]
+    mock[moq mock] e4@-.-> store
+    sql e5@--> hooks[Hooks]
+    sql e6@--> querier[Generated querier]
+    querier e7@--> db[(Tables)]
+    ddl[migrations DDL] e8@--> db
