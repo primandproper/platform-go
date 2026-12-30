@@ -1,0 +1,20 @@
+---
+on:
+  # No path filter: a tour can point at any file.
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+name: code tours
+jobs:
+  tours:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Check tours against the code
+        run: make lint_tours

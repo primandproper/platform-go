@@ -101,8 +101,12 @@ sqlc_compile:
 unison:
 	@$(SCRIPTS_DIR)/unison_generate.sh $(PWD)
 
+.PHONY: lint_tours
+lint_tours:
+	@$(SCRIPTS_DIR)/lint_tours.sh
+
 .PHONY: lint
-lint: golang_lint shellcheck
+lint: golang_lint shellcheck lint_tours
 
 ## GENERATION
 
