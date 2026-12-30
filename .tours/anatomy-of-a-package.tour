@@ -7,7 +7,7 @@
     "platform": {
       "remote": "git@github.com:primandproper/platform-go.git",
       "ref": "main",
-      "stamp": "3cbfa012f1e3865ab27991c52ba0c88a540f22f9"
+      "stamp": "33ec81a18ec671223ea742e39229009606b601f0"
     }
   },
   "map": { "file": "anatomy-of-a-package/map.mmd" },

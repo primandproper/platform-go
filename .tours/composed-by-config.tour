@@ -7,7 +7,7 @@
     "platform": {
       "remote": "git@github.com:primandproper/platform-go.git",
       "ref": "main",
-      "stamp": "3cbfa012f1e3865ab27991c52ba0c88a540f22f9"
+      "stamp": "33ec81a18ec671223ea742e39229009606b601f0"
     }
   },
   "map": { "file": "composed-by-config/map.mmd" },
@@ -31,10 +31,10 @@
       "repo": "platform",
       "file": "service/config.go",
       "pattern": "^type Config struct",
-      "line": 106,
+      "line": 108,
       "selection": {
-        "start": { "line": 106, "character": 1 },
-        "end": { "line": 165, "character": 1 }
+        "start": { "line": 108, "character": 1 },
+        "end": { "line": 167, "character": 1 }
       },
       "description": "Every subsystem is a pointer sub-config tagged `env:\",init\"`, which is both what makes it configurable from the environment and what makes nil-ness meaningless until validation runs.",
       "body": "composed-by-config/02-config-shape.md",
@@ -47,14 +47,14 @@
       "repo": "platform",
       "file": "service/config.go",
       "pattern": "^func \\(cfg \\*Config\\) ValidateWithContext",
-      "line": 254,
+      "line": 256,
       "selection": {
-        "start": { "line": 254, "character": 1 },
-        "end": { "line": 263, "character": 2 }
+        "start": { "line": 256, "character": 1 },
+        "end": { "line": 265, "character": 2 }
       },
       "description": "Defaults, then release what nobody filled in, then the survivors' defaults. The order is the method.",
       "body": "composed-by-config/03-normalize.md",
-      "contentHash": "sha256:389d3ce28c01309aa09b0cab02b1c961be1194e9e0aad41dce08764a5ad23b00"
+      "contentHash": "sha256:1c9b6c70ae18df415efe8d37cfa9faa9ef61733b0f7ce461119128d212d688a4"
     },
     {
       "id": "register",
@@ -63,10 +63,10 @@
       "repo": "platform",
       "file": "service/register.go",
       "pattern": "^func Register\\(",
-      "line": 104,
+      "line": 105,
       "selection": {
-        "start": { "line": 104, "character": 1 },
-        "end": { "line": 118, "character": 2 }
+        "start": { "line": 105, "character": 1 },
+        "end": { "line": 119, "character": 2 }
       },
       "description": "One walk over the config, a record of exactly what it added, and the error mappers installed whatever the config says.",
       "body": "composed-by-config/04-register.md",
@@ -79,10 +79,10 @@
       "repo": "platform",
       "file": "service/register.go",
       "pattern": "^\\tif cfg\\.Billing != nil",
-      "line": 299,
+      "line": 301,
       "selection": {
-        "start": { "line": 299, "character": 1 },
-        "end": { "line": 302, "character": 3 }
+        "start": { "line": 301, "character": 1 },
+        "end": { "line": 304, "character": 3 }
       },
       "description": "A nil check, the sub-config as a value, and the package's own bridge. Every block in the walk has this shape.",
       "body": "composed-by-config/05-presence-block.md",
@@ -152,7 +152,7 @@
       },
       "description": "Lazy registration becomes eager construction here, so a misconfigured subsystem fails the boot instead of the first request.",
       "body": "composed-by-config/09-new.md",
-      "contentHash": "sha256:4ff7ea65502b8f95de6fd147912b6c6fe6657237c5d7749a1c88d24cb9031f91"
+      "contentHash": "sha256:1ad681d8a3596569490589438e64d73aec6573cf6a02e088115e74227ff5578e"
     },
     {
       "id": "absent-or-broken",
@@ -177,10 +177,10 @@
       "repo": "platform",
       "file": "service/run.go",
       "pattern": "^func \\(s \\*Service\\) shutdown\\(",
-      "line": 139,
+      "line": 130,
       "selection": {
-        "start": { "line": 139, "character": 1 },
-        "end": { "line": 179, "character": 2 }
+        "start": { "line": 130, "character": 1 },
+        "end": { "line": 170, "character": 2 }
       },
       "description": "Ingress, loops backwards, final flushes, clients backwards, pillars last, all inside one budget.",
       "body": "composed-by-config/11-shutdown.md",
@@ -193,10 +193,10 @@
       "repo": "platform",
       "file": "service/config.go",
       "pattern": "validation\\.Field\\(&cfg\\.DataPrivacy, validation\\.By",
-      "line": 299,
+      "line": 301,
       "selection": {
-        "start": { "line": 293, "character": 1 },
-        "end": { "line": 307, "character": 6 }
+        "start": { "line": 295, "character": 1 },
+        "end": { "line": 309, "character": 6 }
       },
       "description": "Data privacy without operations is refused at validation, one of only three cross-subsystem rules.",
       "body": "composed-by-config/12-edge-dependency.md",

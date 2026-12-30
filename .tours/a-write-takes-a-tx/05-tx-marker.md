@@ -1,4 +1,4 @@
-`database.Tx` is declared in primitives-go, so this step shows the nearest place platform-go touches its mechanism. The declaration itself, at the pinned version (v2.17.1), is:
+`database.Tx` is declared in primitives-go, so this step shows the nearest place platform-go touches its mechanism. The declaration itself, at the pinned version (v3.0.0), is:
 
 ```go
 Tx interface {

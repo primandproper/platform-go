@@ -7,7 +7,7 @@
     "platform": {
       "remote": "git@github.com:primandproper/platform-go.git",
       "ref": "main",
-      "stamp": "3cbfa012f1e3865ab27991c52ba0c88a540f22f9"
+      "stamp": "33ec81a18ec671223ea742e39229009606b601f0"
     }
   },
   "map": { "file": "work-that-leaves-a-transaction/map.mmd" },
@@ -86,7 +86,7 @@
       },
       "description": "A separate loop moves committed rows to the broker. The poll ticker is the guarantee; NOTIFY only shortens the wait.",
       "body": "work-that-leaves-a-transaction/05-relay-loop.md",
-      "contentHash": "sha256:3d5ed84d78f6ec98e52accde4776a352077c079aa2ff78392d614b35c5a9c377"
+      "contentHash": "sha256:34925505a813bae2e0daf070f44c57622e1091f903bb718c6f94f979c132655f"
     },
     {
       "id": "claim",
@@ -102,7 +102,7 @@
       },
       "description": "Select, guarded update, read back by claim token: one transaction that commits the lease before anything is published.",
       "body": "work-that-leaves-a-transaction/06-claim.md",
-      "contentHash": "sha256:a842fb3db6ca75fc79511ae77818508ee13c24e7182d7a851e84643f91c03d9a"
+      "contentHash": "sha256:d063094f8cc413d6496f80a7c5b3347c095a98b0df4b472c9cf8dc5fe25f18a4"
     },
     {
       "id": "ordering",

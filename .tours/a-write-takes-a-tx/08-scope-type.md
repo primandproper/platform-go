@@ -2,7 +2,7 @@ A few lines further into `CreateComment` the scope is settled, and this helper i
 
 First the rule it implements. `Comment` has a `Scope` field, so the write could have read the tenant off the entity and skipped the argument. The `Store` interface comment records that this was considered and rejected: a scope read from a field is a scope *derived* from another value, which makes "which tenant is this write for" answerable only by reading a struct the caller assembled somewhere else. So the argument is what the statement binds. An entity naming a different scope is `ErrScopeMismatch`, refused and not corrected; an entity naming none adopts the argument.
 
-"Naming none" is `comment.Scope != (tenancy.Scope{})`, and that test only means something because of how the type is built. In primitives-go (v2.17.1) it is:
+"Naming none" is `comment.Scope != (tenancy.Scope{})`, and that test only means something because of how the type is built. In primitives-go (v3.0.0) it is:
 
 ```go
 type Scope struct {
