@@ -1,0 +1,252 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "A saga that fails halfway",
+  "description": "One saga instance from the transaction that starts it, through a step that gives up and an Undo that fails too, to the operator who resumes it, and what happens when two workers hold it at once.",
+  "repos": {
+    "platform": {
+      "remote": "git@github.com:primandproper/platform-go.git",
+      "ref": "main",
+      "stamp": "70a3b3d09330bd2a613499249fde5f103da4a229"
+    }
+  },
+  "map": { "file": "a-saga-that-fails-halfway/map.mmd" },
+  "tags": ["saga", "compensation", "leases", "idempotency"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-opus-5-6",
+    "at": "2027-01-02T18:29:41Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Steps that cannot share a commit",
+      "description": "What a saga keeps in a row, the three things that stop it repeating itself, and the instance this tour follows until it breaks.",
+      "body": "a-saga-that-fails-halfway/01-overview.md"
+    },
+    {
+      "id": "start",
+      "mapFocus": ["caller", "e1", "row"],
+      "title": "Starting is two writes in your transaction",
+      "repo": "platform",
+      "file": "saga/runner.go",
+      "pattern": "^func \\(r \\*StoreRunner\\[T\\]\\) start\\(",
+      "line": 164,
+      "selection": {
+        "start": { "line": 183, "character": 1 },
+        "end": { "line": 210, "character": 200 }
+      },
+      "description": "The instance row and its started event commit with whatever the caller wrote to decide to start it.",
+      "body": "a-saga-that-fails-halfway/02-start.md",
+      "contentHash": "sha256:8d20f6dffb8b4cfb5515bc4b28c5e9c3f1cb7a7bedc11e384c7b8a61e7032697"
+    },
+    {
+      "id": "claim",
+      "mapFocus": ["row", "e2", "worker"],
+      "title": "The claim is a lease without a name",
+      "repo": "platform",
+      "file": "saga/sqlstore.go",
+      "pattern": "affected, err := s\\.q\\.ClaimSagaInstances\\(ctx, q",
+      "line": 384,
+      "selection": {
+        "start": { "line": 371, "character": 1 },
+        "end": { "line": 403, "character": 200 }
+      },
+      "description": "Due rows are leased and their attempts counted before a step runs. Nothing records which worker took them.",
+      "body": "a-saga-that-fails-halfway/03-claim.md",
+      "contentHash": "sha256:70fb315ec88727f3c5414f8f29cf5d6e0b464bf9b06b52c1b31c202d4a5106b7"
+    },
+    {
+      "id": "lock",
+      "mapFocus": ["worker", "e3", "lock"],
+      "title": "One worker per instance is the lock's job",
+      "repo": "platform",
+      "file": "saga/worker.go",
+      "pattern": "acquired, err := w\\.locker\\.TryWithLock\\(",
+      "line": 481,
+      "selection": {
+        "start": { "line": 481, "character": 1 },
+        "end": { "line": 497, "character": 200 }
+      },
+      "description": "The lock is tried and never waited for. A contended instance has its lease dropped and is left to whoever holds the lock.",
+      "body": "a-saga-that-fails-halfway/04-lock.md",
+      "contentHash": "sha256:161d48655403d288f28c2f99c9dd4e3d2ed447c851b9fc60fbc7882cb3599e2c"
+    },
+    {
+      "id": "drift",
+      "mapFocus": ["row", "e2", "worker"],
+      "title": "The step list has to match",
+      "repo": "platform",
+      "file": "saga/worker.go",
+      "pattern": "^func \\(w \\*Worker\\) drive\\(",
+      "line": 512,
+      "selection": {
+        "start": { "line": 512, "character": 1 },
+        "end": { "line": 526, "character": 200 }
+      },
+      "description": "An instance started under a different step list, or an unknown definition, is marked stuck before anything runs.",
+      "body": "a-saga-that-fails-halfway/05-drift.md",
+      "contentHash": "sha256:95a3eaefefbfe4b8a59e07656c0463b8f349ec450eff8894f0c9ba1dc39e8888"
+    },
+    {
+      "id": "step",
+      "mapFocus": ["worker", "e4", "idem", "e5", "effect"],
+      "title": "One step, under a key",
+      "repo": "platform",
+      "file": "saga/worker.go",
+      "pattern": "run := func\\(ctx context\\.Context\\) \\(\\*StepResult, error\\) \\{",
+      "line": 910,
+      "selection": {
+        "start": { "line": 910, "character": 1 },
+        "end": { "line": 941, "character": 200 }
+      },
+      "description": "The idempotency key names the instance, phase and step but not the attempt. It closes the repeat after a recorded success and leaves one window open.",
+      "body": "a-saga-that-fails-halfway/06-step.md",
+      "contentHash": "sha256:8e5192a6ff07cff8ddb9622cfb19654f151f5ad395a64deb60d6f27b8b6b5a93"
+    },
+    {
+      "id": "persist",
+      "mapFocus": ["worker", "e6", "row", "e7", "outbox"],
+      "title": "The cursor and its events move together",
+      "repo": "platform",
+      "file": "saga/worker.go",
+      "pattern": "^func \\(w \\*Worker\\) persist\\(",
+      "line": 852,
+      "selection": {
+        "start": { "line": 852, "character": 1 },
+        "end": { "line": 863, "character": 200 }
+      },
+      "description": "Every transition commits the new position and its lifecycle events in one transaction, after the step's effect has already happened.",
+      "body": "a-saga-that-fails-halfway/07-persist.md",
+      "contentHash": "sha256:85438ed50287858393822781f2fc242f18becf114b32fc2261718904730892a9"
+    },
+    {
+      "id": "fail-forward",
+      "mapFocus": ["worker", "e6", "row"],
+      "title": "A Do gives up, and the cursor turns around",
+      "repo": "platform",
+      "file": "saga/worker.go",
+      "pattern": "^func \\(w \\*Worker\\) failForward\\(",
+      "line": 658,
+      "selection": {
+        "start": { "line": 658, "character": 1 },
+        "end": { "line": 698, "character": 200 }
+      },
+      "description": "Compensation starts at the step that failed, and that step's Undo sees the state from before its Do ran.",
+      "body": "a-saga-that-fails-halfway/08-fail-forward.md",
+      "contentHash": "sha256:bc06085969b4e61f0f816e7e8ea73ca522afe47eb233e235f61d2363ac4ceae4"
+    },
+    {
+      "id": "compensate",
+      "mapFocus": ["worker", "e5", "effect", "e6", "row"],
+      "title": "Walking back",
+      "repo": "platform",
+      "file": "saga/worker.go",
+      "pattern": "state, err := w\\.execute\\(ctx, def, inst, idx, phaseUndo\\)",
+      "line": 732,
+      "selection": {
+        "start": { "line": 732, "character": 1 },
+        "end": { "line": 771, "character": 200 }
+      },
+      "description": "Each Undo runs under its own key and a larger budget, and has to tolerate a Do that did nothing.",
+      "body": "a-saga-that-fails-halfway/09-compensate.md",
+      "contentHash": "sha256:a2726f08d6a605722022f34497b489272f9d7fe8cd6e6a2cccef30c7eaf508a3"
+    },
+    {
+      "id": "stuck",
+      "mapFocus": ["worker", "e6", "row"],
+      "title": "When the Undo fails too",
+      "repo": "platform",
+      "file": "saga/worker.go",
+      "pattern": "^func \\(w \\*Worker\\) markStuck\\(",
+      "line": 798,
+      "selection": {
+        "start": { "line": 798, "character": 1 },
+        "end": { "line": 820, "character": 200 }
+      },
+      "description": "A stuck instance is never retried. The row records why it stopped and which phase it was in, for a person to act on.",
+      "body": "a-saga-that-fails-halfway/10-stuck.md",
+      "contentHash": "sha256:30463aae86c846de2693198c09df1c5d2deb79ac1881dc451509c86d4c9f6b3d"
+    },
+    {
+      "id": "resume",
+      "mapFocus": ["operator", "e8", "row"],
+      "title": "Resume puts it back where it was",
+      "repo": "platform",
+      "file": "saga/runner.go",
+      "pattern": "updated, err := r\\.store\\.Requeue\\(",
+      "line": 312,
+      "selection": {
+        "start": { "line": 295, "character": 1 },
+        "end": { "line": 315, "character": 200 }
+      },
+      "description": "An operator returns a stuck instance to the phase it left, at the same cursor, with a fresh attempt budget.",
+      "body": "a-saga-that-fails-halfway/11-resume.md",
+      "contentHash": "sha256:869526b0d4ae7ca84b662f11b8d3fd32b77db3932559f2461ec20c115c8068ad"
+    },
+    {
+      "id": "bounds",
+      "mapFocus": ["worker", "e3", "lock"],
+      "title": "What has to outlast a pass",
+      "repo": "platform",
+      "file": "saga/config.go",
+      "pattern": "validation\\.Field\\(&cfg\\.LockTTL, validation\\.Required",
+      "line": 219,
+      "selection": {
+        "start": { "line": 201, "character": 1 },
+        "end": { "line": 231, "character": 200 }
+      },
+      "description": "Validation makes the lease and LockTTL longer than one pass, but the lease starts before the pass does and the lock's real TTL is set elsewhere.",
+      "body": "a-saga-that-fails-halfway/12-bounds.md",
+      "contentHash": "sha256:27008591fe2b52e86e7858beab91615fa02ae8c1c3fc0f9891f9295baf0d52dd"
+    },
+    {
+      "id": "overlap",
+      "mapFocus": ["worker", "e6", "row"],
+      "title": "Edge case: two workers, one row",
+      "repo": "platform",
+      "file": "saga/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: AdvanceSagaInstance :execrows",
+      "line": 315,
+      "selection": {
+        "start": { "line": 315, "character": 1 },
+        "end": { "line": 326, "character": 200 }
+      },
+      "description": "The guard on an advance is the instance's status. A worker holding an old copy of a live row can move its cursor back.",
+      "body": "a-saga-that-fails-halfway/13-overlap.md",
+      "contentHash": "sha256:2486dd40963f7a23a98c41c48f449102053c3f681f881cbf58ebe91e8457079f"
+    },
+    {
+      "id": "shutdown",
+      "mapFocus": ["worker"],
+      "title": "Shutdown finishes the batch it claimed",
+      "repo": "platform",
+      "file": "saga/worker.go",
+      "pattern": "^func \\(w \\*Worker\\) Close\\(",
+      "line": 286,
+      "selection": {
+        "start": { "line": 286, "character": 1 },
+        "end": { "line": 301, "character": 200 }
+      },
+      "description": "Close runs no final cycle and waits for the current one. A pass that is cut off resumes from the last committed cursor once its lease lapses.",
+      "body": "a-saga-that-fails-halfway/14-shutdown.md",
+      "contentHash": "sha256:d51af6c07c7958db06a3b2b726dda02fa8ffecf204202f9d0965f49ace6187e2"
+    },
+    {
+      "id": "retention",
+      "mapFocus": ["row"],
+      "title": "Only finished rows are deleted",
+      "repo": "platform",
+      "file": "saga/retention.go",
+      "pattern": "^func \\(t RetentionTarget\\) Validate\\(",
+      "line": 84,
+      "selection": {
+        "start": { "line": 84, "character": 1 },
+        "end": { "line": 101, "character": 200 }
+      },
+      "description": "Completed and compensated instances age out. Any other status is refused when the sweeper is built.",
+      "body": "a-saga-that-fails-halfway/15-retention.md",
+      "contentHash": "sha256:fc2d5ea3fa14c5e64f95bb708adc2cc4ccee33ca24c0a0c7e98f0ccc05a67f8b"
+    }
+  ]
+}

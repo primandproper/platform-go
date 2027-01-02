@@ -1,0 +1,268 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "Work that outlives its request",
+  "description": "One long-running operation, from the transaction that records it to the outcome a client reads, with what happens when a worker stalls, loses its row, runs long or is shut down.",
+  "repos": {
+    "platform": {
+      "remote": "git@github.com:primandproper/platform-go.git",
+      "ref": "main",
+      "stamp": "70a3b3d09330bd2a613499249fde5f103da4a229"
+    }
+  },
+  "map": { "file": "work-that-outlives-its-request/map.mmd" },
+  "tags": ["operations", "leases", "workqueue", "progress"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-opus-5-6",
+    "at": "2027-01-02T18:31:22Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "One row, and everything that moves it",
+      "description": "What an operation is, who writes its row, and the two places where a write can be lost or made by the wrong worker.",
+      "body": "work-that-outlives-its-request/01-overview.md"
+    },
+    {
+      "id": "submit",
+      "mapFocus": ["caller", "e1", "row"],
+      "title": "The request and its operation commit together",
+      "repo": "platform",
+      "file": "dataprivacy/service.go",
+      "pattern": "if started, startErr = s\\.start\\(ctx, tx, req\\); startErr != nil \\{",
+      "line": 257,
+      "selection": {
+        "start": { "line": 249, "character": 1 },
+        "end": { "line": 273, "character": 200 }
+      },
+      "description": "dataprivacy starts the operation inside the transaction that records the request, and enqueues only after that transaction commits.",
+      "body": "work-that-outlives-its-request/02-submit.md",
+      "contentHash": "sha256:7985d5cf76aefe1c5bf73c4a84929d2b9af102e1efd904ccaffbdeb96d3b1c02"
+    },
+    {
+      "id": "start",
+      "mapFocus": ["caller", "e1", "row"],
+      "title": "Starting is an insert",
+      "repo": "platform",
+      "file": "operations/service.go",
+      "pattern": "^func \\(s \\*StoreService\\) start\\(",
+      "line": 203,
+      "selection": {
+        "start": { "line": 228, "character": 1 },
+        "end": { "line": 272, "character": 200 }
+      },
+      "description": "Both Starts share this function: resolve the kind, encode the request, insert a pending row, and treat an ID that is already taken as an answer.",
+      "body": "work-that-outlives-its-request/03-start.md",
+      "contentHash": "sha256:4578a168fefb2b573e395b38fd21d64fa33798a1ebeadea885ba1c72ef6ff35f"
+    },
+    {
+      "id": "gap",
+      "mapFocus": ["caller", "e2", "queue"],
+      "title": "The gap between the row and the queue",
+      "repo": "platform",
+      "file": "operations/service.go",
+      "pattern": "^func \\(s \\*StoreService\\) enqueue\\(",
+      "line": 286,
+      "selection": {
+        "start": { "line": 279, "character": 1 },
+        "end": { "line": 300, "character": 200 }
+      },
+      "description": "The enqueue is a second commit that can fail after the first one succeeded, and the failure is logged instead of returned.",
+      "body": "work-that-outlives-its-request/04-gap.md",
+      "contentHash": "sha256:4a61fbe4d076c83869d6fba081480048b0cd0736080ab59bf1b963d870d46e04"
+    },
+    {
+      "id": "recover",
+      "mapFocus": ["row", "e4", "recover", "e3", "queue"],
+      "title": "Recover, the sweep the gap depends on",
+      "repo": "platform",
+      "file": "operations/service.go",
+      "pattern": "^func \\(s \\*StoreService\\) Recover\\(",
+      "line": 361,
+      "selection": {
+        "start": { "line": 361, "character": 1 },
+        "end": { "line": 401, "character": 200 }
+      },
+      "description": "A scheduled job finds pending operations older than a grace period and running ones whose lease lapsed, and enqueues them again.",
+      "body": "work-that-outlives-its-request/05-recover.md",
+      "contentHash": "sha256:e69359409cbb8996760fccc28c08d65eaf6b3288fea90c8f6cb91d35e885aaa2"
+    },
+    {
+      "id": "two-leases",
+      "mapFocus": ["queue", "e5", "worker"],
+      "title": "Two leases, and only one decides",
+      "repo": "platform",
+      "file": "operations/worker.go",
+      "pattern": "^func \\(w \\*Worker\\) pass\\(",
+      "line": 175,
+      "selection": {
+        "start": { "line": 175, "character": 1 },
+        "end": { "line": 215, "character": 200 }
+      },
+      "description": "Claiming the queue item leases the key. That lease is never extended, and holding it is not permission to run the operation.",
+      "body": "work-that-outlives-its-request/06-two-leases.md",
+      "contentHash": "sha256:887e9fe664ec19e3b1dbeb12266225bf865cdcb1d016ef1f5a3a33c48d28f7ab"
+    },
+    {
+      "id": "begin",
+      "mapFocus": ["worker", "e6", "row"],
+      "title": "Begin: exactly one worker matches",
+      "repo": "platform",
+      "file": "operations/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: BeginOperation :one",
+      "line": 266,
+      "selection": {
+        "start": { "line": 266, "character": 1 },
+        "end": { "line": 276, "character": 200 }
+      },
+      "description": "One conditional UPDATE moves the row to running under a new lease, but only if it is active and nobody's lease on it is live.",
+      "body": "work-that-outlives-its-request/07-begin.md",
+      "contentHash": "sha256:1635b1dc8c280e33c70473a11b780fa979988b5b01dd3950e7780dc7c4e79a7e"
+    },
+    {
+      "id": "execute",
+      "mapFocus": ["worker", "e6", "row"],
+      "title": "A refused claim, and a deadline set early",
+      "repo": "platform",
+      "file": "operations/worker.go",
+      "pattern": "^func \\(w \\*Worker\\) execute\\(",
+      "line": 241,
+      "selection": {
+        "start": { "line": 248, "character": 1 },
+        "end": { "line": 274, "character": 200 }
+      },
+      "description": "A refused Begin retires the queue item. An accepted one runs under a write context whose deadline was set before the work began.",
+      "body": "work-that-outlives-its-request/08-execute.md",
+      "contentHash": "sha256:cccef98bcd9199ad007dc76a21322b19a2cfdba5d7b10da72b7b9941fdd322c5"
+    },
+    {
+      "id": "heartbeat",
+      "mapFocus": ["worker", "e7", "runner", "e8", "row"],
+      "title": "Progress is the heartbeat",
+      "repo": "platform",
+      "file": "operations/reporter.go",
+      "pattern": "^func \\(r \\*reporter\\) run\\(",
+      "line": 298,
+      "selection": {
+        "start": { "line": 291, "character": 1 },
+        "end": { "line": 314, "character": 200 }
+      },
+      "description": "Runners report into memory. A separate loop writes the buffer on a ticker, whether or not anything changed, because the write is also what holds the lease.",
+      "body": "work-that-outlives-its-request/09-heartbeat.md",
+      "contentHash": "sha256:8c3c8fc209e5aace67063dce8105b090c567b841d30cdad95921bddba5048ee0"
+    },
+    {
+      "id": "progress-sql",
+      "mapFocus": ["runner", "e8", "row"],
+      "title": "One statement, three jobs",
+      "repo": "platform",
+      "file": "operations/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: RecordOperationProgress :one",
+      "line": 302,
+      "selection": {
+        "start": { "line": 302, "character": 1 },
+        "end": { "line": 314, "character": 200 }
+      },
+      "description": "The flush writes progress, pushes the lease out, and returns whether anyone has asked the operation to stop.",
+      "body": "work-that-outlives-its-request/10-progress-sql.md",
+      "contentHash": "sha256:4e819c1356f64ce5e814aadaccb7f90d689eb3ad31c602eb6e274959fd377c87"
+    },
+    {
+      "id": "lost-lease",
+      "mapFocus": ["runner", "e8", "row"],
+      "title": "What a worker notices when it loses the row",
+      "repo": "platform",
+      "file": "operations/reporter.go",
+      "pattern": "if !ack\\.Held \\{",
+      "line": 346,
+      "selection": {
+        "start": { "line": 346, "character": 1 },
+        "end": { "line": 363, "character": 200 }
+      },
+      "description": "A flush that matches no row marks the operation lost and closes the cancellation channel, and the worker then records nothing.",
+      "body": "work-that-outlives-its-request/11-lost-lease.md",
+      "contentHash": "sha256:507c25f1dd7ed6bf960323ed67dc4fe5cb7c6e4141790d96f362db1dab069843"
+    },
+    {
+      "id": "no-holder",
+      "mapFocus": ["worker", "e6", "row"],
+      "title": "Edge case: the row was reclaimed, and is still running",
+      "repo": "platform",
+      "file": "operations/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: FinishOperation :execrows",
+      "line": 316,
+      "selection": {
+        "start": { "line": 316, "character": 1 },
+        "end": { "line": 330, "character": 200 }
+      },
+      "description": "Finish, Release and Progress are guarded by state, not by holder. A stalled worker that comes back after a reclaim passes all three.",
+      "body": "work-that-outlives-its-request/12-no-holder.md",
+      "contentHash": "sha256:0af21f002cc6873578e62deb66a518251302cf1bc22829c596cc3310340a786e"
+    },
+    {
+      "id": "cancel",
+      "mapFocus": ["row"],
+      "title": "Cancelling is asking",
+      "repo": "platform",
+      "file": "operations/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: RequestOperationCancel :execrows",
+      "line": 362,
+      "selection": {
+        "start": { "line": 362, "character": 1 },
+        "end": { "line": 371, "character": 200 }
+      },
+      "description": "A pending operation is cancelled on the spot. A running one only has a flag raised, and stops when its Runner chooses to.",
+      "body": "work-that-outlives-its-request/13-cancel.md",
+      "contentHash": "sha256:090c6e86b91d868635f201d75fc3e0b50d64c799cdbab58879627269d08d06f8"
+    },
+    {
+      "id": "outcome",
+      "mapFocus": ["worker", "e6", "row"],
+      "title": "Retry, give up, or never try again",
+      "repo": "platform",
+      "file": "operations/worker.go",
+      "pattern": "if opErr\\.Retryable && item\\.Attempts < w\\.maxAttempts\\(bound\\) \\{",
+      "line": 394,
+      "selection": {
+        "start": { "line": 383, "character": 1 },
+        "end": { "line": 410, "character": 200 }
+      },
+      "description": "A Runner's error is retryable unless it says otherwise, and the attempt ceiling is checked only after a Runner has returned.",
+      "body": "work-that-outlives-its-request/14-outcome.md",
+      "contentHash": "sha256:9132c29fa2b1f5704fd2e50e47c19959e7bc4366518884947e577cf6666d9da7"
+    },
+    {
+      "id": "watcher",
+      "mapFocus": ["row", "e9", "watcher"],
+      "title": "Watching is rereading",
+      "repo": "platform",
+      "file": "operations/watcher.go",
+      "pattern": "^func \\(w \\*Watcher\\) sweep\\(",
+      "line": 424,
+      "selection": {
+        "start": { "line": 424, "character": 1 },
+        "end": { "line": 456, "character": 200 }
+      },
+      "description": "On a tick or a wakeup, the watcher reads every subscribed row again and delivers the ones whose revision moved.",
+      "body": "work-that-outlives-its-request/15-watcher.md",
+      "contentHash": "sha256:517066f712ead76b8d1f063d3da785ad0a720437ff4e0e042b20105b88265472"
+    },
+    {
+      "id": "shutdown",
+      "mapFocus": ["worker", "e7", "runner"],
+      "title": "Shutdown, and what a deploy costs",
+      "repo": "platform",
+      "file": "operations/worker.go",
+      "pattern": "if stopping\\(ctx\\) \\{",
+      "line": 201,
+      "selection": {
+        "start": { "line": 196, "character": 1 },
+        "end": { "line": 219, "character": 200 }
+      },
+      "description": "A stopping worker claims nothing more, waits for the Runners it started, and records what they return.",
+      "body": "work-that-outlives-its-request/16-shutdown.md",
+      "contentHash": "sha256:1043da01737fe04b764646537d650d8776adfdbac5aa16e9111049784ebed7f8"
+    }
+  ]
+}

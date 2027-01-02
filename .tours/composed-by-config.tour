@@ -251,5 +251,5 @@
       "contentHash": "sha256:b8738aaa6c6f8bda61771b9150136fdabaaf40cb0094473ccf705524d45353f1"
     }
   ],
-  "nextTour": "Work that leaves a transaction"
+  "nextTour": "An event through the outbox"
 }

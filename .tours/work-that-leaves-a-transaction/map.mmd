@@ -4,7 +4,4 @@ flowchart LR
     relay e3@--> broker([Broker topic])
     relay e4@--> outbox
     broker e5@--> consumer[Consumer]
-    consumer e6@--> queue[(workqueue)]
-    write e7@--> saga[(saga instances)]
-    saga e8@--> worker[Saga worker]
-    worker e9@--> outbox
+    operator([Operator]) e6@--> outbox

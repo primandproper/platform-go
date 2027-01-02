@@ -11,4 +11,4 @@ The consequences are the ones the README claims for the rule:
 
 The cost is stated on `comments.Hooks`: a hook runs with a write transaction open. Anything slow, or anything that may fail for reasons the write should survive, belongs behind the outbox row and not in the hook.
 
-What happens to that outbox row after the commit is [Work that leaves a transaction](docent:tour/work-that-leaves-a-transaction.tour#enqueue).
+What happens to that outbox row after the commit is [An event through the outbox](docent:tour/work-that-leaves-a-transaction.tour#enqueue).
