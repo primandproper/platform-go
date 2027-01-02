@@ -1,0 +1,252 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "A timer that moves while it fires",
+  "description": "One scheduled firing, from the transaction that owes it to the handler that must survive running it twice, and what happens when the schedule changes in between.",
+  "repos": {
+    "platform": {
+      "remote": "git@github.com:primandproper/platform-go.git",
+      "ref": "main",
+      "stamp": "70a3b3d09330bd2a613499249fde5f103da4a229"
+    }
+  },
+  "map": { "file": "a-timer-that-moves/map.mmd" },
+  "tags": ["timers", "leases", "scheduling", "delivery"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-opus-5-6",
+    "at": "2027-01-02T18:29:26Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "A row that fires once, and can move",
+      "description": "What timers guarantees about a one-shot schedule, and the three things that can happen to it while somebody is firing it.",
+      "body": "a-timer-that-moves/01-overview.md"
+    },
+    {
+      "id": "schedule",
+      "mapFocus": ["caller", "e1", "row"],
+      "title": "The schedule is part of your transaction",
+      "repo": "platform",
+      "file": "timers/schedule.go",
+      "pattern": "if err := t\\.q\\.ScheduleTimers\\(ctx, tx,",
+      "line": 149,
+      "selection": {
+        "start": { "line": 149, "character": 1 },
+        "end": { "line": 160, "character": 200 }
+      },
+      "description": "The row and its notification are written on the caller's Tx, so a subject cannot commit without the timer that ends it.",
+      "body": "a-timer-that-moves/02-schedule.md",
+      "contentHash": "sha256:1f5823cbbcffa8986f3182f498f9c1b0a8796c34e92af98a0c051fb2fe2ff866"
+    },
+    {
+      "id": "instant",
+      "mapFocus": ["caller", "e1", "row"],
+      "title": "An instant, not an offset",
+      "repo": "platform",
+      "file": "timers/schedule.go",
+      "pattern": "^func \\(t \\*Timers\\[K\\]\\) ScheduleIn\\(",
+      "line": 187,
+      "selection": {
+        "start": { "line": 183, "character": 1 },
+        "end": { "line": 189, "character": 200 }
+      },
+      "description": "The caller's clock chooses when. The database's clock alone decides whether it has arrived.",
+      "body": "a-timer-that-moves/03-instant.md",
+      "contentHash": "sha256:017be0bc5e3d8040d2c23904ccf3db0439cbdfeb2c048babef01f9d3936238f1"
+    },
+    {
+      "id": "claim",
+      "mapFocus": ["row", "e2", "worker"],
+      "title": "A claim stamps a name and leaves the instant alone",
+      "repo": "platform",
+      "file": "timers/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: ClaimDueTimers :many",
+      "line": 39,
+      "selection": {
+        "start": { "line": 39, "character": 1 },
+        "end": { "line": 64, "character": 200 }
+      },
+      "description": "One statement selects, leases, names and counts a firing, and it never touches run_at.",
+      "body": "a-timer-that-moves/04-claim.md",
+      "contentHash": "sha256:aea34b69e0bcbf1d9fa10b70535726b10a1a87b07ff1ff07254f8f77ec14e48a"
+    },
+    {
+      "id": "two-fences",
+      "mapFocus": ["worker", "e4", "row"],
+      "title": "What the worker is handed back",
+      "repo": "platform",
+      "file": "timers/timers.go",
+      "pattern": "^type Due\\[K comparable\\] struct",
+      "line": 102,
+      "selection": {
+        "start": { "line": 102, "character": 1 },
+        "end": { "line": 126, "character": 200 }
+      },
+      "description": "A Due carries the instant and the claim's name, and each one catches a race the other cannot see.",
+      "body": "a-timer-that-moves/05-two-fences.md",
+      "contentHash": "sha256:70f8bbbf7a9a55f38b0b8a50f7ee89c39c53f9bdda0638f0025fe7e0d846f6a3"
+    },
+    {
+      "id": "complete",
+      "mapFocus": ["worker", "e4", "row"],
+      "title": "Retiring takes key, instant and name",
+      "repo": "platform",
+      "file": "timers/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: CompleteTimers :execrows",
+      "line": 73,
+      "selection": {
+        "start": { "line": 73, "character": 1 },
+        "end": { "line": 94, "character": 200 }
+      },
+      "description": "A completion that no longer matches changes nothing and is not an error. It never asks whether the lease is still fresh.",
+      "body": "a-timer-that-moves/06-complete.md",
+      "contentHash": "sha256:664e1773396a1f602de94df60439ab44fe9b55d705fbb6615922d856d79d0d9b"
+    },
+    {
+      "id": "move",
+      "mapFocus": ["caller", "e1", "row"],
+      "title": "Scheduling the key again moves it",
+      "repo": "platform",
+      "file": "timers/internal/queries/postgres_generated.sql",
+      "pattern": "^ON CONFLICT \\(timer_set, timer_key\\) DO UPDATE SET",
+      "line": 23,
+      "selection": {
+        "start": { "line": 23, "character": 1 },
+        "end": { "line": 37, "character": 200 }
+      },
+      "description": "The new instant wins outright, and the lease is revoked if and only if the instant changed.",
+      "body": "a-timer-that-moves/07-move.md",
+      "contentHash": "sha256:9889b8b85bf1f81385f1340a5034d533189e428e5c96aa151250be8a13bf23cd"
+    },
+    {
+      "id": "mid-firing",
+      "mapFocus": ["caller", "e1", "row", "worker"],
+      "title": "The move lands while the handler is running",
+      "repo": "platform",
+      "file": "timers/containers_test.go",
+      "pattern": "\"a stale Complete cannot retire a rescheduled timer\"",
+      "line": 607,
+      "selection": {
+        "start": { "line": 607, "character": 1 },
+        "end": { "line": 632, "character": 200 }
+      },
+      "description": "The old firing's report matches nothing, so the new schedule stands. The handler that was already running still ran.",
+      "body": "a-timer-that-moves/08-mid-firing.md",
+      "contentHash": "sha256:d4e0d86a280600484f28f45d9c60e261ba6ee85448e016b8c9971c07c67c5e92"
+    },
+    {
+      "id": "same-instant",
+      "mapFocus": ["caller", "e1", "row"],
+      "title": "Edge case: rescheduled to the instant it already had",
+      "repo": "platform",
+      "file": "timers/containers_test.go",
+      "pattern": "\"rescheduling to the same instant leaves a live lease alone\"",
+      "line": 637,
+      "selection": {
+        "start": { "line": 637, "character": 1 },
+        "end": { "line": 663, "character": 200 }
+      },
+      "description": "A redelivered schedule leaves a live lease alone, and the three cases where that protection does not reach.",
+      "body": "a-timer-that-moves/09-same-instant.md",
+      "contentHash": "sha256:00537806d99f89c2f61f67dc0e0def3e710e839ac70e363ba78fbad7d4b3b17f"
+    },
+    {
+      "id": "lease",
+      "mapFocus": ["row", "e2", "worker"],
+      "title": "No heartbeat, so do the arithmetic",
+      "repo": "platform",
+      "file": "timers/worker.go",
+      "pattern": "^\\tLease primitivesconfig\\.Duration",
+      "line": 88,
+      "selection": {
+        "start": { "line": 78, "character": 1 },
+        "end": { "line": 88, "character": 200 }
+      },
+      "description": "A lease covers a whole batch and cannot be extended. Overrunning it runs the tail of the batch twice.",
+      "body": "a-timer-that-moves/10-lease.md",
+      "contentHash": "sha256:6f307a96823e60130a5ae0124963e01057933b8aa6142ca8a3bdf42db197cacb"
+    },
+    {
+      "id": "pass",
+      "mapFocus": ["worker", "e3", "handler", "e4"],
+      "title": "Recording what happened, even on the way out",
+      "repo": "platform",
+      "file": "timers/worker.go",
+      "pattern": "writeCtx, cancel := context\\.WithTimeout\\(context\\.WithoutCancel\\(ctx\\)",
+      "line": 254,
+      "selection": {
+        "start": { "line": 239, "character": 1 },
+        "end": { "line": 264, "character": 200 }
+      },
+      "description": "Outcomes are written on a context that outlives shutdown and may outlive the lease, which the name makes safe.",
+      "body": "a-timer-that-moves/11-pass.md",
+      "contentHash": "sha256:cb5103cd9edfe22ac3943738bd733e718f83e6fad120632023b38f5479547df4"
+    },
+    {
+      "id": "wait",
+      "mapFocus": ["row", "e2", "worker"],
+      "title": "Sleeping until the instant, not through it",
+      "repo": "platform",
+      "file": "timers/timers.go",
+      "pattern": "^func \\(t \\*Timers\\[K\\]\\) sleepFor\\(",
+      "line": 534,
+      "selection": {
+        "start": { "line": 534, "character": 1 },
+        "end": { "line": 548, "character": 200 }
+      },
+      "description": "The set knows when its next firing is owed. The poll is a ceiling, and a floor stops a spin.",
+      "body": "a-timer-that-moves/12-wait.md",
+      "contentHash": "sha256:d516ebb6c32ec8beacb69766c7f7e7fcfd7d550e5d53eac047fad4bc5baf2e7d"
+    },
+    {
+      "id": "failure",
+      "mapFocus": ["worker", "e4", "row"],
+      "title": "A failure is a reschedule, until it stalls",
+      "repo": "platform",
+      "file": "timers/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: ReleaseTimers :execrows",
+      "line": 96,
+      "selection": {
+        "start": { "line": 96, "character": 1 },
+        "end": { "line": 118, "character": 200 }
+      },
+      "description": "Release moves run_at itself. At the attempt ceiling the row stops being claimable, quietly.",
+      "body": "a-timer-that-moves/13-failure.md",
+      "contentHash": "sha256:d583b6c9afd0af383b967b8af73e09d940ba828f67a5c5ecaf97a1f3dbb6d9a6"
+    },
+    {
+      "id": "cancel",
+      "mapFocus": ["caller", "e1", "row"],
+      "title": "Cancel deletes, and the count says less than it seems",
+      "repo": "platform",
+      "file": "timers/timers.go",
+      "pattern": "affected, err = t\\.split\\.CancelTimers\\(ctx, tx",
+      "line": 936,
+      "selection": {
+        "start": { "line": 930, "character": 1 },
+        "end": { "line": 955, "character": 200 }
+      },
+      "description": "Cancelling joins your transaction and stops the row, not a handler that has already started.",
+      "body": "a-timer-that-moves/14-cancel.md",
+      "contentHash": "sha256:40c738f521bb9bff0d437fafa34893740a8fb338d37bb0edcbc854860e24cf0d"
+    },
+    {
+      "id": "handler",
+      "mapFocus": ["worker", "e3", "handler"],
+      "title": "What a handler owes",
+      "repo": "platform",
+      "file": "timers/worker.go",
+      "pattern": "^type Handler\\[K comparable\\] func",
+      "line": 68,
+      "selection": {
+        "start": { "line": 52, "character": 1 },
+        "end": { "line": 68, "character": 200 }
+      },
+      "description": "The fences keep the row right. Making the effect safe to repeat is the handler's half.",
+      "body": "a-timer-that-moves/15-handler.md",
+      "contentHash": "sha256:84ea1d4060eb57f27159000baf5274cd67072f038d3e7895996f80dbd0aac2fd"
+    }
+  ]
+}

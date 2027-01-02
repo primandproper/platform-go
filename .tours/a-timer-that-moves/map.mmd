@@ -1,0 +1,5 @@
+flowchart LR
+    caller[Your transaction] e1@--> row[(scheduled_timers)]
+    row e2@--> worker[Timer worker]
+    worker e3@--> handler[Your handler]
+    worker e4@--> row
