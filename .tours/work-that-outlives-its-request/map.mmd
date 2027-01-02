@@ -1,0 +1,10 @@
+flowchart LR
+    caller[Caller's Tx] e1@--> row[(operations row)]
+    caller e2@--> queue[(workqueue)]
+    recover[Recover sweep] e3@--> queue
+    row e4@--> recover
+    queue e5@--> worker[Worker]
+    worker e6@--> row
+    worker e7@--> runner[Runner and Reporter]
+    runner e8@--> row
+    row e9@--> watcher[Watcher]
