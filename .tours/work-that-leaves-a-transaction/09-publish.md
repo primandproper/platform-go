@@ -8,5 +8,5 @@ Look at what is not here: no transaction spans the publish and the mark, and non
 
 Two smaller facts:
 
-- **Published rows are marked, not deleted.** A reaper removes them after `Retention` (a day by default), so a duplicate or a gap can be investigated afterwards.
+- **Published rows are marked, not deleted.** They stay for `Retention` (a day by default), so a duplicate or a gap can be investigated afterwards.
 - **Nothing here fails loudly.** `cycle` has no caller to return an error to. A claim error or a publish error is logged, counted and retried, which is why the package documentation calls `outbox_backlog_age_seconds` the signal that matters: only the age of the oldest undelivered row separates "publishing steadily" from "falling behind".

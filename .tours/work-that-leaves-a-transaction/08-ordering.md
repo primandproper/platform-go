@@ -1,4 +1,4 @@
-This is the select from the previous step, as it is written in the corpus generator. The positional verbs make it hard to read, so here is the shape:
+This is the candidate read from the previous step, as it is written in the corpus generator. The positional verbs make it hard to read, so here is the shape:
 
 ```sql
 WHERE m.published_at IS NULL
@@ -21,5 +21,3 @@ Three consequences worth holding:
 - **"Earlier" is `(created_at, id)`.** One `Enqueue` stamps every row with one instant, so two messages sharing a key and an enqueue would not block each other under a bare `<`.
 - **The guarantee ends at the quarantine.** The subquery tests `quarantined_at IS NULL`, so a row the relay has given up on stops blocking its key. The poison step shows what that buys and costs.
 - **It ends at the publish call too.** The relay does not forward the key to the publisher as an ordering key, so what the broker does with two messages for one key is the broker's business.
-
-The select takes no lock even in `skip_locked` mode. The comment above this function records why: a locking read over this predicate is a range lock, on MySQL that covers the gap every new enqueue inserts into, and once recording put an enqueue inside nearly every store write that became a common deadlock. The lock is taken afterwards, by primary key.
