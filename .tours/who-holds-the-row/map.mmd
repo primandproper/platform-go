@@ -1,0 +1,7 @@
+flowchart LR
+    producer[Enqueue] e1@--> row[(work_queue_items)]
+    row e2@--> a[Worker A]
+    a e3@--> row
+    row e4@--> b[Worker B]
+    b e5@--> row
+    operator([Operator]) e6@--> row
