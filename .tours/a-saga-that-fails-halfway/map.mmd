@@ -1,0 +1,9 @@
+flowchart LR
+    caller[Caller's Tx] e1@--> row[(saga_instances)]
+    row e2@--> worker[Saga worker]
+    worker e3@--> lock([Distributed lock])
+    worker e4@--> idem[(Idempotency records)]
+    worker e5@--> effect([Do / Undo effects])
+    worker e6@--> row
+    worker e7@--> outbox[(outbox_messages)]
+    operator[Operator] e8@--> row
