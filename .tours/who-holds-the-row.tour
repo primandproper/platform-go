@@ -1,0 +1,242 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "Who holds the row",
+  "description": "One work queue item whose first worker stalls: how a lease is taken, kept alive and lost, what a late report runs into, and how the other leases in this module differ.",
+  "repos": {
+    "platform": {
+      "remote": "git@github.com:primandproper/platform-go.git",
+      "ref": "main",
+      "stamp": "70a3b3d09330bd2a613499249fde5f103da4a229"
+    }
+  },
+  "map": { "file": "who-holds-the-row/map.mmd" },
+  "tags": ["workqueue", "leases", "concurrency", "delivery"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-opus-5-6",
+    "at": "2027-01-02T18:30:00Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Dead or just slow",
+      "description": "Nobody can tell a dead worker from a slow one. What a lease does about that, and which of two promises it makes.",
+      "body": "who-holds-the-row/01-overview.md"
+    },
+    {
+      "id": "columns",
+      "mapFocus": ["row"],
+      "title": "Two columns, two questions",
+      "repo": "platform",
+      "file": "workqueue/migrations/postgres.sql",
+      "pattern": "^    lease_until  TIMESTAMPTZ NOT NULL",
+      "line": 17,
+      "selection": {
+        "start": { "line": 13, "character": 1 },
+        "end": { "line": 28, "character": 200 }
+      },
+      "description": "lease_until says when the row is up for grabs. leased_by says whose it is. A claim reads the first and a report reads the second.",
+      "body": "who-holds-the-row/02-columns.md",
+      "contentHash": "sha256:a3419259437cdbb832ae4c973065337e653d193403092b40ba6c89f95e578f2e"
+    },
+    {
+      "id": "enqueue",
+      "mapFocus": ["producer", "e1", "row"],
+      "title": "An enqueue merges, even into work in progress",
+      "repo": "platform",
+      "file": "workqueue/internal/queries/postgres_generated.sql",
+      "pattern": "^ON CONFLICT \\(queue_name, item_key\\) DO UPDATE SET",
+      "line": 25,
+      "selection": {
+        "start": { "line": 25, "character": 1 },
+        "end": { "line": 43, "character": 200 }
+      },
+      "description": "Re-enqueueing an unfinished key only makes it more urgent. A request that lands while a worker holds the item leaves no trace.",
+      "body": "who-holds-the-row/03-enqueue.md",
+      "contentHash": "sha256:b2b288ead970ae7f134e5077b8f7f596073da4a0a99995303bf339868bafd5b0"
+    },
+    {
+      "id": "claim",
+      "mapFocus": ["row", "e2", "a"],
+      "title": "A claim: horizon, name, attempt",
+      "repo": "platform",
+      "file": "workqueue/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: ClaimDueItems :many",
+      "line": 45,
+      "selection": {
+        "start": { "line": 45, "character": 1 },
+        "end": { "line": 68, "character": 200 }
+      },
+      "description": "One statement selects due rows, skips the ones other claimers have locked, and stamps the lease on the database's clock.",
+      "body": "who-holds-the-row/04-claim.md",
+      "contentHash": "sha256:8ffd88f21a626d19eaf37ed5299c309f37d50c114e7f9580f463cddf81fdeddb"
+    },
+    {
+      "id": "name",
+      "mapFocus": ["row", "e2", "a"],
+      "title": "The name belongs to the claim",
+      "repo": "platform",
+      "file": "workqueue/workqueue.go",
+      "pattern": "leasedBy := identifiers\\.New\\(\\)",
+      "line": 614,
+      "selection": {
+        "start": { "line": 610, "character": 1 },
+        "end": { "line": 628, "character": 200 }
+      },
+      "description": "Each attempt at a claim mints its own identifier, and every item it returns carries it.",
+      "body": "who-holds-the-row/05-name.md",
+      "contentHash": "sha256:b6a997f387d9e1bd22fc9c73d883da19f455a8ec946795d2ddecda65359ec502"
+    },
+    {
+      "id": "pass",
+      "mapFocus": ["a"],
+      "title": "One pass of the runner",
+      "repo": "platform",
+      "file": "workqueue/runner.go",
+      "pattern": "^func \\(r \\*Runner\\[K\\]\\) pass\\(",
+      "line": 372,
+      "selection": {
+        "start": { "line": 372, "character": 1 },
+        "end": { "line": 415, "character": 200 }
+      },
+      "description": "Claim, start the heartbeat, run the handlers, stop the heartbeat, record. The writes outlive a shutdown, and can outlive the lease.",
+      "body": "who-holds-the-row/06-pass.md",
+      "contentHash": "sha256:01d580a40969d21bfc6b9275829ddf797bb3047c4d8f749659f1b962f63b9a38"
+    },
+    {
+      "id": "heartbeat",
+      "mapFocus": ["a", "e3", "row"],
+      "title": "The heartbeat",
+      "repo": "platform",
+      "file": "workqueue/runner.go",
+      "pattern": "^func \\(r \\*Runner\\[K\\]\\) extendWhileRunning\\(",
+      "line": 465,
+      "selection": {
+        "start": { "line": 465, "character": 1 },
+        "end": { "line": 490, "character": 200 }
+      },
+      "description": "One statement per tick extends the items being handled, so a lease can be short while the work is long.",
+      "body": "who-holds-the-row/07-heartbeat.md",
+      "contentHash": "sha256:7f7537affe802321d7235d0ceca81beaede22b0a302b0cd4c96b270b7b88d640"
+    },
+    {
+      "id": "gaps",
+      "mapFocus": ["a", "e3", "row"],
+      "title": "What the heartbeat doesn't cover",
+      "repo": "platform",
+      "file": "workqueue/runner.go",
+      "pattern": "^\t\t\trunning\\.add\\(item\\)",
+      "line": 632,
+      "selection": {
+        "start": { "line": 605, "character": 1 },
+        "end": { "line": 659, "character": 200 }
+      },
+      "description": "Finished items waiting for the batch to end, and claimed items waiting for a slot, hold leases that nobody is extending.",
+      "body": "who-holds-the-row/08-gaps.md",
+      "contentHash": "sha256:b6fddc4e27779d992e343c07b6a3a916eb134aea07b55d36bfa9f09d1aa39f02"
+    },
+    {
+      "id": "straggler",
+      "mapFocus": ["row", "e4", "b"],
+      "title": "The late report that matches nothing",
+      "repo": "platform",
+      "file": "workqueue/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: CompleteItems :execrows",
+      "line": 90,
+      "selection": {
+        "start": { "line": 90, "character": 1 },
+        "end": { "line": 110, "character": 200 }
+      },
+      "description": "Worker B has the item and worker A reports it done. The statement asks for key and name together, so A's write finds no row.",
+      "body": "who-holds-the-row/09-straggler.md",
+      "contentHash": "sha256:30a4bb551289eed4879be86ced2c6ab16b8f1b7b7011199ed70b4307b169c56c"
+    },
+    {
+      "id": "outcomes",
+      "mapFocus": ["a", "e3", "row"],
+      "title": "Done, failed, never started",
+      "repo": "platform",
+      "file": "workqueue/runner.go",
+      "pattern": "^func \\(r \\*Runner\\[K\\]\\) record\\(",
+      "line": 420,
+      "selection": {
+        "start": { "line": 420, "character": 1 },
+        "end": { "line": 456, "character": 200 }
+      },
+      "description": "Three reports end a pass, all fenced the same way, and every one of them has already cost the item an attempt.",
+      "body": "who-holds-the-row/10-outcomes.md",
+      "contentHash": "sha256:8526f3f950efce32ac2388dc64bb7a0a4a2de80df4e1d45b7fa7a94b698a6ec5"
+    },
+    {
+      "id": "stalled",
+      "mapFocus": ["operator", "e6", "row"],
+      "title": "Out of attempts, and the way back",
+      "repo": "platform",
+      "file": "workqueue/internal/queries/postgres_generated.sql",
+      "pattern": "^-- name: RequeueItems :execrows",
+      "line": 149,
+      "selection": {
+        "start": { "line": 149, "character": 1 },
+        "end": { "line": 164, "character": 200 }
+      },
+      "description": "An item past MaxAttempts is never claimed again and never deleted. Only an operator's Requeue revives it.",
+      "body": "who-holds-the-row/11-stalled.md",
+      "contentHash": "sha256:fd72d4e27d9d064145378cb8eef18cc66bb04291bb8b61d221e1af1b8f209b86"
+    },
+    {
+      "id": "lock-order",
+      "mapFocus": ["a", "e3", "row", "b", "e5"],
+      "title": "Batches that overlap",
+      "repo": "platform",
+      "file": "workqueue/workqueue.go",
+      "pattern": "^func \\(q \\*Queue\\[K\\]\\) writeItems\\(",
+      "line": 1131,
+      "selection": {
+        "start": { "line": 1131, "character": 1 },
+        "end": { "line": 1178, "character": 200 }
+      },
+      "description": "Every waiting writer locks rows in primary-key order, so overlapping batches queue up instead of deadlocking.",
+      "body": "who-holds-the-row/12-lock-order.md",
+      "contentHash": "sha256:1f392185ca94f841ada83dcdd895bd2e6d87e0409c5d7ac68c97060e6ce53c0c"
+    },
+    {
+      "id": "split",
+      "mapFocus": ["row", "e2", "a"],
+      "title": "The same claim in three statements",
+      "repo": "platform",
+      "file": "workqueue/split.go",
+      "pattern": "^func \\(q \\*Queue\\[K\\]\\) claimSplit\\(",
+      "line": 32,
+      "selection": {
+        "start": { "line": 32, "character": 1 },
+        "end": { "line": 94, "character": 200 }
+      },
+      "description": "MySQL and SQLite can't return the rows they update, so the claim is a select, a lease and a read-back inside one transaction.",
+      "body": "who-holds-the-row/13-split.md",
+      "contentHash": "sha256:4e849ffbd2b612b9ac684c59742e1d0b386086f66f40e259af58ee62a53d3cbf"
+    },
+    {
+      "id": "proof",
+      "mapFocus": ["a", "row", "b"],
+      "title": "The test that tells this story",
+      "repo": "platform",
+      "file": "workqueue/containers_test.go",
+      "pattern": "a straggler cannot report an outcome for an item somebody else took",
+      "line": 258,
+      "selection": {
+        "start": { "line": 258, "character": 1 },
+        "end": { "line": 329, "character": 200 }
+      },
+      "description": "A lapsed lease, a second claim and a late report, against a real database on every dialect.",
+      "body": "who-holds-the-row/14-proof.md",
+      "contentHash": "sha256:925e7356b750f6b0c7773a4814bfdb188cde5b79101ff6ee3371c6bb0b34de24"
+    },
+    {
+      "id": "siblings",
+      "title": "The other leases, and what differs",
+      "description": "Seven packages lease rows. They don't share a clock, a fence or a way to keep a long job alive.",
+      "body": "who-holds-the-row/15-siblings.md"
+    }
+  ]
+}
